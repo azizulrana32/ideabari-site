@@ -41,7 +41,7 @@
   "portfolio": {
     "greeting": "Hello, I'm Md Azizul Islam 👋",
     "role": "Founder, Idea Bari",
-    "photo": "",
+    "photo": "/me.jpg",
     "bio": "I make simple, practical videos about business, marketing and AI. Idea Bari's goal is to explain complex topics so clearly that anyone can learn them and put them to work.",
     "skills": ["AI video editing", "Motion graphics", "Content strategy", "Social media marketing", "Branding"],
     "contactLink": "/contact"
