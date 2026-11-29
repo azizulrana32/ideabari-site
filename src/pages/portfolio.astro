@@ -1,0 +1,33 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHero from '../components/PageHero.astro';
+import Video from '../components/Video.astro';
+import site from '../data/site.json';
+import { videos } from '../data/videos.json';
+const p = site.portfolio;
+---
+<Layout title="Portfolio" description={p.bio}>
+  <PageHero kicker="Portfolio" title={p.greeting} text={p.role} />
+  <section class="blobs">
+    <div class="wrap me">
+      <div class="photo">
+        {p.photo ? <img src={p.photo} alt="Md Azizul Islam" /> : <img class="logo" src="/logo.png" alt="" />}
+        <div class="name"><b>Md Azizul Islam</b><span>{p.role}</span></div>
+      </div>
+      <div>
+        <div class="kicker">About me</div>
+        <h2>Simple ideas, real results</h2>
+        <p class="bio">{p.bio}</p>
+        <div class="chips">{p.skills.map((s) => <span class="chip glass">{s}</span>)}</div>
+        <div class="btns" style="margin-bottom:24px"><a class="btn dk" href={p.contactLink}>Work with me →</a></div>
+        <div class="socials">{site.socials.map((s) => <a href={s.url} target="_blank" rel="noopener" aria-label={s.label}>{s.short}</a>)}</div>
+      </div>
+    </div>
+  </section>
+  <section style="padding-top:0">
+    <div class="wrap">
+      <div class="head"><div><div class="kicker">Selected work</div><h2>Recent videos</h2></div><a class="more" href="/videos">All videos →</a></div>
+      <div class="grid4">{videos.slice(0, 8).map((v) => <div class="card glass"><Video id={v.id} short /><div class="body"><h3 style="font-size:15px">{v.title}</h3></div></div>)}</div>
+    </div>
+  </section>
+</Layout>

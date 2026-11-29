@@ -1,0 +1,112 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import PageHero from '../../components/PageHero.astro';
+
+export async function getStaticPaths() {
+  return (await getCollection('tools')).map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props as any;
+const { Content } = await render(entry);
+const d = entry.data;
+---
+<Layout title={d.title} description={d.subtitle}>
+  <PageHero kicker={`Free tool · ${d.badge}`} title={d.title}>
+    <p class="bn" style="color:#C9C7E6;font-size:18px">{d.subtitle}</p>
+  </PageHero>
+  <section class="blobs">
+    <div class="wrap">
+      <div class="app glass">
+        <div class="prose" style="font-size:16px;color:var(--muted)"><Content /></div>
+
+        {d.app === 'titles' && (
+          <div id="titles">
+            <label for="t-topic">Video topic</label>
+            <input id="t-topic" placeholder="e.g. Facebook marketing, ChatGPT, online business" />
+            <label for="t-lang">Language</label>
+            <select id="t-lang"><option value="bn">Bangla</option><option value="en">English</option></select>
+            <button type="button" id="t-go">Generate titles</button>
+            <div class="out" id="t-out"></div>
+          </div>
+        )}
+
+        {d.app === 'caption' && (
+          <div id="caption">
+            <label for="c-text">What is your post about?</label>
+            <textarea id="c-text" rows="3" placeholder="e.g. New AI tutorial on making videos faster"></textarea>
+            <label for="c-tags">Keywords (comma separated)</label>
+            <input id="c-tags" placeholder="AI, video editing, Bangla" />
+            <button type="button" id="c-go">Make captions</button>
+            <div class="out" id="c-out"></div>
+          </div>
+        )}
+
+        {d.app === 'idea' && (
+          <div id="idea">
+            <label for="i-name">Your business idea</label>
+            <input id="i-name" placeholder="e.g. Homemade cake delivery in Gazipur" />
+            <div id="i-qs"></div>
+            <button type="button" id="i-go">Check my idea</button>
+            <div class="out" id="i-out"></div>
+          </div>
+        )}
+      </div>
+      <div class="ad" style="max-width:860px;margin:28px auto 0">Advertisement</div>
+    </div>
+  </section>
+
+  <script is:inline>
+    const $ = (id) => document.getElementById(id);
+    const item = (text) => {
+      const d = document.createElement('div');
+      d.className = 'item glass';
+      const s = document.createElement('span'); s.textContent = text;
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Copy';
+      b.onclick = () => { navigator.clipboard.writeText(text); b.textContent = 'Copied ✓'; setTimeout(() => (b.textContent = 'Copy'), 1500); };
+      d.append(s, b); return d;
+    };
+
+    if ($('t-go')) $('t-go').onclick = () => {
+      const t = $('t-topic').value.trim() || 'Online business';
+      const bn = [
+        `${t} শিখুন মাত্র ১০ মিনিটে!`, `${t}: যে ভুলগুলো ৯০% মানুষ করে`, `নতুনদের জন্য ${t} — সম্পূর্ণ গাইড`,
+        `${t} দিয়ে কীভাবে আয় করবেন? (২০২৬)`, `${t} এর ৫টা গোপন কৌশল`, `আমি ৩০ দিন ${t} করে যা শিখলাম`,
+        `${t} — কেউ আপনাকে এটা বলবে না!`, `০ টাকায় ${t} শুরু করার উপায়`, `${t}: সহজ বাংলায় ব্যাখ্যা`,
+        `${t} vs বাকি সব — কোনটা ভালো?`, `এক ভিডিওতে ${t} এর সব কিছু`, `${t} করার আগে এই ভিডিওটা দেখুন`];
+      const en = [
+        `Learn ${t} in 10 Minutes`, `${t}: Mistakes 90% of People Make`, `${t} for Beginners — Complete Guide`,
+        `How to Make Money with ${t} (2026)`, `5 Secret ${t} Tricks`, `I Tried ${t} for 30 Days — Here's What Happened`,
+        `Nobody Tells You This About ${t}`, `Start ${t} with $0`, `${t} Explained Simply`,
+        `${t} vs Everything Else — Which Wins?`, `Everything About ${t} in One Video`, `Watch This Before You Start ${t}`];
+      const list = $('t-lang').value === 'en' ? en : bn;
+      $('t-out').replaceChildren(...list.map(item));
+    };
+
+    if ($('c-go')) $('c-go').onclick = () => {
+      const txt = $('c-text').value.trim() || 'নতুন ভিডিও এসেছে';
+      const words = $('c-tags').value.split(',').map((w) => w.trim()).filter(Boolean);
+      const tags = ['#IdeaBari', ...words.map((w) => '#' + w.replace(/\s+/g, ''))].join(' ');
+      const caps = [
+        `🚀 ${txt}\n\nপুরোটা দেখুন আর কমেন্টে জানান আপনার মতামত 👇\n\n${tags}`,
+        `${txt} 💡\nকাজে লাগলে শেয়ার করুন, যার দরকার তার কাছে পৌঁছে যাক ❤️\n\n${tags}`,
+        `এটা জানলে আপনার অনেক সময় বাঁচবে ⏱️\n${txt}\n\nফলো করুন আরও এমন টিপসের জন্য।\n\n${tags}`,
+        `${txt}\n\nSave this for later ✅\n\n${tags}`];
+      $('c-out').replaceChildren(...caps.map(item));
+    };
+
+    if ($('i-qs')) {
+      const qs = ['Does it solve a real, painful problem?', 'Do you know exactly who the customer is?', 'Will people pay for it today?',
+        'Can you start with little money?', 'Can you reach customers online (Facebook, WhatsApp)?', 'Is it different from competitors?',
+        'Can you deliver it with your current skills?', 'Can it grow beyond just you?'];
+      $('i-qs').innerHTML = qs.map((q, i) => `<div class="q glass"><b>${i + 1}. ${q}</b><div class="opts">
+        <label><input type="radio" name="q${i}" value="2"> Yes</label><label><input type="radio" name="q${i}" value="1"> Not sure</label><label><input type="radio" name="q${i}" value="0"> No</label></div></div>`).join('');
+      $('i-go').onclick = () => {
+        let score = 0, weak = [];
+        qs.forEach((q, i) => { const v = +((document.querySelector(`input[name=q${i}]:checked`) || {}).value ?? 0); score += v; if (v < 2) weak.push(q); });
+        const pct = Math.round((score / 16) * 100);
+        const verdict = pct >= 75 ? 'Strong idea — start small and test it this week.' : pct >= 50 ? 'Promising, but fix the weak points first.' : 'Risky — talk to 10 potential customers before spending money.';
+        $('i-out').innerHTML = `<div class="item glass" style="display:block"><div class="score">${pct}/100</div><p>${verdict}</p>${weak.length ? '<p style="margin-top:10px"><b>Work on:</b></p><ul style="padding-left:20px">' + weak.map((w) => `<li>${w}</li>`).join('') + '</ul>' : ''}</div>`;
+      };
+    }
+  </script>
+</Layout>

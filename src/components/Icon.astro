@@ -1,0 +1,20 @@
+---
+interface Props { name: string; }
+const paths: Record<string, string> = {
+  news: 'M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5',
+  updates: 'M12 3v3M12 18v3M4.6 6.6l2.1 2.1M17.3 15.3l2.1 2.1M3 12h3M18 12h3M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6',
+  ideas: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z',
+  tutorials: 'M3 7l9-4 9 4-9 4zM7 9v5c0 1.7 2.2 3 5 3s5-1.3 5-3V9',
+  tools: 'M4 7h16v12H4zM12 3v4M9 12h.01M15 12h.01M9 16h6',
+  plugins: 'M9 3v4M15 3v4M7 7h10v4a5 5 0 0 1-10 0zM12 16v5',
+  shop: 'M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0',
+  portfolio: 'M12 4a4 4 0 1 0 0 8a4 4 0 1 0 0-8M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6',
+  videos: 'M3 6h18v12H3zM10 9l5 3-5 3z',
+  title: 'M4 6h16M4 12h10M4 18h7',
+  idea: 'M12 3v18M5 8l7-5 7 5',
+  caption: 'M4 4h16v16H4zM8 12h8M12 8v8',
+  spark: 'M12 3v6M12 15v6M3 12h6M15 12h6',
+};
+const { name } = Astro.props;
+---
+<svg viewBox="0 0 24 24"><path d={paths[name] ?? paths.spark} /></svg>

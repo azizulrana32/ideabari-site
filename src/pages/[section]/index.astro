@@ -1,0 +1,28 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import PageHero from '../../components/PageHero.astro';
+import PostCard from '../../components/PostCard.astro';
+import { sections, type SectionKey } from '../../data/sections';
+
+export function getStaticPaths() {
+  return Object.keys(sections).map((section) => ({ params: { section } }));
+}
+const key = Astro.params.section as SectionKey;
+const s = sections[key];
+const items = (await getCollection(key)).sort((a: any, b: any) => b.data.date - a.data.date);
+---
+<Layout title={s.title} description={s.text}>
+  <PageHero kicker={s.kicker} title={s.title} text={s.text} />
+  <section class="blobs">
+    <div class="wrap">
+      {items.length ? (
+        <div class="grid3">
+          {items.map((p: any, i: number) => (
+            <PostCard href={`/${key}/${p.id}`} title={p.data.title} description={p.data.description} tag={p.data.tag} image={p.data.image} youtube={p.data.youtube} date={p.data.date} i={i} />
+          ))}
+        </div>
+      ) : <div class="empty glass">Nothing here yet — check back soon.</div>}
+    </div>
+  </section>
+</Layout>

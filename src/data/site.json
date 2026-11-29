@@ -1,0 +1,55 @@
+{
+  "name": "Idea Bari",
+  "tagline": "Business, Marketing & AI, Made Simple",
+  "description": "Ideas, step-by-step tutorials, free AI tools and the latest tech and business news — explained simply.",
+  "menu": [
+    { "label": "Home", "url": "/" },
+    { "label": "News", "url": "/news" },
+    { "label": "Updates", "url": "/updates" },
+    { "label": "Ideas", "url": "/ideas" },
+    { "label": "Tutorials", "url": "/tutorials" },
+    { "label": "Videos", "url": "/videos" },
+    { "label": "Tools", "url": "/tools" },
+    { "label": "Plugins", "url": "/plugins" },
+    { "label": "Shop", "url": "/shop" },
+    { "label": "Portfolio", "url": "/portfolio" }
+  ],
+  "socials": [
+    { "label": "YouTube", "short": "YT", "url": "https://www.youtube.com/@ideabari" },
+    { "label": "Facebook", "short": "FB", "url": "https://www.facebook.com/ideabari" },
+    { "label": "Instagram", "short": "IG", "url": "https://www.instagram.com/ideabari" },
+    { "label": "X", "short": "X", "url": "https://x.com/ideabari" },
+    { "label": "LinkedIn", "short": "in", "url": "https://www.linkedin.com/company/ideabari" },
+    { "label": "TikTok", "short": "TT", "url": "https://www.tiktok.com/@ideabari" }
+  ],
+  "orderLink": "https://m.me/ideabari",
+  "hero": {
+    "badge": "Business · Marketing · AI",
+    "title": "Business, marketing & AI —",
+    "highlight": "made simple.",
+    "text": "Fresh ideas, step-by-step tutorials, practical AI tools and the latest tech news. Learn it, build it, grow.",
+    "primaryLabel": "Watch tutorials",
+    "primaryLink": "/tutorials",
+    "secondaryLabel": "Free AI tools",
+    "secondaryLink": "/tools"
+  },
+  "stats": [
+    { "value": "72K+", "label": "Facebook community" },
+    { "value": "Daily", "label": "New shorts" },
+    { "value": "3", "label": "Free tools" }
+  ],
+  "portfolio": {
+    "greeting": "Hello, I'm Md Azizul Islam 👋",
+    "role": "Founder, Idea Bari",
+    "photo": "",
+    "bio": "I make simple, practical videos about business, marketing and AI. Idea Bari's goal is to explain complex topics so clearly that anyone can learn them and put them to work.",
+    "skills": ["AI video editing", "Motion graphics", "Content strategy", "Social media marketing", "Branding"],
+    "contactLink": "/contact"
+  },
+  "newsletter": {
+    "title": "Get new ideas first",
+    "text": "New videos almost every day — subscribe so you never miss one.",
+    "link": "https://www.youtube.com/@ideabari?sub_confirmation=1",
+    "buttonLabel": "Subscribe on YouTube"
+  }
+}

@@ -1,0 +1,165 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+import PostCard from '../components/PostCard.astro';
+import Video from '../components/Video.astro';
+import site from '../data/site.json';
+import { videos } from '../data/videos.json';
+
+const byDate = (a: any, b: any) => b.data.date - a.data.date;
+const news = (await getCollection('news')).sort(byDate);
+const tutorials = (await getCollection('tutorials')).sort(byDate).slice(0, 3);
+const tools = (await getCollection('tools')).sort((a, b) => a.data.order - b.data.order).slice(0, 3);
+const products = (await getCollection('products')).sort((a, b) => a.data.order - b.data.order).slice(0, 4);
+const [lead, ...rest] = news;
+const h = site.hero;
+const p = site.portfolio;
+
+const cats = [
+  { k: 'news', title: 'News', text: 'Tech, AI & business news', url: '/news' },
+  { k: 'updates', title: 'Updates', text: 'Channel & project updates', url: '/updates' },
+  { k: 'ideas', title: 'Content Ideas', text: 'Fresh business & video ideas', url: '/ideas' },
+  { k: 'tutorials', title: 'Tutorials', text: 'Learn step by step', url: '/tutorials' },
+  { k: 'tools', title: 'AI Tools', text: 'Free tools, right in your browser', url: '/tools' },
+  { k: 'plugins', title: 'Plugins', text: 'Downloads & setup guides', url: '/plugins' },
+  { k: 'shop', title: 'Shop', text: 'Digital products & templates', url: '/shop' },
+  { k: 'portfolio', title: 'Portfolio', text: 'My work & story', url: '/portfolio' },
+];
+---
+<Layout>
+  <div class="hero">
+    <div class="wrap grid">
+      <div>
+        <span class="pill glass-d"><i></i>{h.badge}</span>
+        <h1>{h.title}<br /><mark>{h.highlight}</mark></h1>
+        <p class="lead">{h.text}</p>
+        <div class="btns">
+          <a class="btn p" href={h.primaryLink}>{h.primaryLabel} →</a>
+          <a class="btn gl glass-d" href={h.secondaryLink}>{h.secondaryLabel}</a>
+        </div>
+        <div class="stats">
+          {site.stats.map((s) => <div class="stat glass-d"><b>{s.value}</b><span>{s.label}</span></div>)}
+        </div>
+      </div>
+      <div class="feature glass-d">
+        <span class="float fa">● New video is out</span>
+        <Video id={videos[0].id} />
+        <h4>{videos[0].title}</h4>
+        <div class="meta">{videos[0].tag} · Latest on YouTube</div>
+        <span class="float fb">🔥 Watch the latest shorts</span>
+      </div>
+    </div>
+  </div>
+
+  <section class="blobs">
+    <div class="wrap">
+      <div class="head"><div><div class="kicker">Explore</div><h2>Everything in one place</h2></div></div>
+      <div class="cats">
+        {cats.map((c) => (
+          <a class="cat glass" href={c.url}>
+            <div class="ic"><Icon name={c.k} /></div>
+            <small>{c.k}</small>
+            <h3>{c.title}</h3>
+            <p>{c.text}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap">
+      <div class="head"><div><div class="kicker">Latest news</div><h2>What's happening</h2></div><a class="more" href="/news">All news →</a></div>
+      <div class="news">
+        {lead && <PostCard href={`/news/${lead.id}`} title={lead.data.title} description={lead.data.description} tag={lead.data.tag} image={lead.data.image} youtube={lead.data.youtube} date={lead.data.date} />}
+        <div class="list">
+          {rest.slice(0, 3).map((n, i) => (
+            <a class="row glass" href={`/news/${n.id}`}>
+              <div class={`thumb g${i + 2}`}>{(n.data.image || n.data.youtube) && <img src={n.data.image || `https://i.ytimg.com/vi/${n.data.youtube}/hqdefault.jpg`} alt="" loading="lazy" />}</div>
+              <div><h4>{n.data.title}</h4><div class="meta">{n.data.tag}</div></div>
+            </a>
+          ))}
+        </div>
+      </div>
+      <div class="ad" style="margin-top:32px">Advertisement</div>
+    </div>
+  </section>
+
+  <section class="dark">
+    <div class="wrap">
+      <div class="head"><div><div class="kicker">Free AI tools</div><h2>AI tools that make work easier</h2></div><a class="more" href="/tools">All tools →</a></div>
+      <div class="grid3">
+        {tools.map((t) => (
+          <a class="tool glass-d" href={`/tools/${t.id}`}>
+            <div class="top"><div class="ic l" style="margin:0"><Icon name={t.data.icon} /></div><span class="badge">{t.data.badge}</span></div>
+            <h3>{t.data.title}</h3>
+            <p class="bn">{t.data.subtitle}</p>
+            <span class="go">Open tool →</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="blobs">
+    <div class="wrap">
+      <div class="head"><div><div class="kicker">On YouTube</div><h2>Latest videos</h2></div><a class="more" href="/videos">All videos →</a></div>
+      <div class="grid4">
+        {videos.slice(0, 4).map((v) => (
+          <div class="card glass">
+            <Video id={v.id} short />
+            <div class="body"><h3 style="font-size:16px">{v.title}</h3><div class="meta">{v.tag}</div></div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap">
+      <div class="head"><div><div class="kicker">Tutorials</div><h2>Popular tutorials</h2></div><a class="more" href="/tutorials">All tutorials →</a></div>
+      <div class="grid3">
+        {tutorials.map((t, i) => <PostCard href={`/tutorials/${t.id}`} title={t.data.title} description={t.data.description} tag={t.data.tag} image={t.data.image} youtube={t.data.youtube} date={t.data.date} i={i + 2} />)}
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0" class="blobs">
+    <div class="wrap">
+      <div class="head"><div><div class="kicker">Shop</div><h2>Idea Bari Shop</h2></div><a class="more" href="/shop">All products →</a></div>
+      <div class="grid4">
+        {products.map((pr, i) => (
+          <div class="prod glass">
+            <div class={`thumb g${(i % 4) + 1}`}>{pr.data.image ? <img src={pr.data.image} alt="" loading="lazy" /> : <span class="mark">iB</span>}</div>
+            <div class="body"><h4>{pr.data.title}</h4><div class="price"><b>{pr.data.price}</b><a class="order" href={pr.data.orderLink || site.orderLink} target="_blank" rel="noopener">Order</a></div></div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap me">
+      <div class="photo">
+        {p.photo ? <img src={p.photo} alt={p.greeting} /> : <img class="logo" src="/logo.png" alt="" />}
+        <div class="name"><b>Md Azizul Islam</b><span>{p.role}</span></div>
+      </div>
+      <div>
+        <div class="kicker">Portfolio</div>
+        <h2>{p.greeting}</h2>
+        <p class="bio">{p.bio}</p>
+        <div class="chips">{p.skills.map((s) => <span class="chip glass">{s}</span>)}</div>
+        <div class="btns" style="margin-bottom:24px"><a class="btn dk" href="/portfolio">See my work →</a><a class="btn lt" href={p.contactLink}>Contact</a></div>
+        <div class="socials">{site.socials.map((s) => <a href={s.url} target="_blank" rel="noopener" aria-label={s.label}>{s.short}</a>)}</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="nl">
+      <div><div class="kicker">Stay in the loop</div><h2>{site.newsletter.title}</h2><p>{site.newsletter.text}</p></div>
+      <div><a class="btn dk" href={site.newsletter.link} target="_blank" rel="noopener">{site.newsletter.buttonLabel} →</a></div>
+    </div>
+  </div>
+</Layout>

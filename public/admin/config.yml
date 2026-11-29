@@ -1,0 +1,196 @@
+# Idea Bari no-code editor (opens at ideabari.com/admin)
+backend:
+  name: github
+  repo: azizulrana32/ideabari-site
+  branch: main
+
+media_folder: public/uploads
+public_folder: /uploads
+
+_post: &post
+  - { label: Title, name: title, widget: string }
+  - { label: Short description, name: description, widget: text, required: false }
+  - { label: Date, name: date, widget: datetime, format: YYYY-MM-DD, time_format: false }
+  - { label: Tag, name: tag, widget: string, required: false }
+  - { label: Cover image, name: image, widget: image, required: false }
+  - { label: YouTube video ID, name: youtube, widget: string, required: false, hint: "The part after watch?v= or shorts/ in the link" }
+  - { label: Show as featured, name: featured, widget: boolean, default: false, required: false }
+  - { label: Content, name: body, widget: markdown }
+
+collections:
+  - { name: news, label: News, folder: src/content/news, create: true, slug: "{{slug}}", fields: *post }
+  - { name: updates, label: Updates, folder: src/content/updates, create: true, slug: "{{slug}}", fields: *post }
+  - { name: ideas, label: Content Ideas, folder: src/content/ideas, create: true, slug: "{{slug}}", fields: *post }
+  - { name: tutorials, label: Tutorials, folder: src/content/tutorials, create: true, slug: "{{slug}}", fields: *post }
+
+  - name: plugins
+    label: Plugins
+    folder: src/content/plugins
+    create: true
+    slug: "{{slug}}"
+    fields:
+      - { label: Title, name: title, widget: string }
+      - { label: Short description, name: description, widget: text, required: false }
+      - { label: Date, name: date, widget: datetime, format: YYYY-MM-DD, time_format: false }
+      - { label: Tag, name: tag, widget: string, required: false }
+      - { label: Cover image, name: image, widget: image, required: false }
+      - { label: Version, name: version, widget: string, required: false }
+      - { label: Download link, name: download, widget: string, required: false }
+      - { label: Content, name: body, widget: markdown }
+
+  - name: products
+    label: Shop products
+    folder: src/content/products
+    create: true
+    slug: "{{slug}}"
+    fields:
+      - { label: Product name, name: title, widget: string }
+      - { label: Price, name: price, widget: string, hint: "e.g. ৳199" }
+      - { label: Description, name: description, widget: text, required: false }
+      - { label: Image, name: image, widget: image, required: false }
+      - { label: Order link (optional), name: orderLink, widget: string, required: false }
+      - { label: Position, name: order, widget: number, default: 10 }
+
+  - name: tools
+    label: AI Tools
+    folder: src/content/tools
+    create: true
+    slug: "{{slug}}"
+    fields:
+      - { label: Tool name (English), name: title, widget: string }
+      - { label: Small Bangla line, name: subtitle, widget: string }
+      - { label: Badge, name: badge, widget: select, options: [Free, New, Pro, Soon], default: Free }
+      - { label: Icon, name: icon, widget: select, options: [title, idea, caption, spark, tools, videos], default: spark }
+      - { label: Built-in app, name: app, widget: select, options: [none, titles, idea, caption], default: none }
+      - { label: Position, name: order, widget: number, default: 10 }
+      - { label: Description, name: body, widget: markdown }
+
+  - name: pages
+    label: Custom pages
+    folder: src/content/pages
+    create: true
+    slug: "{{slug}}"
+    summary: "{{title}} → ideabari.com/{{slug}}"
+    fields:
+      - { label: Page title, name: title, widget: string }
+      - { label: Short description, name: description, widget: text, required: false }
+      - label: Sections
+        name: blocks
+        widget: list
+        types:
+          - label: Big header
+            name: hero
+            widget: object
+            fields:
+              - { label: Heading, name: heading, widget: string }
+              - { label: Text, name: text, widget: text, required: false }
+          - label: Text
+            name: text
+            widget: object
+            fields:
+              - { label: Text, name: text, widget: markdown }
+          - label: Cards
+            name: cards
+            widget: object
+            fields:
+              - { label: Heading, name: heading, widget: string, required: false }
+              - label: Cards
+                name: cards
+                widget: list
+                fields:
+                  - { label: Title, name: title, widget: string }
+                  - { label: Text, name: text, widget: string, required: false }
+                  - { label: Link, name: link, widget: string, required: false }
+                  - { label: Image, name: image, widget: image, required: false }
+          - label: YouTube video
+            name: video
+            widget: object
+            fields:
+              - { label: Heading, name: heading, widget: string, required: false }
+              - { label: YouTube video ID, name: youtube, widget: string }
+          - label: Image
+            name: image
+            widget: object
+            fields:
+              - { label: Image, name: image, widget: image }
+              - { label: Caption, name: heading, widget: string, required: false }
+          - label: Button banner
+            name: cta
+            widget: object
+            fields:
+              - { label: Heading, name: heading, widget: string }
+              - { label: Text, name: text, widget: string, required: false }
+              - { label: Button label, name: buttonLabel, widget: string }
+              - { label: Button link, name: buttonLink, widget: string }
+
+  - name: settings
+    label: Site settings
+    files:
+      - name: site
+        label: Menu, socials, homepage & portfolio
+        file: src/data/site.json
+        fields:
+          - { label: Site name, name: name, widget: string }
+          - { label: Tagline, name: tagline, widget: string }
+          - { label: Description, name: description, widget: text }
+          - label: Menu
+            name: menu
+            widget: list
+            fields:
+              - { label: Label, name: label, widget: string }
+              - { label: Link, name: url, widget: string, hint: "e.g. /news or /about or a full https:// link" }
+          - label: Social links
+            name: socials
+            widget: list
+            fields:
+              - { label: Name, name: label, widget: string }
+              - { label: Short (2 letters), name: short, widget: string }
+              - { label: Link, name: url, widget: string }
+          - { label: Default order link (shop), name: orderLink, widget: string }
+          - label: Homepage header
+            name: hero
+            widget: object
+            fields:
+              - { label: Badge, name: badge, widget: string }
+              - { label: Title, name: title, widget: string }
+              - { label: Highlighted words, name: highlight, widget: string }
+              - { label: Text, name: text, widget: text }
+              - { label: Main button label, name: primaryLabel, widget: string }
+              - { label: Main button link, name: primaryLink, widget: string }
+              - { label: Second button label, name: secondaryLabel, widget: string }
+              - { label: Second button link, name: secondaryLink, widget: string }
+          - label: Homepage numbers
+            name: stats
+            widget: list
+            fields:
+              - { label: Value, name: value, widget: string }
+              - { label: Label, name: label, widget: string }
+          - label: Portfolio
+            name: portfolio
+            widget: object
+            fields:
+              - { label: Greeting, name: greeting, widget: string }
+              - { label: Role, name: role, widget: string }
+              - { label: Photo, name: photo, widget: image, required: false }
+              - { label: Bio, name: bio, widget: text }
+              - { label: Skills, name: skills, widget: list }
+              - { label: Contact link, name: contactLink, widget: string }
+          - label: Subscribe banner
+            name: newsletter
+            widget: object
+            fields:
+              - { label: Title, name: title, widget: string }
+              - { label: Text, name: text, widget: string }
+              - { label: Link, name: link, widget: string }
+              - { label: Button label, name: buttonLabel, widget: string }
+      - name: videos
+        label: YouTube videos
+        file: src/data/videos.json
+        fields:
+          - label: Videos
+            name: videos
+            widget: list
+            fields:
+              - { label: YouTube video ID, name: id, widget: string }
+              - { label: Title, name: title, widget: string }
+              - { label: Tag, name: tag, widget: string, required: false }

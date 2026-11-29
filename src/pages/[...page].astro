@@ -1,0 +1,46 @@
+---
+import { getCollection } from 'astro:content';
+import { marked } from 'marked';
+import Layout from '../layouts/Layout.astro';
+import PageHero from '../components/PageHero.astro';
+import Video from '../components/Video.astro';
+
+export async function getStaticPaths() {
+  return (await getCollection('pages')).map((entry) => ({ params: { page: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props as any;
+const d = entry.data;
+const blocks = d.blocks as any[];
+const first = blocks[0]?.type === 'hero' ? blocks[0] : null;
+const rest = first ? blocks.slice(1) : blocks;
+---
+<Layout title={d.title} description={d.description}>
+  <PageHero kicker="Idea Bari" title={first?.heading || d.title} text={first?.text || d.description} />
+  <section class="blobs">
+    <div class="wrap" style="display:grid;gap:40px">
+      {rest.map((b, i) => {
+        if (b.type === 'text') return <article class="article glass"><div class="prose" set:html={marked.parse(b.text || '')} /></article>;
+        if (b.type === 'cards') return (
+          <div>
+            {b.heading && <div class="head"><h2>{b.heading}</h2></div>}
+            <div class="grid3">
+              {(b.cards || []).map((c: any, j: number) => (
+                <a class="card glass" href={c.link || '#'} target={c.link?.startsWith('http') ? '_blank' : undefined} rel="noopener">
+                  {c.image && <div class={`thumb g${(j % 4) + 1}`}><img src={c.image} alt="" loading="lazy" /></div>}
+                  <div class="body"><h3>{c.title}</h3>{c.text && <p>{c.text}</p>}</div>
+                </a>
+              ))}
+            </div>
+          </div>
+        );
+        if (b.type === 'video' && b.youtube) return <div style="max-width:860px;margin:0 auto;width:100%">{b.heading && <h2 style="margin-bottom:16px">{b.heading}</h2>}<Video id={b.youtube} /></div>;
+        if (b.type === 'image' && b.image) return <img src={b.image} alt={b.heading || ''} style="border-radius:20px;margin:0 auto" />;
+        if (b.type === 'cta') return (
+          <div class="nl"><div><h2>{b.heading}</h2>{b.text && <p>{b.text}</p>}</div>{b.buttonLink && <div><a class="btn dk" href={b.buttonLink}>{b.buttonLabel || 'Learn more'} →</a></div>}</div>
+        );
+        if (b.type === 'hero') return <div class="article glass"><h2>{b.heading}</h2>{b.text && <p class="meta" style="font-size:17px">{b.text}</p>}</div>;
+        return null;
+      })}
+    </div>
+  </section>
+</Layout>

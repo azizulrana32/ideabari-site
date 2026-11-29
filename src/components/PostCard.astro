@@ -1,0 +1,17 @@
+---
+interface Props { href: string; title: string; description?: string; tag?: string; image?: string; youtube?: string; date?: Date; i?: number; dark?: boolean; }
+const { href, title, description, tag, image, youtube, date, i = 0, dark = false } = Astro.props;
+const img = image || (youtube ? `https://i.ytimg.com/vi/${youtube}/hqdefault.jpg` : '');
+const fmt = (d?: Date) => (d ? d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
+---
+<a class={`card ${dark ? 'glass-d' : 'glass'}`} href={href}>
+  <div class={`thumb g${(i % 4) + 1}`}>
+    {tag && <span class="tag">{tag}</span>}
+    {img ? <img src={img} alt="" loading="lazy" /> : <span class="mark">iB</span>}
+  </div>
+  <div class="body">
+    <h3>{title}</h3>
+    {description && <p>{description}</p>}
+    {date && <div class="meta">{fmt(date)}{youtube ? ' · Video' : ''}</div>}
+  </div>
+</a>

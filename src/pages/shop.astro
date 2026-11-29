@@ -1,0 +1,22 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import PageHero from '../components/PageHero.astro';
+import site from '../data/site.json';
+const products = (await getCollection('products')).sort((a, b) => a.data.order - b.data.order);
+---
+<Layout title="Shop" description="Digital products and templates from Idea Bari.">
+  <PageHero kicker="Shop" title="Idea Bari Shop" text="Templates, prompt packs and digital products. Tap Order and message us — we'll send payment details (bKash/Nagad) and deliver the file." />
+  <section class="blobs">
+    <div class="wrap">
+      <div class="grid4">
+        {products.map((pr, i) => (
+          <div class="prod glass">
+            <div class={`thumb g${(i % 4) + 1}`}>{pr.data.image ? <img src={pr.data.image} alt="" loading="lazy" /> : <span class="mark">iB</span>}</div>
+            <div class="body"><h4>{pr.data.title}</h4><p>{pr.data.description}</p><div class="price"><b>{pr.data.price}</b><a class="order" href={pr.data.orderLink || site.orderLink} target="_blank" rel="noopener">Order</a></div></div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</Layout>

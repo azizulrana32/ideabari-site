@@ -1,0 +1,13 @@
+{
+  "videos": [
+    { "id": "CCNSNixvWnU", "title": "Don't hunt for startup ideas — hunt for problems", "tag": "Business" },
+    { "id": "XqWAV8ZGklA", "title": "Build an ecosystem, not just a product", "tag": "Business" },
+    { "id": "yVJm1vAPOu4", "title": "bKash & Nagad drained without PIN or OTP?", "tag": "Security" },
+    { "id": "bxAillppv2w", "title": "You can now shop with ChatGPT Wallet", "tag": "AI" },
+    { "id": "YEdtdEP9PvM", "title": "Warn your parents about AI voice scam calls", "tag": "AI" },
+    { "id": "IE7xYndXjuE", "title": "Marketing reports 80% faster with AI", "tag": "Marketing" },
+    { "id": "GEOdhpHchoQ", "title": "Talk less, sell more: talking to customers", "tag": "Business" },
+    { "id": "jR57yuEKngo", "title": "One person doing the work of 20 with 5 AI agents", "tag": "AI" },
+    { "id": "miLlvz4CNz8", "title": "Garment workers' new wage: ৳32,000 or ৳16,000?", "tag": "News" }
+  ]
+}

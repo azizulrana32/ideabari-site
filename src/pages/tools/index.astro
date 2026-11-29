@@ -1,0 +1,24 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+const tools = (await getCollection('tools')).sort((a, b) => a.data.order - b.data.order);
+---
+<Layout title="Free AI Tools" description="Free tools for creators and small businesses, right in your browser.">
+  <PageHero kicker="Free tools" title="AI tools that make work easier" text="Free, no sign-up, runs right in your browser." />
+  <section class="dark" style="padding-top:20px">
+    <div class="wrap">
+      <div class="grid3">
+        {tools.map((t) => (
+          <a class="tool glass-d" href={`/tools/${t.id}`}>
+            <div class="top"><div class="ic l" style="margin:0"><Icon name={t.data.icon} /></div><span class="badge">{t.data.badge}</span></div>
+            <h3>{t.data.title}</h3>
+            <p class="bn">{t.data.subtitle}</p>
+            <span class="go">Open tool →</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</Layout>
