@@ -11,11 +11,27 @@ export function getStaticPaths() {
 const key = Astro.params.section as SectionKey;
 const s = sections[key];
 const items = (await getCollection(key)).sort((a: any, b: any) => b.data.date - a.data.date);
+const weekAgo = Date.now() - 7 * 864e5;
+const popular = key === 'news'
+  ? [...items.filter((p: any) => p.data.popular), ...items.filter((p: any) => !p.data.popular && +p.data.date >= weekAgo), ...items.filter((p: any) => !p.data.popular && +p.data.date < weekAgo)].slice(0, 7)
+  : [];
+const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 ---
 <Layout title={s.title} description={s.text}>
   <PageHero kicker={s.kicker} title={s.title} text={s.text} />
   <section class="blobs">
     <div class="wrap">
+      {popular.length > 0 && (
+        <div class="pop glass">
+          <h2 class="pop-h">🔥 Popular this week</h2>
+          <ol class="pop-list">
+            {popular.map((p: any, i: number) => (
+              <li><a href={`/${key}/${p.id}`}><span class="pop-n">{i + 1}</span><span class="pop-t">{p.data.title}<small>{p.data.tag ? `${p.data.tag} · ` : ''}{fmt(p.data.date)}</small></span></a></li>
+            ))}
+          </ol>
+        </div>
+      )}
+      {key === 'news' && items.length > 0 && <h2 class="pop-h" style="margin:8px 0 18px">Latest news</h2>}
       {items.length ? (
         <div class="grid3">
           {items.map((p: any, i: number) => (

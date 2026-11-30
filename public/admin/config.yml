@@ -15,6 +15,7 @@ _post: &post
   - { label: Cover image, name: image, widget: image, required: false }
   - { label: YouTube video ID, name: youtube, widget: string, required: false, hint: "The part after watch?v= or shorts/ in the link" }
   - { label: Show as featured, name: featured, widget: boolean, default: false, required: false }
+  - { label: Popular this week (News), name: popular, widget: boolean, default: false, required: false, hint: "Pin to the Popular this week list on the News page" }
   - { label: Content, name: body, widget: markdown }
 
 collections:

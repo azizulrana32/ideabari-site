@@ -8,7 +8,7 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-html,body{overflow-x:hidden}
+html,body{overflow-x:clip}
 body{font-family:"Space Grotesk","Hind Siliguri",system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.6}
 .bn{font-family:"Hind Siliguri",sans-serif}
 a{color:inherit;text-decoration:none}
@@ -228,3 +228,13 @@ footer{background:var(--ink);color:#B8B5DA;padding:60px 0 30px;margin-top:84px}
   .stat{min-width:0;flex:1}
 }
 .foot a.brand{display:flex;margin:0 0 12px}
+
+.pop{border-radius:var(--r);padding:24px 26px;margin-bottom:36px}
+.pop-h{font-size:22px;margin:0 0 14px}
+.pop-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px 22px}
+.pop-list a{display:flex;gap:14px;align-items:flex-start;padding:10px 6px;border-radius:12px;color:inherit;text-decoration:none;transition:.2s}
+.pop-list a:hover{background:rgba(198,244,50,.18)}
+.pop-n{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-weight:700;background:var(--ink);color:var(--lime)}
+.pop-t{font-weight:600;line-height:1.35}
+.pop-t small{display:block;font-weight:400;opacity:.65;font-size:12px;margin-top:3px}
+@media(max-width:600px){.pop{padding:18px}.pop-list{grid-template-columns:1fr}}

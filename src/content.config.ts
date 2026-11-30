@@ -9,6 +9,7 @@ const post = z.object({
   image: z.string().optional(),
   youtube: z.string().optional(),
   featured: z.boolean().default(false),
+  popular: z.boolean().default(false),
 });
 
 const md = (dir: string) => glob({ pattern: '**/*.md', base: `./src/content/${dir}` });
