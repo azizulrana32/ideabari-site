@@ -26,8 +26,15 @@ const cats = [
   { k: 'shop', title: 'Shop', text: 'Digital products & templates', url: '/shop' },
   { k: 'portfolio', title: 'Portfolio', text: 'My work & story', url: '/portfolio' },
 ];
+const orgSchema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'Organization', '@id': 'https://ideabari.com/#org', name: 'Idea Bari', alternateName: ['আইডিয়া বাড়ি', 'IdeaBari', 'ideabari'], url: 'https://ideabari.com/', logo: 'https://ideabari.com/logo.png', founder: { '@type': 'Person', name: 'Md Azizul Islam' }, sameAs: site.socials.map((s) => s.url) },
+    { '@type': 'WebSite', '@id': 'https://ideabari.com/#website', name: 'Idea Bari', alternateName: 'আইডিয়া বাড়ি', url: 'https://ideabari.com/', publisher: { '@id': 'https://ideabari.com/#org' } }
+  ]
+};
 ---
-<Layout>
+<Layout schema={orgSchema}>
   <div class="hero">
     <div class="wrap grid">
       <div>
