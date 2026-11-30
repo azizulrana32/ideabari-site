@@ -17,9 +17,15 @@ const { entry } = Astro.props as any;
 const key = Astro.params.section as SectionKey;
 const { Content } = await render(entry);
 const d = entry.data;
+const schema = d.youtube ? {
+  '@context': 'https://schema.org', '@type': 'VideoObject', name: d.title, description: d.description,
+  thumbnailUrl: [d.image ? new URL(d.image, 'https://www.ideabari.com').href : `https://i.ytimg.com/vi/${d.youtube}/hqdefault.jpg`],
+  uploadDate: d.date.toISOString(), embedUrl: `https://www.youtube.com/embed/${d.youtube}`, contentUrl: `https://www.youtube.com/shorts/${d.youtube}`,
+  author: { '@type': 'Person', name: 'Md Azizul Islam' }, publisher: { '@type': 'Organization', name: 'Idea Bari', logo: { '@type': 'ImageObject', url: 'https://www.ideabari.com/logo.png' } },
+} : undefined;
 const more = (await getCollection(key)).filter((e: any) => e.id !== entry.id).sort((a: any, b: any) => b.data.date - a.data.date).slice(0, 3);
 ---
-<Layout title={d.title} description={d.description}>
+<Layout title={d.title} description={d.description} image={d.image} schema={schema}>
   <PageHero kicker={`${sections[key].title}${d.tag ? ' · ' + d.tag : ''}`} title={d.title} text={d.description}>
     <p style="font-size:14px;margin-top:10px;color:#AFACD6">{d.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })} · Md Azizul Islam</p>
   </PageHero>

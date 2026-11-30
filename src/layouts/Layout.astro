@@ -1,8 +1,10 @@
 ---
 import '../styles/global.css';
 import site from '../data/site.json';
-interface Props { title?: string; description?: string; }
-const { title, description = site.description } = Astro.props;
+interface Props { title?: string; description?: string; image?: string; schema?: object; }
+const { title, description = site.description, image, schema } = Astro.props;
+const ogImage = image ? new URL(image, 'https://www.ideabari.com').href : 'https://ideabari.com/logo.png';
+const canonical = new URL(Astro.url.pathname, 'https://www.ideabari.com').href;
 const fullTitle = title ? `${title} | ${site.name}` : `${site.name} — ${site.tagline}`;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const isOn = (url: string) => (url === '/' ? path === '/' : path === url || path.startsWith(url + '/'));
@@ -16,7 +18,10 @@ const isOn = (url: string) => (url === '/' ? path === '/' : path === url || path
   <meta name="description" content={description} />
   <meta property="og:title" content={fullTitle} />
   <meta property="og:description" content={description} />
-  <meta property="og:image" content="https://ideabari.com/logo.png" />
+  <meta property="og:image" content={ogImage} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="canonical" href={canonical} />
+  {schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
   <link rel="icon" href="/logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
