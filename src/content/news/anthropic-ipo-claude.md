@@ -37,6 +37,20 @@ featured: true
 
 আপনার ব্যবসায় এমন কোন জিনিস আছে, যেটা অন্যরা অবহেলা করছে? ভিডিওর কমেন্টে লিখুন, আর এমন আরও গল্পের জন্য [YouTube-এ Idea Bari](https://www.youtube.com/@ideabari) ফলো করুন।
 
+## সাধারণ প্রশ্ন (FAQ)
+
+**Anthropic কবে শেয়ারবাজারে এসেছে?**
+১৯ নভেম্বর ২০২৬, আমেরিকার Nasdaq-এ। টিকার ANT।
+
+**IPO-তে Anthropic কত টাকা তুলেছে?**
+প্রায় ৮১ বিলিয়ন ডলার। প্রতিটা শেয়ারের দাম ঠিক হয়েছিল ৮৩ ডলার।
+
+**Claude AI কার বানানো?**
+Anthropic-এর। ২০২১ সালে ডারিও আমোদেই, ড্যানিয়েলা আমোদেই আর তাদের পাঁচ সহকর্মী মিলে কোম্পানিটা শুরু করেন।
+
+**IPO মানে কী?**
+Initial Public Offering। এর মাধ্যমে কোনো কোম্পানির শেয়ার প্রথমবার সাধারণ মানুষ কিনতে পারে।
+
 > এই লেখা ও ভিডিও শুধু তথ্য ও শিক্ষার জন্য। এটা কোনো বিনিয়োগ পরামর্শ নয়।
 
 **সূত্র:** [Al Jazeera](https://www.aljazeera.com/economy/2026/11/19/anthropic-starts-trading-in-the-us-after-blockbuster-ipo) · [TechRepublic](https://www.techrepublic.com/article/news-anthropic-ipo-nasdaq-trading-debut/) · [Fox Business](https://foxbusiness.com/markets/anthropic-begins-trading-nasdaq-record-breaking-ipo)

@@ -54,6 +54,20 @@ popular: true
 2. **নতুন টার্মিনালের প্রথম দিকে** হাতে বাড়তি সময় নিয়ে যান। নতুন ব্যবস্থায় শুরুতে কিছু অসুবিধা হতেই পারে।
 3. **ট্রাভেল এজেন্সি, পর্যটন বা কার্গো ব্যবসা করলে** নতুন রুট আর এয়ারলাইনের ঘোষণা নজরে রাখুন। সুযোগ আগে যারা ধরবে, তারাই এগিয়ে থাকবে।
 
+## সাধারণ প্রশ্ন (FAQ)
+
+**শাহজালালের তৃতীয় টার্মিনাল কবে চালু হবে?**
+১৬ ডিসেম্বর ২০২৬ প্রথম চারটি আন্তর্জাতিক ফ্লাইট চলার কথা। এটা আংশিক শুরু, পুরো টার্মিনাল সেদিন চালু হচ্ছে না।
+
+**তৃতীয় টার্মিনাল কারা চালাবে?**
+জাপান এয়ারপোর্ট টার্মিনাল কোম্পানি, সুমিতোমো করপোরেশনসহ চার জাপানি প্রতিষ্ঠানের কনসোর্টিয়াম, ১৫ বছরের জন্য।
+
+**সব আন্তর্জাতিক ফ্লাইট কবে নতুন টার্মিনালে যাবে?**
+পরিকল্পনা হলো, টার্মিনাল হস্তান্তরের ১৪ মাসের মধ্যে।
+
+**আমার ফ্লাইট কোন টার্মিনাল থেকে, কীভাবে জানবো?**
+টিকিট আর এয়ারলাইনের এসএমএস বা ইমেইলে দেখে নিন।
+
 ব্যবসা আর অর্থনীতির এমন খবর সহজ ভাষায় প্রতিদিন পেতে [ideabari.com](https://ideabari.com)-এ চোখ রাখুন, আর [YouTube-এ Idea Bari](https://www.youtube.com/@ideabari) ফলো করুন।
 
 **সূত্র:** [প্রথম আলো](https://www.prothomalo.com/bangladesh/capital/ms0cjzpleg) · [সারাবাংলা](https://sarabangla.net/news/national/post-1227797/) · [বাংলা টেলিগ্রাফ](https://www.banglatelegraph.com/article/240848) · [UNB](https://unb.com.bd/category/Bangladesh/dhaka-airports-3rd-terminal-to-begin-operations-with-four-flights-on-dec-16/200317) · [Dhaka Tribune](https://www.dhakatribune.com/amp/bangladesh/424611/hsia-third-terminal-to-begin-partial-operations-on) · [The Financial Express](https://thefinancialexpress.com.bd/trade/hsia-3rd-terminal-caab-japanese-consortium-differ-on-inaugural-flights)
