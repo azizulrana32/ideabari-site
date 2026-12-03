@@ -21,6 +21,7 @@ export const collections = {
   updates: section('updates'),
   ideas: section('ideas'),
   tutorials: section('tutorials'),
+  health: section('health'),
   plugins: defineCollection({
     loader: md('plugins'),
     schema: post.extend({ download: z.string().optional(), version: z.string().optional() }),

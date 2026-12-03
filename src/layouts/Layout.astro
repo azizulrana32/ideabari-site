@@ -1,9 +1,12 @@
 ---
 import '../styles/global.css';
 import site from '../data/site.json';
+import { getCollection } from 'astro:content';
 import { abs, AUTHOR_PATH } from '../lib/seo';
 interface Props { title?: string; description?: string; image?: string; schema?: object; lang?: string; article?: boolean; }
 const { title, description = site.description, image, schema, lang = 'en', article = false } = Astro.props;
+const hasHealth = (await getCollection('health')).length > 0;
+const menu = site.menu.filter((m) => m.url !== '/health' || hasHealth);
 const ogImage = abs(image || '/logo.png');
 const canonical = abs(Astro.url.pathname);
 const fullTitle = title ? `${title} | ${site.name}` : `${site.name} — ${site.tagline}`;
@@ -38,7 +41,7 @@ const isOn = (url: string) => (url === '/' ? path === '/' : path === url || path
     <div class="wrap nav">
       <a class="brand" href="/"><img src="/logo.png" alt="" />{site.name}</a>
       <nav class="menu" id="menu">
-        {site.menu.map((m) => <a href={m.url} class={isOn(m.url) ? 'on' : ''}>{m.label}</a>)}
+        {menu.map((m) => <a href={m.url} class={isOn(m.url) ? 'on' : ''}>{m.label}</a>)}
       </nav>
       <a class="cta" href={site.socials[0].url} target="_blank" rel="noopener">YouTube ▶</a>
       <button class="burger" aria-label="Open menu" onclick="document.getElementById('menu').classList.toggle('open')">☰</button>
@@ -57,7 +60,7 @@ const isOn = (url: string) => (url === '/' ? path === '/' : path === url || path
             {site.socials.map((s) => <a href={s.url} target="_blank" rel="noopener" aria-label={s.label}>{s.short}</a>)}
           </div>
         </div>
-        <div><h5>Explore</h5><a href="/news">News</a><a href="/updates">Updates</a><a href="/ideas">Ideas</a><a href="/tutorials">Tutorials</a><a href="/videos">Videos</a></div>
+        <div><h5>Explore</h5><a href="/news">News</a><a href="/updates">Updates</a><a href="/ideas">Ideas</a><a href="/tutorials">Tutorials</a>{hasHealth && <a href="/health">Health</a>}<a href="/videos">Videos</a></div>
         <div><h5>Build</h5><a href="/tools">AI Tools</a><a href="/plugins">Plugins</a><a href="/shop">Shop</a><a href="/portfolio">Portfolio</a></div>
         <div><h5>Company</h5><a href="/about">About</a><a href={AUTHOR_PATH}>Author</a><a href="/contact">Contact</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms</a></div>
       </div>

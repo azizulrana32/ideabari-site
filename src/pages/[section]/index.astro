@@ -5,8 +5,11 @@ import PageHero from '../../components/PageHero.astro';
 import PostCard from '../../components/PostCard.astro';
 import { sections, type SectionKey } from '../../data/sections';
 
-export function getStaticPaths() {
-  return Object.keys(sections).map((section) => ({ params: { section } }));
+export async function getStaticPaths() {
+  // a section without posts gets no page yet
+  const out = [];
+  for (const section of Object.keys(sections) as SectionKey[]) if ((await getCollection(section)).length) out.push({ params: { section } });
+  return out;
 }
 const key = Astro.params.section as SectionKey;
 const s = sections[key];
@@ -17,7 +20,7 @@ const popular = key === 'news'
   : [];
 const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 ---
-<Layout title={s.title} description={s.text} lang={key === 'news' ? 'bn' : 'en'}>
+<Layout title={s.title} description={s.text} lang={key === 'news' || key === 'health' ? 'bn' : 'en'}>
   <PageHero kicker={s.kicker} title={s.title} text={s.text} />
   <section class="blobs">
     <div class="wrap">

@@ -23,6 +23,7 @@ collections:
   - { name: updates, label: Updates, folder: src/content/updates, create: true, slug: "{{slug}}", fields: *post }
   - { name: ideas, label: Content Ideas, folder: src/content/ideas, create: true, slug: "{{slug}}", fields: *post }
   - { name: tutorials, label: Tutorials, folder: src/content/tutorials, create: true, slug: "{{slug}}", fields: *post }
+  - { name: health, label: Health, folder: src/content/health, create: true, slug: "{{slug}}", fields: *post }
 
   - name: plugins
     label: Plugins

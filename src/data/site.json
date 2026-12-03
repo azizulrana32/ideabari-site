@@ -8,6 +8,7 @@
     { "label": "Updates", "url": "/updates" },
     { "label": "Ideas", "url": "/ideas" },
     { "label": "Tutorials", "url": "/tutorials" },
+    { "label": "Health", "url": "/health" },
     { "label": "Videos", "url": "/videos" },
     { "label": "Tools", "url": "/tools" },
     { "label": "Plugins", "url": "/plugins" },
