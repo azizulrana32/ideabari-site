@@ -17,7 +17,7 @@ const popular = key === 'news'
   : [];
 const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 ---
-<Layout title={s.title} description={s.text}>
+<Layout title={s.title} description={s.text} lang={key === 'news' ? 'bn' : 'en'}>
   <PageHero kicker={s.kicker} title={s.title} text={s.text} />
   <section class="blobs">
     <div class="wrap">

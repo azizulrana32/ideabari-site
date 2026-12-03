@@ -7,7 +7,7 @@ const fmt = (d?: Date) => (d ? d.toLocaleDateString('en-GB', { day: 'numeric', m
 <a class={`card ${dark ? 'glass-d' : 'glass'}`} href={href}>
   <div class={`thumb g${(i % 4) + 1}`}>
     {tag && <span class="tag">{tag}</span>}
-    {img ? <img src={img} alt="" loading="lazy" /> : <span class="mark">iB</span>}
+    {img ? <img src={img} alt={title} loading="lazy" /> : <span class="mark">iB</span>}
   </div>
   <div class="body">
     <h3>{title}</h3>

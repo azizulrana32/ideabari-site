@@ -4,6 +4,7 @@ import Layout from '../../layouts/Layout.astro';
 import PageHero from '../../components/PageHero.astro';
 import Video from '../../components/Video.astro';
 import PostCard from '../../components/PostCard.astro';
+import { abs, AUTHOR_PATH, faqOf, langOf, org, person } from '../../lib/seo';
 import { sections, type SectionKey } from '../../data/sections';
 
 export async function getStaticPaths() {
@@ -17,23 +18,33 @@ const { entry } = Astro.props as any;
 const key = Astro.params.section as SectionKey;
 const { Content } = await render(entry);
 const d = entry.data;
-const schema = d.youtube ? {
-  '@context': 'https://schema.org', '@type': 'VideoObject', name: d.title, description: d.description,
-  thumbnailUrl: [d.image ? new URL(d.image, 'https://www.ideabari.com').href : `https://i.ytimg.com/vi/${d.youtube}/hqdefault.jpg`],
-  uploadDate: d.date.toISOString(), embedUrl: `https://www.youtube.com/embed/${d.youtube}`, contentUrl: `https://www.youtube.com/shorts/${d.youtube}`,
-  author: { '@type': 'Person', name: 'Md Azizul Islam' }, publisher: { '@type': 'Organization', name: 'Idea Bari', logo: { '@type': 'ImageObject', url: 'https://www.ideabari.com/logo.png' } },
-} : undefined;
-const more = (await getCollection(key)).filter((e: any) => e.id !== entry.id).sort((a: any, b: any) => b.data.date - a.data.date).slice(0, 3);
+const url = abs(`/${key}/${entry.id}/`);
+const lang = langOf(d.title + entry.body);
+const image = d.image ? abs(d.image) : d.youtube ? `https://i.ytimg.com/vi/${d.youtube}/hqdefault.jpg` : abs('/logo.png');
+const faq = faqOf(entry.body || '');
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': key === 'news' ? 'NewsArticle' : 'Article', '@id': `${url}#article`, mainEntityOfPage: url, headline: d.title, description: d.description, image: [image], datePublished: d.date.toISOString().slice(0, 10), inLanguage: lang, articleSection: d.tag || sections[key].title, author: { '@id': person['@id'] }, publisher: { '@id': org['@id'] } },
+    person, org,
+    { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: sections[key].title, item: abs(`/${key}/`) }, { '@type': 'ListItem', position: 2, name: d.title, item: url }] },
+    ...(faq.length ? [{ '@type': 'FAQPage', '@id': `${url}#faq`, mainEntity: faq }] : []),
+    ...(d.youtube ? [{ '@type': 'VideoObject', name: d.title, description: d.description, thumbnailUrl: [image], uploadDate: d.date.toISOString(), embedUrl: `https://www.youtube.com/embed/${d.youtube}`, author: { '@id': person['@id'] }, publisher: { '@id': org['@id'] } }] : []),
+  ],
+};
+// same topic first, then newest
+const more = (await getCollection(key)).filter((e: any) => e.id !== entry.id)
+  .sort((a: any, b: any) => Number(b.data.tag === d.tag) - Number(a.data.tag === d.tag) || b.data.date - a.data.date).slice(0, 3);
 ---
-<Layout title={d.title} description={d.description} image={d.image} schema={schema}>
+<Layout title={d.title} description={d.description} image={d.image} schema={schema} lang={lang} article>
   <PageHero kicker={`${sections[key].title}${d.tag ? ' · ' + d.tag : ''}`} title={d.title} text={d.description}>
-    <p style="font-size:14px;margin-top:10px;color:#AFACD6">{d.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })} · Md Azizul Islam</p>
+    <p style="font-size:14px;margin-top:10px;color:#AFACD6">{d.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })} · <a href={AUTHOR_PATH} rel="author" style="text-decoration:underline">Md Azizul Islam</a></p>
   </PageHero>
   <section class="blobs">
     <div class="wrap">
       <article class="article glass">
-        {d.youtube && <div style="margin-bottom:24px"><Video id={d.youtube} /></div>}
-        {d.image && !d.youtube && <img src={d.image} alt="" style="border-radius:16px;margin-bottom:24px" />}
+        {d.youtube && <div style="margin-bottom:24px"><Video id={d.youtube} title={d.title} /></div>}
+        {d.image && !d.youtube && <img src={d.image} alt={d.title} style="border-radius:16px;margin-bottom:24px" />}
         <div class="prose"><Content /></div>
         {d.download && <a class="btn dk" href={d.download} style="margin-top:10px">Download {d.version ? 'v' + d.version : ''} →</a>}
         {'download' in d && !d.download && <p class="meta">Download link coming soon.</p>}
@@ -41,7 +52,7 @@ const more = (await getCollection(key)).filter((e: any) => e.id !== entry.id).so
       <div class="ad" style="max-width:780px;margin:28px auto 0">Advertisement</div>
       {more.length > 0 && (
         <div style="margin-top:60px">
-          <div class="head"><h2>More in {sections[key].title}</h2><a class="more" href={`/${key}`}>See all →</a></div>
+          <div class="head"><h2>{lang === 'bn' ? 'আরও পড়ুন' : `More in ${sections[key].title}`}</h2><a class="more" href={`/${key}`}>{lang === 'bn' ? 'সব দেখুন' : 'See all'} →</a></div>
           <div class="grid3">{more.map((p: any, i: number) => <PostCard href={`/${key}/${p.id}`} title={p.data.title} description={p.data.description} tag={p.data.tag} image={p.data.image} youtube={p.data.youtube} date={p.data.date} i={i} />)}</div>
         </div>
       )}

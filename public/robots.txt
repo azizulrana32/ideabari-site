@@ -3,3 +3,4 @@ Allow: /
 Disallow: /admin/
 
 Sitemap: https://ideabari.com/sitemap-index.xml
+Sitemap: https://ideabari.com/news-sitemap.xml

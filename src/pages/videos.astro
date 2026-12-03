@@ -13,7 +13,7 @@ import { videos } from '../data/videos.json';
     <div class="wrap">
       <div class="grid4">
         {videos.map((v) => (
-          <div class="card glass"><Video id={v.id} short /><div class="body"><h3 style="font-size:16px">{v.title}</h3><div class="meta">{v.tag}</div></div></div>
+          <div class="card glass"><Video id={v.id} title={v.title} short /><div class="body"><h3 style="font-size:16px">{v.title}</h3><div class="meta">{v.tag}</div></div></div>
         ))}
       </div>
     </div>

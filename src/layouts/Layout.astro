@@ -1,21 +1,27 @@
 ---
 import '../styles/global.css';
 import site from '../data/site.json';
-interface Props { title?: string; description?: string; image?: string; schema?: object; }
-const { title, description = site.description, image, schema } = Astro.props;
-const ogImage = image ? new URL(image, 'https://www.ideabari.com').href : 'https://ideabari.com/logo.png';
-const canonical = new URL(Astro.url.pathname, 'https://www.ideabari.com').href;
+import { abs, AUTHOR_PATH } from '../lib/seo';
+interface Props { title?: string; description?: string; image?: string; schema?: object; lang?: string; article?: boolean; }
+const { title, description = site.description, image, schema, lang = 'en', article = false } = Astro.props;
+const ogImage = abs(image || '/logo.png');
+const canonical = abs(Astro.url.pathname);
 const fullTitle = title ? `${title} | ${site.name}` : `${site.name} — ${site.tagline}`;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const isOn = (url: string) => (url === '/' ? path === '/' : path === url || path.startsWith(url + '/'));
 ---
 <!doctype html>
-<html lang="en">
+<html lang={lang}>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{fullTitle}</title>
   <meta name="description" content={description} />
+  <meta name="robots" content="max-image-preview:large, max-snippet:-1" />
+  <meta property="og:type" content={article ? 'article' : 'website'} />
+  <meta property="og:site_name" content={site.name} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:locale" content={lang === 'bn' ? 'bn_BD' : 'en_US'} />
   <meta property="og:title" content={fullTitle} />
   <meta property="og:description" content={description} />
   <meta property="og:image" content={ogImage} />
@@ -53,7 +59,7 @@ const isOn = (url: string) => (url === '/' ? path === '/' : path === url || path
         </div>
         <div><h5>Explore</h5><a href="/news">News</a><a href="/updates">Updates</a><a href="/ideas">Ideas</a><a href="/tutorials">Tutorials</a><a href="/videos">Videos</a></div>
         <div><h5>Build</h5><a href="/tools">AI Tools</a><a href="/plugins">Plugins</a><a href="/shop">Shop</a><a href="/portfolio">Portfolio</a></div>
-        <div><h5>Company</h5><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms</a></div>
+        <div><h5>Company</h5><a href="/about">About</a><a href={AUTHOR_PATH}>Author</a><a href="/contact">Contact</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms</a></div>
       </div>
       <div class="copy"><span>© {new Date().getFullYear()} {site.name} · by Md Azizul Islam</span><span>ideabari.com</span></div>
     </div>

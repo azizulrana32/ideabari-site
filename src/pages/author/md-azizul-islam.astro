@@ -1,0 +1,32 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import PageHero from '../../components/PageHero.astro';
+import PostCard from '../../components/PostCard.astro';
+import site from '../../data/site.json';
+import { org, person } from '../../lib/seo';
+const p = site.portfolio;
+const posts = (await getCollection('news')).sort((a, b) => +b.data.date - +a.data.date).slice(0, 12);
+const schema = { '@context': 'https://schema.org', '@graph': [{ '@type': 'ProfilePage', mainEntity: { '@id': person['@id'] } }, { ...person, description: p.bio, knowsAbout: p.skills }, org] };
+---
+<Layout title="Md Azizul Islam, লেখক ও প্রতিষ্ঠাতা" description="Md Azizul Islam, Idea Bari (আইডিয়া বাড়ি)-র প্রতিষ্ঠাতা ও লেখক। ব্যবসা, মার্কেটিং, AI আর অর্থনীতির খবর সহজ ভাষায় লেখেন।" image={p.photo} schema={schema} lang="bn">
+  <PageHero kicker="লেখক" title="Md Azizul Islam" text="প্রতিষ্ঠাতা ও লেখক, Idea Bari (আইডিয়া বাড়ি)" />
+  <section class="blobs">
+    <div class="wrap me">
+      <div class="photo"><img src={p.photo} alt="Md Azizul Islam, Idea Bari-র প্রতিষ্ঠাতা" /><div class="name"><b>Md Azizul Islam</b><span>{p.role}</span></div></div>
+      <div>
+        <div class="kicker">পরিচয়</div>
+        <h2>কঠিন বিষয়, সহজ ভাষায়</h2>
+        <p class="bio">আমি ব্যবসা, মার্কেটিং আর AI নিয়ে সহজ আর কাজে লাগে এমন ভিডিও বানাই, আর ideabari.com-এ খবর লিখি। Idea Bari-র লক্ষ্য একটাই: কঠিন বিষয় এত সহজ করে বলা, যাতে যে কেউ শিখে কাজে লাগাতে পারেন।</p>
+        <div class="btns" style="margin-bottom:24px"><a class="btn dk" href="/portfolio/">আমার কাজ →</a><a class="btn lt" href="/contact/">যোগাযোগ</a></div>
+        <div class="socials">{site.socials.map((s) => <a href={s.url} target="_blank" rel="noopener" aria-label={s.label}>{s.short}</a>)}</div>
+      </div>
+    </div>
+  </section>
+  <section style="padding-top:0">
+    <div class="wrap">
+      <div class="head"><h2>সাম্প্রতিক লেখা</h2><a class="more" href="/news/">সব খবর →</a></div>
+      <div class="grid3">{posts.map((n, i) => <PostCard href={`/news/${n.id}/`} title={n.data.title} description={n.data.description} tag={n.data.tag} image={n.data.image} youtube={n.data.youtube} date={n.data.date} i={i} />)}</div>
+    </div>
+  </section>
+</Layout>

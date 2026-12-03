@@ -1,8 +1,8 @@
 ---
-interface Props { id: string; short?: boolean; }
-const { id, short = false } = Astro.props;
+interface Props { id: string; title?: string; short?: boolean; }
+const { id, title = '', short = false } = Astro.props;
 ---
-<a class={`yt${short ? ' short' : ''}`} data-id={id} href={`https://www.youtube.com/watch?v=${id}`} target="_blank" rel="noopener" aria-label="Play video">
-  <img src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`} alt="" loading="lazy" />
+<a class={`yt${short ? ' short' : ''}`} data-id={id} href={`https://www.youtube.com/watch?v=${id}`} target="_blank" rel="noopener" aria-label={title ? `Play video: ${title}` : 'Play video'}>
+  <img src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`} alt={title} loading="lazy" />
   <span class="play"></span>
 </a>

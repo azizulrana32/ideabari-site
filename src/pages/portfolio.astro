@@ -27,7 +27,7 @@ const p = site.portfolio;
   <section style="padding-top:0">
     <div class="wrap">
       <div class="head"><div><div class="kicker">Selected work</div><h2>Recent videos</h2></div><a class="more" href="/videos">All videos →</a></div>
-      <div class="grid4">{videos.slice(0, 8).map((v) => <div class="card glass"><Video id={v.id} short /><div class="body"><h3 style="font-size:15px">{v.title}</h3></div></div>)}</div>
+      <div class="grid4">{videos.slice(0, 8).map((v) => <div class="card glass"><Video id={v.id} title={v.title} short /><div class="body"><h3 style="font-size:15px">{v.title}</h3></div></div>)}</div>
     </div>
   </section>
 </Layout>

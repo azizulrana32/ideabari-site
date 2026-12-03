@@ -12,7 +12,7 @@ const products = (await getCollection('products')).sort((a, b) => a.data.order -
       <div class="grid4">
         {products.map((pr, i) => (
           <div class="prod glass">
-            <div class={`thumb g${(i % 4) + 1}`}>{pr.data.image ? <img src={pr.data.image} alt="" loading="lazy" /> : <span class="mark">iB</span>}</div>
+            <div class={`thumb g${(i % 4) + 1}`}>{pr.data.image ? <img src={pr.data.image} alt={pr.data.title} loading="lazy" /> : <span class="mark">iB</span>}</div>
             <div class="body"><h4>{pr.data.title}</h4><p>{pr.data.description}</p><div class="price"><b>{pr.data.price}</b><a class="order" href={pr.data.orderLink || site.orderLink} target="_blank" rel="noopener">Order</a></div></div>
           </div>
         ))}
