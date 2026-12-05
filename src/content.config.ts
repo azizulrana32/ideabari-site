@@ -24,7 +24,14 @@ export const collections = {
   health: section('health'),
   plugins: defineCollection({
     loader: md('plugins'),
-    schema: post.extend({ download: z.string().optional(), version: z.string().optional() }),
+    schema: post.extend({
+      download: z.string().optional(),
+      version: z.string().optional(),
+      // paid plugins: price cards + a Buy button (Messenger for now)
+      prices: z.array(z.object({ plan: z.string(), price: z.number(), period: z.string().default(''), note: z.string().default(''), best: z.boolean().default(false) })).optional(),
+      buyLink: z.string().optional(),
+      buyLabel: z.string().default('এখনই কিনুন'),
+    }),
   }),
   products: defineCollection({
     loader: md('products'),
