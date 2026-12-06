@@ -1,0 +1,28 @@
+# Publishes future posts: any branch named schedule/YYYYMMDDHHMM-<slug> (Dhaka time)
+# is merged into main once that time has passed. Cloudflare Pages deploys on the push.
+name: Publish scheduled posts
+on:
+  schedule:
+    - cron: '10,40 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Merge due branches
+        run: |
+          git config user.name "Idea Bari Scheduler"
+          git config user.email "actions@users.noreply.github.com"
+          now=$(TZ=Asia/Dhaka date +%Y%m%d%H%M)
+          for b in $(git branch -r --format='%(refname:short)' | grep '^origin/schedule/' || true); do
+            name=${b#origin/}; when=$(echo "${name#schedule/}" | cut -c1-12)
+            if [ "$when" -le "$now" ]; then
+              echo "Publishing $name"
+              git merge --no-edit "$b" && git push origin HEAD:main && git push origin --delete "$name"
+            fi
+          done
