@@ -105,6 +105,66 @@ const schema = {
             <div class="out" id="e-out"></div>
           </div>
         )}
+        {d.app === 'words' && (
+          <div id="words" class="bn">
+            <label for="w-n">সংখ্যা বা টাকার অঙ্ক (বাংলা বা ইংরেজি অঙ্কে)</label>
+            <input id="w-n" inputmode="decimal" value="125300" />
+            <label style="display:flex;gap:8px;align-items:center;font-weight:500"><input id="w-tk" type="checkbox" checked style="width:auto" /> "টাকা মাত্র" যোগ করুন (চেকের জন্য)</label>
+            <div class="out" id="w-out"></div>
+          </div>
+        )}
+
+        {d.app === 'bdate' && (
+          <div id="bdate" class="bn">
+            <label for="b-d">ইংরেজি তারিখ</label>
+            <input id="b-d" type="date" />
+            <div class="out" id="b-out"></div>
+          </div>
+        )}
+
+        {d.app === 'zakat' && (
+          <div id="zakat" class="bn">
+            <label for="z-basis">নিসাব কিসের ভিত্তিতে</label>
+            <select id="z-basis"><option value="s">রুপা (৫২.৫ ভরি), গরিবের জন্য বেশি সুবিধাজনক</option><option value="g">সোনা (৭.৫ ভরি)</option></select>
+            <label for="z-price">ওই ধাতুর আজকের দাম, প্রতি ভরি (টাকা)</label>
+            <input id="z-price" type="number" min="0" step="any" inputmode="decimal" placeholder="বাজুসের আজকের দাম দেখে লিখুন" />
+            <label for="z-cash">হাতে ও ব্যাংকে নগদ টাকা</label><input id="z-cash" type="number" min="0" step="any" inputmode="decimal" />
+            <label for="z-gold">সোনার গয়না/সোনার বর্তমান বিক্রয়মূল্য</label><input id="z-gold" type="number" min="0" step="any" inputmode="decimal" />
+            <label for="z-silver">রুপার বর্তমান বিক্রয়মূল্য</label><input id="z-silver" type="number" min="0" step="any" inputmode="decimal" />
+            <label for="z-inv">সঞ্চয়পত্র, ডিপিএস, শেয়ার ও অন্যান্য বিনিয়োগ</label><input id="z-inv" type="number" min="0" step="any" inputmode="decimal" />
+            <label for="z-biz">ব্যবসার পণ্যের মজুদ (বিক্রয়মূল্যে)</label><input id="z-biz" type="number" min="0" step="any" inputmode="decimal" />
+            <label for="z-rec">অন্যের কাছে পাওনা টাকা (ফেরত পাওয়ার আশা আছে এমন)</label><input id="z-rec" type="number" min="0" step="any" inputmode="decimal" />
+            <label for="z-debt">এখনই পরিশোধযোগ্য ঋণ ও বকেয়া বিল</label><input id="z-debt" type="number" min="0" step="any" inputmode="decimal" />
+            <button type="button" id="z-go">যাকাত হিসাব করুন</button>
+            <div class="out" id="z-out"></div>
+          </div>
+        )}
+
+        {d.app === 'qr' && (
+          <div id="qr" class="bn">
+            <label for="q-type">কিসের QR কোড</label>
+            <select id="q-type"><option value="text">লিঙ্ক বা লেখা</option><option value="wifi">Wi-Fi</option><option value="tel">ফোন নম্বর</option><option value="wa">WhatsApp</option></select>
+            <div id="q-f-text"><label for="q-text">লিঙ্ক বা লেখা</label><textarea id="q-text" rows="2">https://ideabari.com</textarea></div>
+            <div id="q-f-wifi" hidden><label for="q-ssid">Wi-Fi নাম (SSID)</label><input id="q-ssid" /><label for="q-pass">পাসওয়ার্ড</label><input id="q-pass" /></div>
+            <div id="q-f-tel" hidden><label for="q-tel">নম্বর (যেমন 017XXXXXXXX)</label><input id="q-tel" inputmode="tel" /></div>
+            <label for="q-size">সাইজ</label>
+            <select id="q-size"><option value="6">ছোট</option><option value="10" selected>মাঝারি</option><option value="16">বড় (প্রিন্টের জন্য)</option></select>
+            <button type="button" id="q-go">QR কোড বানান</button>
+            <div id="q-out" style="margin-top:20px;text-align:center"></div>
+          </div>
+        )}
+
+        {d.app === 'bmi' && (
+          <div id="bmi" class="bn">
+            <label for="m-w">ওজন (কেজি)</label>
+            <input id="m-w" type="number" min="1" step="any" value="65" inputmode="decimal" />
+            <label>উচ্চতা</label>
+            <div style="display:flex;gap:10px"><input id="m-ft" type="number" min="0" step="1" value="5" aria-label="ফুট" /><input id="m-in" type="number" min="0" step="any" value="6" aria-label="ইঞ্চি" /></div>
+            <p class="tip" style="margin-top:6px">বাম ঘরে ফুট, ডান ঘরে ইঞ্চি</p>
+            <button type="button" id="m-go">BMI দেখুন</button>
+            <div class="out" id="m-out"></div>
+          </div>
+        )}
       </div>
       {long && <div class="app glass prose bn" style="margin-top:28px;font-size:17px"><Content /></div>}
       <div class="ad" style="max-width:860px;margin:28px auto 0">Advertisement</div>
@@ -223,6 +283,117 @@ const schema = {
         $('e-out').innerHTML = card('মাসিক কিস্তি (EMI)', `৳ ${money(emi)}`) + card('মোট সুদ', `৳ ${money(emi * n - P)}`) +
           card('মোট পরিশোধ', `৳ ${money(emi * n)} (${bn(n)} কিস্তি)`) +
           `<div class="item glass" style="display:block;overflow-x:auto"><table class="emi-t"><thead><tr><th>বছর</th><th>আসল পরিশোধ</th><th>সুদ</th><th>বাকি</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+      };
+    }
+    // ---- Number to words (Bangla + English, lakh/crore) ----
+    if ($('w-n')) {
+      const B = 'শূন্য এক দুই তিন চার পাঁচ ছয় সাত আট নয় দশ এগারো বারো তেরো চৌদ্দ পনেরো ষোলো সতেরো আঠারো উনিশ বিশ একুশ বাইশ তেইশ চব্বিশ পঁচিশ ছাব্বিশ সাতাশ আটাশ ঊনত্রিশ ত্রিশ একত্রিশ বত্রিশ তেত্রিশ চৌত্রিশ পঁয়ত্রিশ ছত্রিশ সাঁইত্রিশ আটত্রিশ ঊনচল্লিশ চল্লিশ একচল্লিশ বিয়াল্লিশ তেতাল্লিশ চুয়াল্লিশ পঁয়তাল্লিশ ছেচল্লিশ সাতচল্লিশ আটচল্লিশ ঊনপঞ্চাশ পঞ্চাশ একান্ন বায়ান্ন তিপ্পান্ন চুয়ান্ন পঞ্চান্ন ছাপ্পান্ন সাতান্ন আটান্ন ঊনষাট ষাট একষট্টি বাষট্টি তেষট্টি চৌষট্টি পঁয়ষট্টি ছেষট্টি সাতষট্টি আটষট্টি ঊনসত্তর সত্তর একাত্তর বাহাত্তর তিয়াত্তর চুয়াত্তর পঁচাত্তর ছিয়াত্তর সাতাত্তর আটাত্তর ঊনআশি আশি একাশি বিরাশি তিরাশি চুরাশি পঁচাশি ছিয়াশি সাতাশি আটাশি ঊননব্বই নব্বই একানব্বই বিরানব্বই তিরানব্বই চুরানব্বই পঁচানব্বই ছিয়ানব্বই সাতানব্বই আটানব্বই নিরানব্বই'.split(' ');
+      const E1 = 'Zero One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve Thirteen Fourteen Fifteen Sixteen Seventeen Eighteen Nineteen'.split(' ');
+      const E10 = ',,Twenty,Thirty,Forty,Fifty,Sixty,Seventy,Eighty,Ninety'.split(',');
+      const e99 = (n) => n < 20 ? E1[n] : E10[Math.floor(n / 10)] + (n % 10 ? '-' + E1[n % 10] : '');
+      const words = (n, w99, U) => {
+        if (n === 0) return w99(0);
+        const parts = [];
+        const cr = Math.floor(n / 1e7); n %= 1e7;
+        if (cr) parts.push(words(cr, w99, U) + ' ' + U[0]);
+        const l = Math.floor(n / 1e5); n %= 1e5; if (l) parts.push(w99(l) + ' ' + U[1]);
+        const h = Math.floor(n / 1e3); n %= 1e3; if (h) parts.push(w99(h) + ' ' + U[2]);
+        const s = Math.floor(n / 100); n %= 100; if (s) parts.push(w99(s) + ' ' + U[3]);
+        if (n) parts.push(w99(n));
+        return parts.join(' ');
+      };
+      const wb = (n) => words(n, (k) => B[k], ['কোটি', 'লক্ষ', 'হাজার', 'শত']);
+      const we = (n) => words(n, e99, ['Crore', 'Lakh', 'Thousand', 'Hundred']);
+      const intl = (n) => { const S = ['', 'Thousand', 'Million', 'Billion', 'Trillion']; if (!n) return 'Zero'; const out = []; let i = 0;
+        while (n > 0) { const c = n % 1000; if (c) out.unshift((c >= 100 ? E1[Math.floor(c / 100)] + ' Hundred' + (c % 100 ? ' ' : '') : '') + (c % 100 ? e99(c % 100) : '') + (S[i] ? ' ' + S[i] : '')); n = Math.floor(n / 1000); i++; } return out.join(' '); };
+      const run = () => {
+        const raw = $('w-n').value.replace(/[০-৯]/g, (c) => BN.indexOf(c)).replace(/[,\s]/g, '');
+        if (!/^\d+(\.\d+)?$/.test(raw) || raw.split('.')[0].length > 15) { $('w-out').innerHTML = card('', 'শুধু সংখ্যা লিখুন (সর্বোচ্চ ১৫ অঙ্ক)'); return; }
+        const [ip, fp = ''] = raw.split('.'); const n = Number(ip); const ps = fp ? Number((fp + '0').slice(0, 2)) : 0; const tk = $('w-tk').checked;
+        const bnW = wb(n) + (tk ? ' টাকা' : '') + (ps ? ` ${B[ps]} পয়সা` : '') + (tk ? ' মাত্র' : '');
+        const enW = we(n) + (tk ? ' Taka' : '') + (ps ? ` and ${e99(ps)} Paisa` : '') + (tk ? ' Only' : '');
+        const inW = intl(n) + (tk ? ' Taka' : '') + (ps ? ` and ${e99(ps)} Paisa` : '') + (tk ? ' Only' : '');
+        $('w-out').replaceChildren(item(bnW), item(enW), item(inW), item(bn(Number(ip).toLocaleString('en-IN')) + (fp ? '.' + bn(fp) : '')), item(Number(ip).toLocaleString('en-IN') + (fp ? '.' + fp : '')));
+      };
+      $('w-n').oninput = run; $('w-tk').onchange = run; run();
+    }
+
+    // ---- Gregorian -> Bangla (revised 2019 Bangladesh calendar) + Hijri ----
+    if ($('b-d')) {
+      const M = ['বৈশাখ', 'জ্যৈষ্ঠ', 'আষাঢ়', 'শ্রাবণ', 'ভাদ্র', 'আশ্বিন', 'কার্তিক', 'অগ্রহায়ণ', 'পৌষ', 'মাঘ', 'ফাল্গুন', 'চৈত্র'];
+      const R = ['গ্রীষ্ম', 'গ্রীষ্ম', 'বর্ষা', 'বর্ষা', 'শরৎ', 'শরৎ', 'হেমন্ত', 'হেমন্ত', 'শীত', 'শীত', 'বসন্ত', 'বসন্ত'];
+      const W = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'];
+      const EM = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
+      const leap = (y) => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+      const toBn = (dt) => {
+        const y = dt.getFullYear(); const start = new Date(y, 3, 14) <= dt ? y : y - 1;
+        let off = Math.round((Date.UTC(dt.getFullYear(), dt.getMonth(), dt.getDate()) - Date.UTC(start, 3, 14)) / 864e5);
+        const len = [31, 31, 31, 31, 31, 31, 30, 30, 30, 30, leap(start + 1) ? 30 : 29, 30];
+        let m = 0; while (off >= len[m]) { off -= len[m]; m++; }
+        return { d: off + 1, m, y: start - 593 };
+      };
+      const run = () => {
+        if (!$('b-d').value) return;
+        const [y, mo, da] = $('b-d').value.split('-').map(Number); const dt = new Date(y, mo - 1, da); const b = toBn(dt);
+        let hij = '';
+        try { hij = new Intl.DateTimeFormat('bn-BD-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' }).format(dt); } catch (e) {}
+        $('b-out').innerHTML = card('বাংলা তারিখ', `${bn(b.d)} ${M[b.m]} ${bn(b.y)} বঙ্গাব্দ`) + card('বার ও ঋতু', `${W[dt.getDay()]}, ${R[b.m]}কাল`) +
+          card('ইংরেজি তারিখ (বাংলায়)', `${bn(da)} ${EM[mo - 1]} ${bn(y)} খ্রিস্টাব্দ`) + (hij ? card('হিজরি তারিখ (আনুমানিক)', hij) : '');
+      };
+      const t = new Date(); $('b-d').value = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+      $('b-d').oninput = run; run();
+    }
+
+    // ---- Zakat ----
+    if ($('z-go')) {
+      $('z-go').onclick = () => {
+        const v = (id) => +$(id).value || 0;
+        const price = v('z-price'); const silver = $('z-basis').value === 's';
+        if (!price) { $('z-out').innerHTML = card('', 'নিসাব বের করতে ধাতুর আজকের ভরিপ্রতি দাম লিখুন'); return; }
+        const nisab = price * (silver ? 52.5 : 7.5);
+        const net = v('z-cash') + v('z-gold') + v('z-silver') + v('z-inv') + v('z-biz') + v('z-rec') - v('z-debt');
+        const due = net >= nisab;
+        $('z-out').innerHTML = card('নিসাব (সর্বনিম্ন সীমা)', `৳ ${money(nisab)}`) + card('যাকাতযোগ্য মোট সম্পদ', `৳ ${money(Math.max(net, 0))}`) +
+          card(due ? 'আপনার যাকাত (২.৫%)' : 'ফলাফল', due ? `৳ ${money(net * 0.025)}` : 'আপনার সম্পদ নিসাবের কম, তাই যাকাত ফরজ নয়');
+      };
+    }
+
+    // ---- BMI ----
+    if ($('m-go')) {
+      $('m-go').onclick = () => {
+        const w = +$('m-w').value || 0, h = ((+$('m-ft').value || 0) * 12 + (+$('m-in').value || 0)) * 0.0254;
+        if (!w || !h) { $('m-out').innerHTML = card('', 'ওজন আর উচ্চতা দিন'); return; }
+        const b = w / (h * h);
+        const cat = b < 18.5 ? 'ওজন কম' : b < 23 ? 'স্বাভাবিক' : b < 25 ? 'স্বাভাবিকের চেয়ে একটু বেশি (এশীয় মানদণ্ডে ঝুঁকির শুরু)' : b < 30 ? 'অতিরিক্ত ওজন' : 'স্থূলতা';
+        $('m-out').innerHTML = card('আপনার BMI', num(b, 1)) + card('অবস্থা', cat) +
+          card('আপনার উচ্চতায় সুস্থ ওজন', `${num(18.5 * h * h, 1)} থেকে ${num(22.9 * h * h, 1)} কেজি`);
+      };
+    }
+  </script>
+  <script>
+    // QR code (bundled library, works offline after load)
+    import qrcode from 'qrcode-generator';
+    const g = (id: string) => document.getElementById(id) as HTMLInputElement;
+    if (g('q-go')) {
+      (qrcode as any).stringToBytes = (qrcode as any).stringToBytesFuncs['UTF-8'];
+      const show = () => { const t = g('q-type').value; g('q-f-text').hidden = t !== 'text'; g('q-f-wifi').hidden = t !== 'wifi'; g('q-f-tel').hidden = !(t === 'tel' || t === 'wa'); };
+      g('q-type').onchange = show;
+      const esc = (s: string) => s.replace(/([\;,:"])/g, '\\$1');
+      g('q-go').onclick = () => {
+        const t = g('q-type').value; const tel = g('q-tel').value.replace(/[^\d+]/g, '');
+        const data = t === 'wifi' ? `WIFI:T:WPA;S:${esc(g('q-ssid').value)};P:${esc(g('q-pass').value)};;` : t === 'tel' ? `tel:${tel}` :
+          t === 'wa' ? `https://wa.me/${tel.replace(/^\+?(?:88)?0/, '880').replace(/^\+/, '')}` : g('q-text').value.trim();
+        const out = document.getElementById('q-out')!;
+        if (!data || data === 'tel:' || data === 'https://wa.me/') { out.textContent = 'আগে লিঙ্ক বা নম্বর লিখুন'; return; }
+        const q = qrcode(0, 'M'); q.addData(data); q.make();
+        const cell = +g('q-size').value, n = q.getModuleCount(), m = 4, px = (n + m * 2) * cell;
+        const c = document.createElement('canvas'); c.width = c.height = px; const x = c.getContext('2d')!;
+        x.fillStyle = '#fff'; x.fillRect(0, 0, px, px); x.fillStyle = '#000';
+        for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) x.fillRect((k + m) * cell, (r + m) * cell, cell, cell);
+        c.style.maxWidth = '100%'; c.style.borderRadius = '12px';
+        const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = 'qr-code-ideabari.png'; a.textContent = 'PNG ডাউনলোড করুন';
+        a.className = 'btn'; a.style.cssText = 'display:inline-block;margin-top:14px;background:var(--ink);color:var(--lime);padding:12px 20px;border-radius:12px;font-weight:600;text-decoration:none';
+        out.replaceChildren(c, document.createElement('br'), a);
       };
     }
   </script>
