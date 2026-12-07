@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import PageHero from '../../components/PageHero.astro';
+import { abs, faqOf, langOf, org } from '../../lib/seo';
 
 export async function getStaticPaths() {
   return (await getCollection('tools')).map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
@@ -9,15 +10,34 @@ export async function getStaticPaths() {
 const { entry } = Astro.props as any;
 const { Content } = await render(entry);
 const d = entry.data;
+const body = entry.body || '';
+const url = abs(`/tools/${entry.id}/`);
+const faq = faqOf(body);
+const lang = langOf(`${d.title} ${d.subtitle} ${body}`);
+const long = body.length > 600; // long guide goes under the tool
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebApplication', '@id': `${url}#app`, name: d.seoTitle || d.title, url, description: d.description || d.subtitle,
+      applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any (web browser)', inLanguage: lang,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'BDT' }, publisher: { '@id': org['@id'] } },
+    { '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: abs('/') },
+      { '@type': 'ListItem', position: 2, name: 'Tools', item: abs('/tools/') },
+      { '@type': 'ListItem', position: 3, name: d.title, item: url } ] },
+    org,
+    ...(faq.length ? [{ '@type': 'FAQPage', '@id': `${url}#faq`, mainEntity: faq }] : []),
+  ],
+};
 ---
-<Layout title={d.title} description={d.subtitle}>
+<Layout title={d.seoTitle || d.title} description={d.description || d.subtitle} schema={schema} lang={lang}>
   <PageHero kicker={`Free tool · ${d.badge}`} title={d.title}>
     <p class="bn" style="color:#C9C7E6;font-size:18px">{d.subtitle}</p>
   </PageHero>
   <section class="blobs">
     <div class="wrap">
       <div class="app glass">
-        <div class="prose" style="font-size:16px;color:var(--muted)"><Content /></div>
+        {!long && <div class="prose" style="font-size:16px;color:var(--muted)"><Content /></div>}
 
         {d.app === 'titles' && (
           <div id="titles">
@@ -50,7 +70,43 @@ const d = entry.data;
             <div class="out" id="i-out"></div>
           </div>
         )}
+
+        {d.app === 'age' && (
+          <div id="age" class="bn">
+            <label for="a-dob">জন্ম তারিখ</label>
+            <input id="a-dob" type="date" />
+            <label for="a-on">কোন তারিখ পর্যন্ত হিসাব করবেন (খালি রাখলে আজ)</label>
+            <input id="a-on" type="date" />
+            <button type="button" id="a-go">বয়স বের করুন</button>
+            <div class="out" id="a-out"></div>
+          </div>
+        )}
+
+        {d.app === 'land' && (
+          <div id="land" class="bn">
+            <label for="l-val">পরিমাণ</label>
+            <input id="l-val" type="number" min="0" step="any" value="1" inputmode="decimal" />
+            <label for="l-unit">একক</label>
+            <select id="l-unit"></select>
+            <div class="out" id="l-out"></div>
+            <p class="tip">নোট: বিঘা আর কাঠার মাপ এলাকাভেদে আলাদা হতে পারে। এখানে সরকারি প্রচলিত মাপ ধরা হয়েছে: ১ বিঘা = ২০ কাঠা = ৩৩ শতাংশ (প্রায়), ১ কাঠা = ৭২০ বর্গফুট।</p>
+          </div>
+        )}
+
+        {d.app === 'emi' && (
+          <div id="emi" class="bn">
+            <label for="e-p">লোনের পরিমাণ (টাকা)</label>
+            <input id="e-p" type="number" min="0" step="any" value="500000" inputmode="decimal" />
+            <label for="e-r">বার্ষিক সুদের হার (%)</label>
+            <input id="e-r" type="number" min="0" step="any" value="12" inputmode="decimal" />
+            <label for="e-n">মেয়াদ</label>
+            <div style="display:flex;gap:10px"><input id="e-n" type="number" min="1" step="1" value="5" style="flex:2" /><select id="e-u" style="flex:1"><option value="y">বছর</option><option value="m">মাস</option></select></div>
+            <button type="button" id="e-go">কিস্তি হিসাব করুন</button>
+            <div class="out" id="e-out"></div>
+          </div>
+        )}
       </div>
+      {long && <div class="app glass prose bn" style="margin-top:28px;font-size:17px"><Content /></div>}
       <div class="ad" style="max-width:860px;margin:28px auto 0">Advertisement</div>
     </div>
   </section>
@@ -108,5 +164,72 @@ const d = entry.data;
         $('i-out').innerHTML = `<div class="item glass" style="display:block"><div class="score">${pct}/100</div><p>${verdict}</p>${weak.length ? '<p style="margin-top:10px"><b>Work on:</b></p><ul style="padding-left:20px">' + weak.map((w) => `<li>${w}</li>`).join('') + '</ul>' : ''}</div>`;
       };
     }
+
+    // ---- Bangla helpers ----
+    const BN = '০১২৩৪৫৬৭৮৯';
+    const bn = (v) => String(v).replace(/[0-9]/g, (c) => BN[c]);
+    const money = (v) => bn(Math.round(v).toLocaleString('en-IN'));
+    const num = (v, dp = 4) => bn((+v.toFixed(dp)).toLocaleString('en-IN', { maximumFractionDigits: dp }));
+    const card = (label, value) => `<div class="item glass" style="display:block"><div style="font-size:14px;color:var(--muted)">${label}</div><div style="font-size:22px;font-weight:700">${value}</div></div>`;
+
+    // ---- Age calculator ----
+    if ($('a-go')) {
+      const days = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'];
+      const parse = (v) => { const [y, m, d] = v.split('-').map(Number); return new Date(y, m - 1, d); };
+      $('a-go').onclick = () => {
+        if (!$('a-dob').value) { $('a-out').innerHTML = card('', 'জন্ম তারিখ দিন'); return; }
+        const dob = parse($('a-dob').value);
+        const on = $('a-on').value ? parse($('a-on').value) : new Date(new Date().toDateString());
+        if (on < dob) { $('a-out').innerHTML = card('', 'হিসাবের তারিখ জন্ম তারিখের আগে হতে পারে না'); return; }
+        let y = on.getFullYear() - dob.getFullYear(), m = on.getMonth() - dob.getMonth(), d = on.getDate() - dob.getDate();
+        if (d < 0) { m--; d += new Date(on.getFullYear(), on.getMonth(), 0).getDate(); }
+        if (m < 0) { y--; m += 12; }
+        const total = Math.round((on - dob) / 864e5);
+        let next = new Date(on.getFullYear(), dob.getMonth(), dob.getDate());
+        if (next < on) next = new Date(on.getFullYear() + 1, dob.getMonth(), dob.getDate());
+        const left = Math.round((next - on) / 864e5);
+        $('a-out').innerHTML =
+          card('আপনার বয়স', `${bn(y)} বছর ${bn(m)} মাস ${bn(d)} দিন`) +
+          card('মোট মাস', bn(y * 12 + m)) + card('মোট সপ্তাহ', bn(Math.floor(total / 7))) + card('মোট দিন', money(total)) +
+          card('জন্মের দিন', days[dob.getDay()]) +
+          card('পরের জন্মদিন', left === 0 ? 'আজ! শুভ জন্মদিন 🎉' : `${bn(left)} দিন পর (${days[next.getDay()]})`);
+      };
+    }
+
+    // ---- Land converter (sq ft per unit) ----
+    if ($('l-unit')) {
+      const U = [['শতাংশ (ডেসিমাল)', 435.6], ['কাঠা', 720], ['বিঘা', 14400], ['একর', 43560], ['অযুতাংশ', 4.356],
+        ['বর্গফুট', 1], ['বর্গমিটার', 10.7639104], ['বর্গগজ', 9], ['হেক্টর', 107639.104], ['কানি (৪০ শতাংশ)', 17424]];
+      $('l-unit').innerHTML = U.map(([n], i) => `<option value="${i}">${n}</option>`).join('');
+      const run = () => {
+        const sq = (+$('l-val').value || 0) * U[$('l-unit').value][1];
+        $('l-out').innerHTML = U.filter((_, i) => i != $('l-unit').value).map(([n, f]) => card(n, num(sq / f))).join('');
+      };
+      $('l-val').oninput = run; $('l-unit').onchange = run; run();
+    }
+
+    // ---- EMI calculator ----
+    if ($('e-go')) {
+      $('e-go').onclick = () => {
+        const P = +$('e-p').value || 0, R = (+$('e-r').value || 0) / 1200;
+        const n = Math.round((+$('e-n').value || 0) * ($('e-u').value === 'y' ? 12 : 1));
+        if (!P || !n) { $('e-out').innerHTML = card('', 'লোনের পরিমাণ আর মেয়াদ দিন'); return; }
+        const emi = R ? (P * R * (1 + R) ** n) / ((1 + R) ** n - 1) : P / n;
+        let bal = P, rows = '', yi = 0, yp = 0;
+        for (let k = 1; k <= n; k++) {
+          const int = bal * R, pr = emi - int; bal -= pr; yi += int; yp += pr;
+          if (k % 12 === 0 || k === n) { rows += `<tr><td>${bn(Math.ceil(k / 12))}</td><td>${money(yp)}</td><td>${money(yi)}</td><td>${money(Math.max(bal, 0))}</td></tr>`; yi = 0; yp = 0; }
+        }
+        $('e-out').innerHTML = card('মাসিক কিস্তি (EMI)', `৳ ${money(emi)}`) + card('মোট সুদ', `৳ ${money(emi * n - P)}`) +
+          card('মোট পরিশোধ', `৳ ${money(emi * n)} (${bn(n)} কিস্তি)`) +
+          `<div class="item glass" style="display:block;overflow-x:auto"><table class="emi-t"><thead><tr><th>বছর</th><th>আসল পরিশোধ</th><th>সুদ</th><th>বাকি</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+      };
+    }
   </script>
+  <style>
+    .tip{margin-top:14px;font-size:14px;color:var(--muted)}
+    .emi-t{width:100%;border-collapse:collapse;font-size:14px}
+    .emi-t th,.emi-t td{padding:8px;text-align:right;border-bottom:1px solid var(--line)}
+    .emi-t th:first-child,.emi-t td:first-child{text-align:left}
+  </style>
 </Layout>

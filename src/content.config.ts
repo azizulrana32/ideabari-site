@@ -53,6 +53,9 @@ export const collections = {
       icon: z.string().default('spark'),
       app: z.string().default('none'),
       order: z.number().default(0),
+      // SEO: page <title> and meta description (falls back to title/subtitle)
+      seoTitle: z.string().optional(),
+      description: z.string().optional(),
     }),
   }),
   pages: defineCollection({
