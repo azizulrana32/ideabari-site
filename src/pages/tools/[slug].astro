@@ -84,12 +84,65 @@ const schema = {
 
         {d.app === 'land' && (
           <div id="land" class="bn">
-            <label for="l-val">পরিমাণ</label>
-            <input id="l-val" type="number" min="0" step="any" value="1" inputmode="decimal" />
-            <label for="l-unit">একক</label>
-            <select id="l-unit"></select>
-            <div class="out" id="l-out"></div>
-            <p class="tip">নোট: বিঘা আর কাঠার মাপ এলাকাভেদে আলাদা হতে পারে। এখানে সরকারি প্রচলিত মাপ ধরা হয়েছে: ১ বিঘা = ২০ কাঠা = ৩৩ শতাংশ (প্রায়), ১ কাঠা = ৭২০ বর্গফুট।</p>
+            <div class="ltabs" role="tablist">
+              <button type="button" data-m="rect" class="on">চারকোনা জমি<br /><small>দৈর্ঘ্য × প্রস্থ</small></button>
+              <button type="button" data-m="quad">বাঁকা চার বাহু<br /><small>৪ বাহু + কোণাকুণি</small></button>
+              <button type="button" data-m="tri">ত্রিভুজ / কোণার জায়গা<br /><small>৩ বাহু</small></button>
+              <button type="button" data-m="conv">একক বদল<br /><small>শতাংশ ↔ কাঠা ↔ বিঘা</small></button>
+            </div>
+
+            <div id="lm-measure">
+              <label for="l-lu">আপনি কোন এককে মেপেছেন</label>
+              <select id="l-lu">
+                <option value="1">ফুট</option><option value="1.5">হাত (১ হাত = ১.৫ ফুট)</option><option value="3">গজ</option>
+                <option value="3.28084">মিটার</option><option value="0.66">লিংক / কড়ি (গান্টার চেইনের ১০০ ভাগের ১ ভাগ)</option><option value="66">চেইন (৬৬ ফুট)</option>
+              </select>
+              <p class="tip" style="margin-top:6px">ইঞ্চি থাকলে ফুটে বদলে লিখুন: ৬ ইঞ্চি = .৫, ৩ ইঞ্চি = .২৫, ৯ ইঞ্চি = .৭৫। যেমন ৪০ ফুট ৬ ইঞ্চি = ৪০.৫</p>
+
+              <div data-for="rect">
+                <svg viewBox="0 0 240 130" class="lsvg" aria-hidden="true"><rect x="30" y="20" width="180" height="90" /><text x="120" y="14">দৈর্ঘ্য</text><text x="222" y="70">প্রস্থ</text></svg>
+                <p class="tip">ফিতা দিয়ে জমির লম্বা দিক (দৈর্ঘ্য) আর চওড়া দিক (প্রস্থ) মাপুন। দুই পাশের দৈর্ঘ্য বা প্রস্থ সমান না হলে পাশের <b>"বাঁকা চার বাহু"</b> ব্যবহার করুন।</p>
+                <div class="lgrid">
+                  <div><label for="r-a">দৈর্ঘ্য</label><input id="r-a" type="number" min="0" step="any" inputmode="decimal" placeholder="যেমন ৬০" /></div>
+                  <div><label for="r-b">প্রস্থ</label><input id="r-b" type="number" min="0" step="any" inputmode="decimal" placeholder="যেমন ৩৬" /></div>
+                </div>
+              </div>
+
+              <div data-for="quad" hidden>
+                <svg viewBox="-10 0 275 150" class="lsvg" aria-hidden="true"><polygon points="40,25 205,15 220,125 25,135" /><line x1="40" y1="25" x2="220" y2="125" class="dg" /><text x="122" y="12">ক (উত্তর)</text><text x="240" y="72">খ (পূর্ব)</text><text x="122" y="148">গ (দক্ষিণ)</text><text x="14" y="82">ঘ</text><text x="118" y="68" class="dt">ঙ কোণাকুণি</text></svg>
+                <p class="tip">চার দিকের চার বাহু (ক, খ, গ, ঘ) মাপুন। তারপর <b>উত্তর-পশ্চিম কোণা থেকে দক্ষিণ-পূর্ব কোণা</b> পর্যন্ত কোণাকুণি (ঙ) মাপুন। এতে জমিটা দুইটা ত্রিভুজে ভাগ হয়ে যায়, আর আমিন/সার্ভেয়াররাও এভাবেই নিখুঁত মাপ বের করেন।</p>
+                <div class="lgrid">
+                  <div><label for="qd-a">ক: উত্তরের বাহু</label><input id="qd-a" type="number" min="0" step="any" inputmode="decimal" /></div>
+                  <div><label for="qd-b">খ: পূর্বের বাহু</label><input id="qd-b" type="number" min="0" step="any" inputmode="decimal" /></div>
+                  <div><label for="qd-c">গ: দক্ষিণের বাহু</label><input id="qd-c" type="number" min="0" step="any" inputmode="decimal" /></div>
+                  <div><label for="qd-d">ঘ: পশ্চিমের বাহু</label><input id="qd-d" type="number" min="0" step="any" inputmode="decimal" /></div>
+                  <div style="grid-column:1/-1"><label for="qd-e">ঙ: কোণাকুণি (উত্তর-পশ্চিম কোণা → দক্ষিণ-পূর্ব কোণা)</label><input id="qd-e" type="number" min="0" step="any" inputmode="decimal" placeholder="না জানলে খালি রাখুন, তখন গড় পদ্ধতিতে আনুমানিক হিসাব দেখাবে" /></div>
+                </div>
+              </div>
+
+              <div data-for="tri" hidden>
+                <svg viewBox="0 0 240 140" class="lsvg" aria-hidden="true"><polygon points="30,120 210,120 80,20" /><text x="120" y="136">ক</text><text x="152" y="66">খ</text><text x="38" y="66">গ</text></svg>
+                <p class="tip">ত্রিভুজের মতো কোণার জায়গার <b>তিনটা বাহুই</b> এক কোণা থেকে আরেক কোণা পর্যন্ত সোজা করে মাপুন। কোনো উচ্চতা বা লম্ব মাপার দরকার নেই।</p>
+                <div class="lgrid">
+                  <div><label for="t-a">ক: প্রথম বাহু</label><input id="t-a" type="number" min="0" step="any" inputmode="decimal" /></div>
+                  <div><label for="t-b">খ: দ্বিতীয় বাহু</label><input id="t-b" type="number" min="0" step="any" inputmode="decimal" /></div>
+                  <div><label for="t-c">গ: তৃতীয় বাহু</label><input id="t-c" type="number" min="0" step="any" inputmode="decimal" /></div>
+                </div>
+              </div>
+
+              <div class="out" id="lm-out"></div>
+              <div id="lm-add" hidden><button type="button" id="lm-addbtn">এই অংশটা মোট হিসাবে যোগ করুন</button></div>
+              <div id="lm-sum" class="out"></div>
+            </div>
+
+            <div id="lm-conv" hidden>
+              <label for="l-val">পরিমাণ</label>
+              <input id="l-val" type="number" min="0" step="any" value="1" inputmode="decimal" />
+              <label for="l-unit">একক</label>
+              <select id="l-unit"></select>
+              <div class="out" id="l-out"></div>
+            </div>
+            <p class="tip">নোট: বিঘা আর কাঠার মাপ এলাকাভেদে আলাদা হতে পারে। এখানে সরকারি প্রচলিত মাপ ধরা হয়েছে: ১ বিঘা = ২০ কাঠা = ৩৩ শতাংশ (প্রায়), ১ কাঠা = ১৬ ছটাক = ৭২০ বর্গফুট। দলিল বা মামলার কাজে লাইসেন্সধারী সার্ভেয়ারের মাপ নিন।</p>
           </div>
         )}
 
@@ -258,7 +311,7 @@ const schema = {
 
     // ---- Land converter (sq ft per unit) ----
     if ($('l-unit')) {
-      const U = [['শতাংশ (ডেসিমাল)', 435.6], ['কাঠা', 720], ['বিঘা', 14400], ['একর', 43560], ['অযুতাংশ', 4.356],
+      const U = [['শতাংশ (ডেসিমাল)', 435.6], ['কাঠা', 720], ['ছটাক', 45], ['বিঘা', 14400], ['একর', 43560], ['অযুতাংশ', 4.356],
         ['বর্গফুট', 1], ['বর্গমিটার', 10.7639104], ['বর্গগজ', 9], ['হেক্টর', 107639.104], ['কানি (৪০ শতাংশ)', 17424]];
       $('l-unit').innerHTML = U.map(([n], i) => `<option value="${i}">${n}</option>`).join('');
       const run = () => {
@@ -266,6 +319,72 @@ const schema = {
         $('l-out').innerHTML = U.filter((_, i) => i != $('l-unit').value).map(([n, f]) => card(n, num(sq / f))).join('');
       };
       $('l-val').oninput = run; $('l-unit').onchange = run; run();
+
+      // ---- measure land from sides ----
+      let mode = 'rect', last = 0;
+      const v = (id) => +$(id).value || 0;
+      const heron = (a, b, c) => { const s = (a + b + c) / 2, p = s * (s - a) * (s - b) * (s - c); return a && b && c && p > 0 ? Math.sqrt(p) : -1; };
+      const mixed = (sq) => {
+        const bg = Math.floor(sq / 14400), r1 = sq - bg * 14400, kt = Math.floor(r1 / 720), ch = (r1 - kt * 720) / 45;
+        return [bg ? `${bn(bg)} বিঘা` : '', kt ? `${bn(kt)} কাঠা` : '', (+ch.toFixed(1) || !(bg || kt)) ? `${num(ch, 1)} ছটাক` : ''].filter(Boolean).join(' ');
+      };
+      const show = (sq, note = '') => {
+        const main = ['শতাংশ (ডেসিমাল)', 'কাঠা', 'বিঘা', 'একর', 'বর্গফুট', 'বর্গমিটার', 'বর্গগজ', 'অযুতাংশ'];
+        return `<div class="item glass lres"><div style="font-size:14px;color:var(--muted)">আপনার জমি</div><div style="font-size:30px;font-weight:800">${num(sq / 435.6, 3)} শতাংশ</div><div>= ${mixed(sq)}</div>${note}</div>` +
+          U.filter(([n]) => main.includes(n) && !n.startsWith('শতাংশ')).map(([n, f]) => card(n, num(sq / f))).join('');
+      };
+      const calc = () => {
+        const f = +$('l-lu').value, out = $('lm-out');
+        let sq = 0, note = '';
+        if (mode === 'rect') { const a = v('r-a'), b = v('r-b'); if (!a || !b) { out.innerHTML = ''; last = 0; $('lm-add').hidden = true; return; } sq = a * b * f * f; }
+        if (mode === 'tri') {
+          const a = v('t-a'), b = v('t-b'), c = v('t-c');
+          if (!a || !b || !c) { out.innerHTML = ''; last = 0; $('lm-add').hidden = true; return; }
+          const t = heron(a, b, c);
+          if (t < 0) { out.innerHTML = card('মাপে ভুল আছে', 'এই তিন মাপে ত্রিভুজ হয় না। যেকোনো দুই বাহুর যোগফল তৃতীয় বাহুর চেয়ে বড় হতে হবে, আবার মেপে দেখুন।'); last = 0; $('lm-add').hidden = true; return; }
+          sq = t * f * f;
+        }
+        if (mode === 'quad') {
+          const a = v('qd-a'), b = v('qd-b'), c = v('qd-c'), d = v('qd-d'), e = v('qd-e');
+          if (!a || !b || !c || !d) { out.innerHTML = ''; last = 0; $('lm-add').hidden = true; return; }
+          const avg = ((a + c) / 2) * ((b + d) / 2) * f * f;
+          if (e) {
+            const t1 = heron(a, b, e), t2 = heron(c, d, e);
+            if (t1 < 0 || t2 < 0) { out.innerHTML = card('মাপে ভুল আছে', 'কোণাকুণি মাপটা বাহুগুলোর সাথে মিলছে না। কোণাকুণি ঠিক উত্তর-পশ্চিম কোণা থেকে দক্ষিণ-পূর্ব কোণা পর্যন্ত মেপেছেন কিনা দেখুন।'); last = 0; $('lm-add').hidden = true; return; }
+            sq = (t1 + t2) * f * f;
+            note = `<div class="tip">উত্তর দিকের ত্রিভুজ ${num(t1 * f * f / 435.6, 3)} শতাংশ + দক্ষিণ দিকের ত্রিভুজ ${num(t2 * f * f / 435.6, 3)} শতাংশ। গড় পদ্ধতিতে হতো ${num(avg / 435.6, 3)} শতাংশ।</div>`;
+          } else {
+            sq = avg;
+            note = `<div class="tip">কোণাকুণি মাপ না থাকায় গড় দৈর্ঘ্য × গড় প্রস্থ ধরে আনুমানিক হিসাব। জমি বেশি বাঁকা হলে আসল মাপ এর চেয়ে কম হয়, তাই নিখুঁত হিসাবের জন্য কোণাকুণি মাপটা দিন।</div>`;
+          }
+        }
+        last = sq; out.innerHTML = show(sq, note); $('lm-add').hidden = false;
+      };
+      document.querySelectorAll('#lm-measure input, #l-lu').forEach((el) => { el.oninput = calc; el.onchange = calc; });
+      document.querySelectorAll('.ltabs button').forEach((b) => b.onclick = () => {
+        mode = b.dataset.m;
+        document.querySelectorAll('.ltabs button').forEach((x) => x.classList.toggle('on', x === b));
+        $('lm-conv').hidden = mode !== 'conv'; $('lm-measure').hidden = mode === 'conv';
+        document.querySelectorAll('[data-for]').forEach((x) => x.hidden = x.dataset.for !== mode);
+        if (mode !== 'conv') calc();
+      });
+
+      // running total of several pieces
+      const KEY = 'ib-land-parts', names = { rect: 'চারকোনা', quad: 'বাঁকা চার বাহু', tri: 'ত্রিভুজ' };
+      let parts = []; try { parts = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) {}
+      const drawSum = () => {
+        localStorage.setItem(KEY, JSON.stringify(parts));
+        if (!parts.length) { $('lm-sum').innerHTML = ''; return; }
+        const tot = parts.reduce((s, p) => s + p.sq, 0);
+        $('lm-sum').innerHTML = `<div class="item glass lres"><div style="font-weight:700;margin-bottom:8px">মোট হিসাব (${bn(parts.length)}টা অংশ)</div>` +
+          parts.map((p, i) => `<div class="lrow"><span>${bn(i + 1)}. ${names[p.m]}</span><span>${num(p.sq / 435.6, 3)} শতাংশ <button type="button" data-del="${i}" aria-label="মুছুন">✕</button></span></div>`).join('') +
+          `<div class="lrow" style="font-weight:800;font-size:20px"><span>সব মিলিয়ে</span><span>${num(tot / 435.6, 3)} শতাংশ</span></div><div>= ${mixed(tot)} · ${num(tot / 43560, 4)} একর · ${money(tot)} বর্গফুট</div>` +
+          `<button type="button" id="lm-clear" style="margin-top:10px;background:transparent;color:var(--ink);border:1px solid var(--line)">সব মুছে নতুন করে শুরু</button></div>`;
+        $('lm-sum').querySelectorAll('[data-del]').forEach((b) => b.onclick = () => { parts.splice(+b.dataset.del, 1); drawSum(); });
+        $('lm-clear').onclick = () => { parts = []; drawSum(); };
+      };
+      $('lm-addbtn').onclick = () => { if (last > 0) { parts.push({ m: mode, sq: last }); drawSum(); } };
+      drawSum();
     }
 
     // ---- EMI calculator ----
@@ -397,8 +516,23 @@ const schema = {
       };
     }
   </script>
-  <style>
+  <style is:global>
     .tip{margin-top:14px;font-size:14px;color:var(--muted)}
+    .ltabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px}
+    .ltabs button{margin:0;padding:10px 8px;line-height:1.3;background:transparent;color:var(--ink);border:1.5px solid var(--line);font-size:15px}
+    .ltabs button small{font-weight:400;font-size:12px;opacity:.75}
+    .ltabs button.on{background:var(--ink);color:var(--lime);border-color:var(--ink)}
+    .lgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+    .lsvg{display:block;width:100%;max-width:300px;margin:6px auto 0}
+    .lsvg rect,.lsvg polygon{fill:rgba(190,242,100,.18);stroke:currentColor;stroke-width:2.5}
+    .lsvg .dg{stroke:currentColor;stroke-width:2;stroke-dasharray:6 5}
+    .lsvg text{font-size:13px;fill:currentColor;text-anchor:middle}
+    .lsvg .dt{font-size:11px;opacity:.8}
+    .out .item.lres{display:block;grid-column:1/-1}
+    #lm-out{grid-template-columns:1fr 1fr}
+    .lrow{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+    .lrow button{margin:0 0 0 6px;padding:2px 8px;font-size:12px;background:transparent;color:var(--muted);border:1px solid var(--line)}
+    @media (max-width:640px){.ltabs{grid-template-columns:1fr 1fr}}
     .emi-t{width:100%;border-collapse:collapse;font-size:14px}
     .emi-t th,.emi-t td{padding:8px;text-align:right;border-bottom:1px solid var(--line)}
     .emi-t th:first-child,.emi-t td:first-child{text-align:left}
