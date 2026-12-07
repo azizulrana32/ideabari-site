@@ -92,6 +92,11 @@ const schema = {
             </div>
 
             <div id="lm-measure">
+              <details class="lhelp"><summary>বাহু, কোণা, কোণাকুণি মানে কী? (নতুন হলে এখানে চাপুন)</summary>
+                <p><b>কোণা:</b> জমির যেখানে দুই দিকের সীমানা (আইল, দেয়াল, বেড়া) এসে মিলেছে। চারকোনা জমিতে ৪টা কোণা, ত্রিভুজ জায়গায় ৩টা।</p>
+                <p><b>বাহু:</b> এক কোণা থেকে পাশের কোণা পর্যন্ত সীমানার লম্বা, মানে জমির একটা দিকের মাপ। চারকোনা জমিতে ৪টা বাহু। লম্বা দিকের বাহুকে দৈর্ঘ্য, ছোট দিকের বাহুকে প্রস্থ বলে।</p>
+                <p><b>কোণাকুণি:</b> একদম উল্টো দিকের (মুখোমুখি) দুই কোণার মাঝখান দিয়ে, জমির ভেতর দিয়ে আড়াআড়ি সোজা মাপ। এটা আইল বরাবর না।</p>
+              </details>
               <label for="l-lu">আপনি কোন এককে মেপেছেন</label>
               <select id="l-lu">
                 <option value="1">ফুট</option><option value="1.5">হাত (১ হাত = ১.৫ ফুট)</option><option value="3">গজ</option>
@@ -110,19 +115,19 @@ const schema = {
 
               <div data-for="quad" hidden>
                 <svg viewBox="-10 0 275 150" class="lsvg" aria-hidden="true"><polygon points="40,25 205,15 220,125 25,135" /><line x1="40" y1="25" x2="220" y2="125" class="dg" /><text x="122" y="12">ক (উত্তর)</text><text x="240" y="72">খ (পূর্ব)</text><text x="122" y="148">গ (দক্ষিণ)</text><text x="14" y="82">ঘ</text><text x="118" y="68" class="dt">ঙ কোণাকুণি</text></svg>
-                <p class="tip">চার দিকের চার বাহু (ক, খ, গ, ঘ) মাপুন। তারপর <b>উত্তর-পশ্চিম কোণা থেকে দক্ষিণ-পূর্ব কোণা</b> পর্যন্ত কোণাকুণি (ঙ) মাপুন। এতে জমিটা দুইটা ত্রিভুজে ভাগ হয়ে যায়, আর আমিন/সার্ভেয়াররাও এভাবেই নিখুঁত মাপ বের করেন।</p>
+                <p class="tip"><b>কীভাবে মাপবেন:</b> এক কোণা থেকে পাশের কোণা পর্যন্ত আইল বরাবর মাপুন। এভাবে চার দিকের চারটা মাপ নিন (ক, খ, গ, ঘ)। তারপর ক আর ঘ যেখানে মিলেছে সেই কোণা থেকে জমির ভেতর দিয়ে আড়াআড়ি উল্টো দিকের কোণা (খ আর গ যেখানে মিলেছে) পর্যন্ত মাপুন। এটাই কোণাকুণি (ঙ), ছবিতে ফোঁটা ফোঁটা দাগ। দিক না জানলে যেকোনো পাশকে ক ধরে ঘড়ির কাঁটার দিকে ঘুরুন।</p>
                 <div class="lgrid">
                   <div><label for="qd-a">ক: উত্তরের বাহু</label><input id="qd-a" type="number" min="0" step="any" inputmode="decimal" /></div>
                   <div><label for="qd-b">খ: পূর্বের বাহু</label><input id="qd-b" type="number" min="0" step="any" inputmode="decimal" /></div>
                   <div><label for="qd-c">গ: দক্ষিণের বাহু</label><input id="qd-c" type="number" min="0" step="any" inputmode="decimal" /></div>
                   <div><label for="qd-d">ঘ: পশ্চিমের বাহু</label><input id="qd-d" type="number" min="0" step="any" inputmode="decimal" /></div>
-                  <div style="grid-column:1/-1"><label for="qd-e">ঙ: কোণাকুণি (উত্তর-পশ্চিম কোণা → দক্ষিণ-পূর্ব কোণা)</label><input id="qd-e" type="number" min="0" step="any" inputmode="decimal" placeholder="না জানলে খালি রাখুন, তখন গড় পদ্ধতিতে আনুমানিক হিসাব দেখাবে" /></div>
+                  <div style="grid-column:1/-1"><label for="qd-e">ঙ: কোণাকুণি (ক-ঘ এর কোণা থেকে উল্টো দিকের খ-গ এর কোণা পর্যন্ত, জমির ভেতর দিয়ে)</label><input id="qd-e" type="number" min="0" step="any" inputmode="decimal" placeholder="না জানলে খালি রাখুন, তখন গড় পদ্ধতিতে আনুমানিক হিসাব দেখাবে" /></div>
                 </div>
               </div>
 
               <div data-for="tri" hidden>
                 <svg viewBox="0 0 240 140" class="lsvg" aria-hidden="true"><polygon points="30,120 210,120 80,20" /><text x="120" y="136">ক</text><text x="152" y="66">খ</text><text x="38" y="66">গ</text></svg>
-                <p class="tip">ত্রিভুজের মতো কোণার জায়গার <b>তিনটা বাহুই</b> এক কোণা থেকে আরেক কোণা পর্যন্ত সোজা করে মাপুন। কোনো উচ্চতা বা লম্ব মাপার দরকার নেই।</p>
+                <p class="tip"><b>কীভাবে মাপবেন:</b> জায়গাটার তিনটা কোণা খুঁজুন। প্রথম কোণা থেকে দ্বিতীয় কোণা (ক), দ্বিতীয় থেকে তৃতীয় (খ), আর তৃতীয় থেকে আবার প্রথম কোণা (গ) পর্যন্ত সোজা মাপুন। উচ্চতা বা লম্ব লাগবে না।</p>
                 <div class="lgrid">
                   <div><label for="t-a">ক: প্রথম বাহু</label><input id="t-a" type="number" min="0" step="any" inputmode="decimal" /></div>
                   <div><label for="t-b">খ: দ্বিতীয় বাহু</label><input id="t-b" type="number" min="0" step="any" inputmode="decimal" /></div>
@@ -530,6 +535,9 @@ const schema = {
     .lsvg .dt{font-size:11px;opacity:.8}
     .out .item.lres{display:block;grid-column:1/-1}
     #lm-out{grid-template-columns:1fr 1fr}
+    .lhelp{margin:0 0 14px;padding:10px 14px;border:1px dashed var(--line);border-radius:12px;font-size:15px}
+    .lhelp summary{cursor:pointer;font-weight:600}
+    .lhelp p{margin:8px 0 0}
     .lrow{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
     .lrow button{margin:0 0 0 6px;padding:2px 8px;font-size:12px;background:transparent;color:var(--muted);border:1px solid var(--line)}
     @media (max-width:640px){.ltabs{grid-template-columns:1fr 1fr}}
