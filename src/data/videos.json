@@ -1,19 +1,84 @@
 {
   "videos": [
-    { "id": "6l6nS1qOKB8", "title": "Who are Kuki-Chin (KNF)? Bawm Party, KNA and the hill attacks", "tag": "News" },
-    { "id": "Sg1sqHpV1ks", "title": "Where does a lakh taka go at a wedding? 3 ways to cut wedding costs", "tag": "Money" },
-    { "id": "jMNT4vPJlJA", "title": "3 small habits that quietly break your focus every day", "tag": "Productivity" },
-    { "id": "2TswizBCv3M", "title": "Real or AI? What slopaganda, the 2026 word of the year, means", "tag": "AI" },
-    { "id": "-HZL98SGbTs", "title": "My YouTube channel runs on AI: 10 videos in 17 days while working a job", "tag": "AI" },
-    { "id": "kDOSVt6fAN0", "title": "Claude's company Anthropic is now on the stock market", "tag": "AI" },
-    { "id": "CCNSNixvWnU", "title": "Don't hunt for startup ideas — hunt for problems", "tag": "Business" },
-    { "id": "XqWAV8ZGklA", "title": "Build an ecosystem, not just a product", "tag": "Business" },
-    { "id": "yVJm1vAPOu4", "title": "bKash & Nagad drained without PIN or OTP?", "tag": "Security" },
-    { "id": "bxAillppv2w", "title": "You can now shop with ChatGPT Wallet", "tag": "AI" },
-    { "id": "YEdtdEP9PvM", "title": "Warn your parents about AI voice scam calls", "tag": "AI" },
-    { "id": "IE7xYndXjuE", "title": "Marketing reports 80% faster with AI", "tag": "Marketing" },
-    { "id": "GEOdhpHchoQ", "title": "Talk less, sell more: talking to customers", "tag": "Business" },
-    { "id": "jR57yuEKngo", "title": "One person doing the work of 20 with 5 AI agents", "tag": "AI" },
-    { "id": "miLlvz4CNz8", "title": "Garment workers' new wage: ৳32,000 or ৳16,000?", "tag": "News" }
+    {
+      "id": "I9Nr1EkI94c",
+      "title": "What is end-to-end encryption? How your WhatsApp message stays private, in 3 steps",
+      "tag": "Security"
+    },
+    {
+      "id": "6l6nS1qOKB8",
+      "title": "Who are Kuki-Chin (KNF)? Bawm Party, KNA and the hill attacks",
+      "tag": "News"
+    },
+    {
+      "id": "Sg1sqHpV1ks",
+      "title": "Where does a lakh taka go at a wedding? 3 ways to cut wedding costs",
+      "tag": "Money"
+    },
+    {
+      "id": "jMNT4vPJlJA",
+      "title": "3 small habits that quietly break your focus every day",
+      "tag": "Productivity"
+    },
+    {
+      "id": "2TswizBCv3M",
+      "title": "Real or AI? What slopaganda, the 2026 word of the year, means",
+      "tag": "AI"
+    },
+    {
+      "id": "-HZL98SGbTs",
+      "title": "My YouTube channel runs on AI: 10 videos in 17 days while working a job",
+      "tag": "AI"
+    },
+    {
+      "id": "kDOSVt6fAN0",
+      "title": "Claude's company Anthropic is now on the stock market",
+      "tag": "AI"
+    },
+    {
+      "id": "CCNSNixvWnU",
+      "title": "Don't hunt for startup ideas — hunt for problems",
+      "tag": "Business"
+    },
+    {
+      "id": "XqWAV8ZGklA",
+      "title": "Build an ecosystem, not just a product",
+      "tag": "Business"
+    },
+    {
+      "id": "yVJm1vAPOu4",
+      "title": "bKash & Nagad drained without PIN or OTP?",
+      "tag": "Security"
+    },
+    {
+      "id": "bxAillppv2w",
+      "title": "You can now shop with ChatGPT Wallet",
+      "tag": "AI"
+    },
+    {
+      "id": "YEdtdEP9PvM",
+      "title": "Warn your parents about AI voice scam calls",
+      "tag": "AI"
+    },
+    {
+      "id": "IE7xYndXjuE",
+      "title": "Marketing reports 80% faster with AI",
+      "tag": "Marketing"
+    },
+    {
+      "id": "GEOdhpHchoQ",
+      "title": "Talk less, sell more: talking to customers",
+      "tag": "Business"
+    },
+    {
+      "id": "jR57yuEKngo",
+      "title": "One person doing the work of 20 with 5 AI agents",
+      "tag": "AI"
+    },
+    {
+      "id": "miLlvz4CNz8",
+      "title": "Garment workers' new wage: ৳32,000 or ৳16,000?",
+      "tag": "News"
+    }
   ]
 }
