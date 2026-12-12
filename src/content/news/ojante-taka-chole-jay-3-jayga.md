@@ -4,6 +4,7 @@ description: "বেতন পাওয়ার পর মাসের ২০ �
 date: 2026-12-09
 tag: Money
 image: /uploads/ojante-taka-chole-jay-3-jayga.jpg
+youtube: kT3Si4Aa9MA
 featured: false
 popular: true
 ---
