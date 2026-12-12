@@ -4,6 +4,7 @@ description: "ফেসবুকে ঘুরছে, কমেন্ট কর�
 date: 2026-12-12
 tag: AI
 image: /uploads/claude-duet-500-dollar-credit-sotti.jpg
+youtube: SS8SlZzt_Uo
 featured: false
 popular: true
 ---
