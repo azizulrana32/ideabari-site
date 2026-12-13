@@ -20,7 +20,7 @@ for (const p of args.filter((a) => a.startsWith('/'))) {
       for (const line of (await r.text()).split('\n')) if (line) { const o = JSON.parse(line); Object.assign(got, o.m); if (o.done) failed = o.failed; }
     } catch (e) { failed = e.message; }
     const bn = (s) => (s.match(/[ঀ-৿]/g) || []).length > (s.match(/[a-z]/gi) || []).length;
-    const miss = list.filter((s, i) => !got[i] && !(l === 'bn' ? bn(s) : l === 'en' && !/[ঀ-৿]/.test(s)));
+    const miss = list.filter((s, i) => !got[i] && !(l === 'bn' ? bn(s) : l === 'en' && !/[\u0980-\u09f2\u09f4-\u09ff]/.test(s)));
     if (miss.length || failed) bad++;
     console.log(`${p} ${l} ${((Date.now() - t) / 1000).toFixed(1)}s of ${list.length} missing ${miss.length} failed ${failed}`, miss.slice(0, 2).map((s) => s.slice(0, 50)));
   };

@@ -30,4 +30,7 @@ jobs:
       - name: Ask for every language
         run: |
           new=$(git log --since=2.days --diff-filter=A --name-only --format= -- 'src/content/*/*.md' | sort -u | sed -E 's#src/content/(.*)\.md#/\1/#')
-          node scripts/i18n-check.mjs / /news/ /deep-footnote/ /tutorials/ /health/ $new || echo "Some pages are not complete; visitors still get them translated on demand."
+          # The free AI allowance is 10,000 neurons a day for the whole site (resets 6 AM Dhaka).
+          # List pages in every language, new posts only in the main ones; the rest is translated on demand.
+          node scripts/i18n-check.mjs / /news/ /deep-footnote/ /tutorials/ /health/ || true
+          if [ -n "$new" ]; then node scripts/i18n-check.mjs $new --langs=en,bn,de,fr,es,it,ar || true; fi
