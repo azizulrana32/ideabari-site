@@ -63,14 +63,20 @@ async function* pages(dir) {
 export default function i18n() {
   return { name: 'i18n-extract', hooks: { 'astro:build:done': async ({ dir, logger }) => {
     const root = fileURLToPath(dir);
-    let n = 0;
+    const all = [];
+    const seen = new Map();
     for await (const file of pages(root)) {
-      const { html, list, v } = extract(await readFile(file, 'utf8'));
+      const page = extract(await readFile(file, 'utf8'));
+      for (const s of page.list) seen.set(s, (seen.get(s) || 0) + 1);
+      all.push({ file, ...page });
+    }
+    for (const { file, html, list, v } of all) {
+      // lines that stand on several pages (menus, card titles) are translated once for the whole site
+      const common = list.flatMap((s, i) => (seen.get(s) > 1 ? [i] : []));
       const out = join(root, 'i18n', dirname(file).slice(root.length), 't.json');
       await mkdir(dirname(out), { recursive: true });
-      await Promise.all([writeFile(file, html), writeFile(out, JSON.stringify({ v, list }))]);
-      n++;
+      await Promise.all([writeFile(file, html), writeFile(out, JSON.stringify({ v, common, list }))]);
     }
-    logger.info(`${n} pages ready for translation`);
+    logger.info(`${all.length} pages ready for translation`);
   } } };
 }

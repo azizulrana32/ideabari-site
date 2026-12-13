@@ -33,6 +33,8 @@ async function translate(env, lang, batch) {
   return out;
 }
 
+const quick = (p) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('slow')), 12000))]);
+
 export async function onRequestGet({ request, env, waitUntil }) {
   const url = new URL(request.url);
   const lang = url.searchParams.get('l') || '';
@@ -40,25 +42,30 @@ export async function onRequestGet({ request, env, waitUntil }) {
   if (!Object.hasOwn(langs, lang) || !/^\/([a-z0-9-]+\/)*$/.test(path)) return new Response('bad request', { status: 400 });
   const res = await env.ASSETS.fetch(new URL(`/i18n${path}t.json`, url));
   if (!res.ok || !(res.headers.get('content-type') || '').includes('json')) return new Response('not found', { status: 404 });
-  const { v, list } = await res.json();
+  const { v, list, common } = await res.json();
   // the visitor's copy of the page is older or newer than this text list: keep the original text
   if (url.searchParams.get('v') !== v) return new Response('page changed', { status: 409, headers: { 'Cache-Control': 'no-store' } });
 
   const key = `${lang}:${path}`;
-  const old = (await env.I18N.get(key, 'json')) || {};
+  const allKey = `${lang}:*`; // lines shared by several pages
+  const [old, all] = (await Promise.all([env.I18N.get(key, 'json'), env.I18N.get(allKey, 'json')])).map((o) => o || {});
+  const isCommon = new Set(common.map((i) => list[i]));
   const store = {};
+  const news = {}; // shared lines that are not in the shared store yet
+  const keep = (s, tr) => { if (!isCommon.has(s)) store[s] = tr; else if (all[s] !== tr) news[s] = tr; };
   const ready = {};
   const todo = [];
   list.forEach((s, i) => {
     if (lang === 'bn' ? isBn(s) : lang === 'en' && !/[\u0980-\u09FF]/.test(s)) return; // already in this language
-    const hit = ui[s]?.[lang] || (old[s] && !leftover(lang, old[s]) ? old[s] : '');
-    if (hit) { ready[i] = hit; if (!ui[s]) store[s] = hit; } else todo.push([i, s]);
+    const had = all[s] || old[s];
+    const hit = ui[s]?.[lang] || (had && !leftover(lang, had) ? had : '');
+    if (hit) { ready[i] = hit; if (!ui[s]) keep(s, hit); } else todo.push([i, s]);
   });
 
   const batches = [];
   let size = Infinity;
   for (const item of todo) {
-    if (size + item[1].length > 1500) { batches.push([]); size = 0; }
+    if (size + item[1].length > 700) { batches.push([]); size = 0; }
     batches.at(-1).push(item);
     size += item[1].length;
   }
@@ -74,10 +81,11 @@ export async function onRequestGet({ request, env, waitUntil }) {
       while (next < batches.length && failed < 3) {
         const b = batches[next++];
         try {
-          const out = await translate(env, lang, b);
+          // the model is sometimes stuck for a minute: ask again instead of waiting
+          const out = await quick(translate(env, lang, b)).catch(() => translate(env, lang, b));
           const bad = b.filter(([i]) => !out[i] || leftover(lang, out[i]));
           if (bad.length) Object.assign(out, await translate(env, lang, bad).catch(() => ({})));
-          for (const [i, s] of b) if (out[i] && !leftover(lang, out[i])) { store[s] = out[i]; added++; }
+          for (const [i, s] of b) if (out[i] && !leftover(lang, out[i])) { keep(s, out[i]); added++; }
           await send({ m: out });
         } catch (e) { failed++; console.error('translate', e.message); }
       }
@@ -86,6 +94,10 @@ export async function onRequestGet({ request, env, waitUntil }) {
     await send({ done: 1, failed });
     await w.close().catch(() => {});
     if (added) await env.I18N.put(key, JSON.stringify(store));
+    if (Object.keys(news).length) {
+      const now = (await env.I18N.get(allKey, 'json')) || {};
+      await env.I18N.put(allKey, JSON.stringify({ ...now, ...news }));
+    }
   })();
   waitUntil(work);
   return new Response(readable, {

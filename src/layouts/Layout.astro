@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import site from '../data/site.json';
+import df from '../data/deep-footnote.json';
 import langs from '../i18n/langs.json';
 import { getCollection } from 'astro:content';
 import { abs, AUTHOR_PATH } from '../lib/seo';
@@ -10,6 +11,10 @@ const hasHealth = (await getCollection('health')).length > 0;
 const menu = site.menu.filter((m) => m.url !== '/health' || hasHealth);
 const mainMenu = menu.filter((m: any) => !m.more);
 const moreMenu = menu.filter((m: any) => m.more);
+const channels = [
+  { name: 'Deep Footnote', handle: '@DeepFootnote', url: df.links[0].url, logo: '/deep-footnote-logo.png' },
+  { name: site.name, handle: '@ideabari', url: site.socials[0].url, logo: '/logo.png' },
+];
 const ogImage = abs(image || '/logo.png');
 const canonical = abs(Astro.url.pathname);
 const fullTitle = title ? `${title} | ${site.name}` : `${site.name} — ${site.tagline}`;
@@ -46,7 +51,7 @@ const isOn = (url: string) => (url === '/' ? path === '/' : path === url || path
       <nav class="menu" id="menu">
         {mainMenu.map((m) => <a href={m.url} class:list={[{ on: isOn(m.url), df: m.url === '/deep-footnote' }]}>{m.label}</a>)}
         {moreMenu.length > 0 && (
-          <div class="moremenu">
+          <div class="moremenu" data-drop>
             <button type="button" aria-expanded="false" aria-controls="more-list" class={moreMenu.some((m) => isOn(m.url)) ? 'on' : ''}><span>More</span><svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" /></svg></button>
             <div class="drop" id="more-list">{moreMenu.map((m) => <a href={m.url} class={isOn(m.url) ? 'on' : ''}>{m.label}</a>)}</div>
           </div>
@@ -60,7 +65,12 @@ const isOn = (url: string) => (url === '/' ? path === '/' : path === url || path
           {Object.entries(langs).map(([k, v]) => <li role="option" id={`lang-${k}`} data-lang={k} lang={k} aria-selected="false"><img src={`/flags/${v.flag}.svg`} alt="" width="26" height="26" loading="lazy" /><span>{v.name}</span></li>)}
         </ul>
       </div>
-      <a class="cta" href={site.socials[0].url} target="_blank" rel="noopener">YouTube ▶</a>
+      <div class="ytmenu" data-drop data-no-t>
+        <button type="button" class="cta" aria-expanded="false" aria-controls="yt-list" aria-label="YouTube"><svg class="yt-ic" viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5.5" fill="#F03"/><path d="M11.2 5.8v8.4l7.2-4.2z" fill="#fff"/></svg><span>YouTube</span><svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" /></svg></button>
+        <div class="drop" id="yt-list">
+          {channels.map((c) => <a href={c.url} target="_blank" rel="noopener"><img src={c.logo} alt="" width="40" height="40" /><span><b>{c.name}</b><small>{c.handle}</small></span></a>)}
+        </div>
+      </div>
       <button class="burger" aria-label="Open menu" onclick="document.getElementById('menu').classList.toggle('open')">☰</button>
     </div>
   </header>
@@ -90,13 +100,14 @@ const isOn = (url: string) => (url === '/' ? path === '/' : path === url || path
     import langs from '../i18n/langs.json';
     import { startI18n } from '../i18n/client';
     startI18n(langs);
-    const more = document.querySelector('.moremenu');
-    const moreBtn = more?.querySelector('button');
-    const setMore = (on: boolean) => { more!.classList.toggle('open', on); moreBtn!.setAttribute('aria-expanded', String(on)); };
-    moreBtn?.addEventListener('click', () => setMore(!more!.classList.contains('open')));
-    if (more) document.addEventListener('pointerdown', (e) => { if (!more.contains(e.target as Node)) setMore(false); });
-    more?.addEventListener('focusout', (e) => { const to = (e as FocusEvent).relatedTarget as Node; if (to && !more.contains(to)) setMore(false); });
-    more?.addEventListener('keydown', (e) => { if ((e as KeyboardEvent).key === 'Escape') { setMore(false); moreBtn!.focus(); } });
+    for (const box of document.querySelectorAll<HTMLElement>('[data-drop]')) {
+      const btn = box.querySelector('button')!;
+      const set = (on: boolean) => { box.classList.toggle('open', on); btn.setAttribute('aria-expanded', String(on)); };
+      btn.addEventListener('click', () => set(!box.classList.contains('open')));
+      document.addEventListener('pointerdown', (e) => { if (!box.contains(e.target as Node)) set(false); });
+      box.addEventListener('focusout', (e) => { const to = e.relatedTarget as Node; if (to && !box.contains(to)) set(false); });
+      box.addEventListener('keydown', (e) => { if (e.key === 'Escape') { set(false); btn.focus(); } });
+    }
   </script>
   <script is:inline>
     document.addEventListener('click', function (e) {

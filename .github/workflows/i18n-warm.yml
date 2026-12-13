@@ -1,0 +1,33 @@
+# Translates the list pages and the newest posts right after they go live, so visitors do not wait.
+# The cron runs also cover posts published by "Publish scheduled posts" (its pushes start no workflow).
+name: Prepare translations
+on:
+  push:
+    branches: [main]
+    paths: ['src/**']
+  schedule:
+    - cron: '50 2,7,14 * * *'
+  workflow_dispatch:
+concurrency:
+  group: i18n-warm
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  warm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 60
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Wait for Cloudflare to deploy
+        if: github.event_name == 'push'
+        run: sleep 180
+      - name: Ask for every language
+        run: |
+          new=$(git log --since=2.days --diff-filter=A --name-only --format= -- 'src/content/*/*.md' | sort -u | sed -E 's#src/content/(.*)\.md#/\1/#')
+          node scripts/i18n-check.mjs / /news/ /deep-footnote/ /tutorials/ /health/ $new || echo "Some pages are not complete; visitors still get them translated on demand."

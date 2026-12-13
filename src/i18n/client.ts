@@ -1,4 +1,4 @@
-type Lang = { flag: string; name: string; cc: string; note: string; orig: string; busy: string };
+type Lang = { flag: string; name: string; cc: string; note: string; orig: string; busy: string; fail: string };
 
 const bot = /bot|crawl|spider|slurp|lighthouse|headless|preview|facebookexternalhit/i;
 const read = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -55,13 +55,21 @@ export function startI18n(langs: Record<string, Lang>) {
   const pageLang = document.documentElement.lang;
   let run = 0;
 
-  // long words (German, Greek…) do not fit the one-line menu: fall back to the ☰ menu
+  // Long words (German, Greek…) do not all fit on one line: the last links move into "More", one by one
+  const nav = header.querySelector('.nav')!;
+  const more = menu.querySelector('.moremenu')!;
+  const drop = more.querySelector('.drop')!;
+  const links = [...menu.children].filter((c) => c !== more);
   const fit = () => {
-    header.classList.remove('compact');
-    const nav = header.querySelector('.nav')!;
-    if (nav.scrollWidth > nav.clientWidth + 1) header.classList.add('compact');
+    for (const a of links) menu.insertBefore(a, more);
+    const burger = getComputedStyle(header.querySelector('.burger')!).display !== 'none';
+    for (let i = links.length - 1; i > 0 && !burger && nav.scrollWidth > nav.clientWidth; i--) {
+      if (!links[i].classList.contains('df')) drop.prepend(links[i]);
+    }
+    more.querySelector('button')!.classList.toggle('on', !!drop.querySelector('.on'));
   };
   addEventListener('resize', fit);
+  document.fonts?.ready.then(fit);
 
   const reset = () => {
     for (const b of blocks) if (b.el.innerHTML === b.cur && b.cur !== b.html) { b.el.innerHTML = b.html; b.cur = b.el.innerHTML; }
@@ -80,6 +88,17 @@ export function startI18n(langs: Record<string, Lang>) {
     const byId = new Map<string, typeof blocks>();
     for (const b of blocks) byId.set(b.i, [...(byId.get(b.i) || []), b]);
     let changed = false;
+    const end = (text: string) => {
+      clearTimeout(wait);
+      box.classList.remove('busy');
+      bar.classList.remove('busy');
+      note.textContent = '🌐 ' + text;
+      bar.hidden = !changed && text === L.note; // the page was already in this language
+    };
+    box.classList.add('busy');
+    bar.classList.add('busy');
+    // a stored translation is there at once; only show the bar early when the visitor has to wait
+    const wait = window.setTimeout(() => { if (me === run) bar.hidden = false; }, 350);
     const apply = (m: Record<string, string>) => {
       for (const [i, tr] of Object.entries(m)) {
         for (const b of byId.get(i) || []) {
@@ -89,30 +108,35 @@ export function startI18n(langs: Record<string, Lang>) {
         }
         if (!byId.has(i)) document.title = tr;
       }
-      if (changed) bar.hidden = false;
       fit();
     };
-    note.textContent = '🌐 ' + L.busy;
+    note.textContent = L.busy;
     orig.textContent = L.orig;
     try {
       const path = location.pathname.replace(/\/?$/, '/');
       const r = await fetch(`/api/t?p=${encodeURIComponent(path)}&l=${lang}&v=${document.documentElement.dataset.tv}`);
-      if (!r.ok || !r.body || me !== run) return;
+      if (me !== run) return;
+      if (r.status === 409) {
+        // the site was updated while this page was open: load the new page once, then translate it
+        const v = document.documentElement.dataset.tv!;
+        if (sessionStorage.getItem('ib-reload') !== v) { sessionStorage.setItem('ib-reload', v); location.reload(); return; }
+      }
+      if (!r.ok || !r.body) return end(L.fail);
       document.documentElement.lang = lang;
       document.body.dir = lang === 'ar' ? 'rtl' : 'ltr';
       const rd = r.body.pipeThrough(new TextDecoderStream()).getReader();
-      let buf = '';
+      let buf = '', failed = 0;
       for (;;) {
         const { value, done } = await rd.read();
         if (me !== run) return void rd.cancel();
         buf += value || '';
         const lines = buf.split('\n');
         buf = lines.pop()!;
-        for (const l of lines) if (l) { const o = JSON.parse(l); if (o.m) apply(o.m); }
+        for (const l of lines) if (l) { const o = JSON.parse(l); if (o.m) apply(o.m); if (o.failed) failed = o.failed; }
         if (done) break;
       }
-      note.textContent = '🌐 ' + L.note;
-    } catch { note.textContent = '🌐 ' + L.note; }
+      end(failed ? L.fail : L.note);
+    } catch { if (me === run) end(L.fail); }
   }
 
   const choose = (i: number) => { const k = opts[i].dataset.lang!; open(false); btn.focus(); save('ib-lang', k); show(k); };
@@ -136,7 +160,7 @@ export function startI18n(langs: Record<string, Lang>) {
   // pointerdown as well: Safari does not focus a clicked button, so focusout alone is not enough
   document.addEventListener('pointerdown', (e) => { if (!box.contains(e.target as Node)) open(false); });
   box.addEventListener('focusout', (e) => { if (e.relatedTarget && !box.contains(e.relatedTarget as Node)) open(false); });
-  orig.addEventListener('click', () => { run++; save('ib-lang', 'orig'); reset(); pick(pageLang in langs ? pageLang : 'en'); });
+  orig.addEventListener('click', () => { run++; save('ib-lang', 'orig'); box.classList.remove('busy'); reset(); pick(pageLang in langs ? pageLang : 'en'); });
 
   fit();
   pick(pageLang in langs ? pageLang : 'en');
