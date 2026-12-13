@@ -5,6 +5,7 @@
   "menu": [
     { "label": "Home", "url": "/" },
     { "label": "News", "url": "/news" },
+    { "label": "World", "url": "/world" },
     { "label": "Updates", "url": "/updates" },
     { "label": "Ideas", "url": "/ideas" },
     { "label": "Tutorials", "url": "/tutorials" },

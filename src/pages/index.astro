@@ -13,6 +13,7 @@ const news = (await getCollection('news')).sort(byDate);
 const tutorials = (await getCollection('tutorials')).sort(byDate).slice(0, 3);
 const tools = (await getCollection('tools')).sort((a, b) => a.data.order - b.data.order).slice(0, 3);
 const products = (await getCollection('products')).sort((a, b) => a.data.order - b.data.order).slice(0, 4);
+const world = (await getCollection('world')).sort(byDate).slice(0, 3);
 const [lead, ...rest] = news;
 const h = site.hero;
 const p = site.portfolio;
@@ -94,6 +95,15 @@ const orgSchema = {
       <div class="ad" style="margin-top:32px">Advertisement</div>
     </div>
   </section>
+
+  {world.length > 0 && (
+    <section style="padding-top:0">
+      <div class="wrap">
+        <div class="head"><div><div class="kicker">World</div><h2>World News</h2></div><a class="more" href="/world">All world news →</a></div>
+        <div class="grid3">{world.map((n, i) => <PostCard href={`/world/${n.id}`} title={n.data.title} description={n.data.description} tag={n.data.tag} image={n.data.image} youtube={n.data.youtube} date={n.data.date} i={i + 1} />)}</div>
+      </div>
+    </section>
+  )}
 
   <section class="dark">
     <div class="wrap">

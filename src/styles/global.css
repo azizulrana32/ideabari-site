@@ -26,7 +26,8 @@ h1,h2,h3,h4{line-height:1.2;overflow-wrap:anywhere}
 
 /* ---------- header ---------- */
 header.top{position:sticky;top:0;z-index:50;background:rgba(23,21,59,.72);backdrop-filter:blur(16px) saturate(160%);-webkit-backdrop-filter:blur(16px) saturate(160%);border-bottom:1px solid rgba(255,255,255,.08)}
-.nav{display:flex;align-items:center;justify-content:space-between;height:68px;gap:12px}
+.nav{display:flex;align-items:center;justify-content:space-between;height:68px;gap:10px}
+.nav .lang{margin-left:auto}
 .brand{display:flex;align-items:center;gap:10px;color:#fff;font-weight:700;font-size:20px;white-space:nowrap}
 .brand img{width:36px;height:36px;border-radius:10px}
 .menu{display:flex;gap:2px;flex-wrap:nowrap}
@@ -41,6 +42,18 @@ header.top{position:sticky;top:0;z-index:50;background:rgba(23,21,59,.72);backdr
   .menu a{padding:12px 14px;font-size:16px}
   .burger{display:block}.cta{display:none}
 }
+header.compact .menu{display:none;position:absolute;top:68px;left:0;right:0;flex-direction:column;padding:12px 16px 18px;background:rgba(23,21,59,.96);backdrop-filter:blur(16px)}
+header.compact .menu.open{display:flex}
+header.compact .menu a{padding:12px 14px;font-size:16px}
+header.compact .burger{display:block}
+.lang{display:flex;align-items:center;gap:4px;color:#fff;background:rgba(255,255,255,.1);border-radius:10px;padding:0 8px;height:40px;font-size:14px}
+.lang select{appearance:none;background:none;border:0;color:inherit;font:inherit;width:74px;height:100%;cursor:pointer;text-overflow:ellipsis}
+.lang select option{color:var(--ink);background:#fff}
+.lang:focus-within{outline:2px solid var(--lime)}
+.trbar{display:flex;justify-content:center;gap:14px;align-items:center;background:#E9E7F8;color:var(--ink);font-size:13.5px;padding:7px 16px}
+.trbar[hidden]{display:none}
+.trbar button{background:none;border:0;color:inherit;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;min-height:28px}
+[dir=rtl] .nav,[dir=rtl] .tool-app{direction:ltr}
 
 /* ---------- buttons ---------- */
 .btns{display:flex;gap:12px;flex-wrap:wrap}

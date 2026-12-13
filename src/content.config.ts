@@ -18,6 +18,7 @@ const section = (dir: string) => defineCollection({ loader: md(dir), schema: pos
 
 export const collections = {
   news: section('news'),
+  world: section('world'),
   updates: section('updates'),
   ideas: section('ideas'),
   tutorials: section('tutorials'),

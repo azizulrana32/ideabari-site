@@ -1,0 +1,11 @@
+# Cloudflare Pages settings for the translator (functions/api/t.js)
+name = "ideabari-site"
+pages_build_output_dir = "./dist"
+compatibility_date = "2026-12-01"
+
+[ai]
+binding = "AI"
+
+[[kv_namespaces]]
+binding = "I18N"
+id = "481f73797306499280d2ea5932ba0ff1"

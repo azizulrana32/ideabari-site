@@ -25,7 +25,7 @@ const faq = faqOf(entry.body || '');
 const schema = {
   '@context': 'https://schema.org',
   '@graph': [
-    { '@type': key === 'news' ? 'NewsArticle' : 'Article', '@id': `${url}#article`, mainEntityOfPage: url, headline: d.title, description: d.description, image: [image], datePublished: d.date.toISOString().slice(0, 10), inLanguage: lang, articleSection: d.tag || sections[key].title, author: { '@id': person['@id'] }, publisher: { '@id': org['@id'] } },
+    { '@type': key === 'news' || key === 'world' ? 'NewsArticle' : 'Article', '@id': `${url}#article`, mainEntityOfPage: url, headline: d.title, description: d.description, image: [image], datePublished: d.date.toISOString().slice(0, 10), inLanguage: lang, articleSection: d.tag || sections[key].title, author: { '@id': person['@id'] }, publisher: { '@id': org['@id'] } },
     person, org,
     { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: sections[key].title, item: abs(`/${key}/`) }, { '@type': 'ListItem', position: 2, name: d.title, item: url }] },
     ...(faq.length ? [{ '@type': 'FAQPage', '@id': `${url}#faq`, mainEntity: faq }] : []),
