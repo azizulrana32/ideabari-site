@@ -21,7 +21,9 @@ async function translate(env, lang, batch) {
     max_tokens: 6000, temperature: 0.2, chat_template_kwargs: { enable_thinking: false },
   });
   const text = r.response ?? r.choices?.[0]?.message?.content ?? '';
-  const obj = typeof text === 'object' ? text : JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
+  const raw = typeof text === 'object' ? text : JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
+  // for Bangla the model sometimes writes the keys with Bangla digits too
+  const obj = Object.fromEntries(Object.entries(raw).map(([k, s]) => [digits(k), s]));
   const out = {};
   // a broken marker would damage links, so that line stays in the original language
   for (const [i, s] of batch) {
