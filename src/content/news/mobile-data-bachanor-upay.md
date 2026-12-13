@@ -48,7 +48,7 @@ popular: true
 **৪৮০পি-তে ইউটিউব দেখলে কি ভিডিও খারাপ দেখায়?**
 ফোনের ছোট স্ক্রিনে পার্থক্য খুব কম বোঝা যায়, অথচ ডেটা অনেক কম লাগে।
 
-**সূত্র:** অ্যান্ড্রয়েড, ফেসবুক, ইউটিউব, হোয়াটসঅ্যাপ ও গুগল প্লের অফিসিয়াল হেল্প পেজের সেটিং নির্দেশনা (মেনুর নাম ফোন আর অ্যাপের সংস্করণভেদে সামান্য আলাদা হতে পারে)।
+**সূত্র:** [গুগল (Data Saver)](https://support.google.com/pixelphone/answer/7055392?hl=en) · [ফেসবুক (অটোপ্লে)](https://www.facebook.com/help/1406493312950827) · [ইউটিউব (ভিডিও কোয়ালিটি)](https://support.google.com/youtube/answer/91449?hl=en&co=GENIE.Platform%3DAndroid) · [হোয়াটসঅ্যাপ (অটো-ডাউনলোড)](https://faq.whatsapp.com/366146522333492/?cms_platform=android) · [গুগল প্লে (অটো-আপডেট)](https://support.google.com/googleplay/answer/113412?hl=en) · [গুগল ফটোজ (ব্যাকআপ)](https://support.google.com/photos/answer/6193313?hl=en&co=GENIE.Platform%3DAndroid)। মেনুর নাম ফোন আর অ্যাপের সংস্করণভেদে সামান্য আলাদা হতে পারে।
 
 **আরও পড়ুন:** [অ্যান্ড্রয়েডের ডিসেম্বর আপডেট](/news/android-december-drop-2026/) · [বিমানবন্দর-রেলস্টেশনে ফ্রি ওয়াই-ফাই](/news/free-wifi-airport-rail-station-nirapod/)
 
