@@ -8,7 +8,8 @@ import { sections, type SectionKey } from '../../data/sections';
 export async function getStaticPaths() {
   // a section without posts gets no page yet
   const out = [];
-  for (const section of Object.keys(sections) as SectionKey[]) if ((await getCollection(section)).length) out.push({ params: { section } });
+  // deep-footnote has its own page (src/pages/deep-footnote/index.astro)
+  for (const section of Object.keys(sections) as SectionKey[]) if (section !== 'deep-footnote' && (await getCollection(section)).length) out.push({ params: { section } });
   return out;
 }
 const key = Astro.params.section as SectionKey;

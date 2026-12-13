@@ -13,7 +13,7 @@ const news = (await getCollection('news')).sort(byDate);
 const tutorials = (await getCollection('tutorials')).sort(byDate).slice(0, 3);
 const tools = (await getCollection('tools')).sort((a, b) => a.data.order - b.data.order).slice(0, 3);
 const products = (await getCollection('products')).sort((a, b) => a.data.order - b.data.order).slice(0, 4);
-const world = (await getCollection('world')).sort(byDate).slice(0, 3);
+const world = (await getCollection('deep-footnote')).sort(byDate).slice(0, 3);
 const [lead, ...rest] = news;
 const h = site.hero;
 const p = site.portfolio;
@@ -96,14 +96,16 @@ const orgSchema = {
     </div>
   </section>
 
-  {world.length > 0 && (
-    <section style="padding-top:0">
-      <div class="wrap">
-        <div class="head"><div><div class="kicker">World</div><h2>World News</h2></div><a class="more" href="/world">All world news →</a></div>
-        <div class="grid3">{world.map((n, i) => <PostCard href={`/world/${n.id}`} title={n.data.title} description={n.data.description} tag={n.data.tag} image={n.data.image} youtube={n.data.youtube} date={n.data.date} i={i + 1} />)}</div>
+  <section class="df-strip">
+    <div class="wrap">
+      <div class="df-head">
+        <img src="/deep-footnote-logo.png" alt="Deep Footnote" width="84" height="84" />
+        <div><h2 translate="no">Deep Footnote</h2><p>World, tech and health stories with the part most headlines leave out.</p></div>
+        <a class="df-btn" href="/deep-footnote">Open Deep Footnote →</a>
       </div>
-    </section>
-  )}
+      {world.length > 0 && <div class="grid3">{world.map((n, i) => <PostCard dark href={`/deep-footnote/${n.id}`} title={n.data.title} description={n.data.description} tag={n.data.tag} image={n.data.image} youtube={n.data.youtube} date={n.data.date} i={i} />)}</div>}
+    </div>
+  </section>
 
   <section class="dark">
     <div class="wrap">

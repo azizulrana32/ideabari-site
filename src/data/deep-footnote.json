@@ -1,0 +1,31 @@
+{
+  "links": [
+    {
+      "label": "YouTube",
+      "url": "https://www.youtube.com/@DeepFootnote"
+    },
+    {
+      "label": "Facebook",
+      "url": "https://www.facebook.com/1395777213628128"
+    },
+    {
+      "label": "LinkedIn",
+      "url": "https://www.linkedin.com/company/deepfootnote"
+    }
+  ],
+  "channel": "UC7rO1GG7LHhEZsA1vB4XOMw",
+  "videos": [
+    {
+      "id": "FOXeaL-f_s0",
+      "title": "The Paper Box That Quietly Took Over the World — The Tetra Pak Story"
+    },
+    {
+      "id": "zCPuSupfMOY",
+      "title": "Why Nobody Can Copy This $380 Million Machine — The ASML Story"
+    },
+    {
+      "id": "0KuxsjKvfqA",
+      "title": "The Airline So Rich They Called It a Bank — Then Swissair Collapsed"
+    }
+  ]
+}

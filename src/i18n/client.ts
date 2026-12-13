@@ -1,4 +1,4 @@
-type Lang = { name: string; cc: string; note: string; orig: string; busy: string };
+type Lang = { flag: string; name: string; cc: string; note: string; orig: string; busy: string };
 
 const bot = /bot|crawl|spider|slurp|lighthouse|headless|preview|facebookexternalhit/i;
 const read = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -25,7 +25,27 @@ function fill(el: Element, html: string, tr: string) {
 }
 
 export function startI18n(langs: Record<string, Lang>) {
-  const sel = document.getElementById('lang') as HTMLSelectElement;
+  const box = document.getElementById('lang')!;
+  const btn = box.querySelector('button')!;
+  const list = document.getElementById('lang-list')!;
+  const opts = [...list.children] as HTMLElement[];
+  let active = 0;
+  const pick = (k: string) => {
+    btn.querySelector('img')!.src = `/flags/${langs[k].flag}.svg`;
+    btn.querySelector('span')!.textContent = langs[k].name;
+    opts.forEach((o, i) => { const on = o.dataset.lang === k; o.setAttribute('aria-selected', String(on)); if (on) active = i; });
+  };
+  const focusOpt = (i: number) => {
+    active = (i + opts.length) % opts.length;
+    opts.forEach((o, n) => o.classList.toggle('cur', n === active));
+    list.setAttribute('aria-activedescendant', opts[active].id);
+    opts[active].scrollIntoView({ block: 'nearest' });
+  };
+  const open = (on: boolean) => {
+    box.classList.toggle('open', on);
+    btn.setAttribute('aria-expanded', String(on));
+    if (on) { focusOpt(opts.findIndex((o) => o.getAttribute('aria-selected') === 'true')); list.focus({ preventScroll: true }); }
+  };
   const bar = document.getElementById('trbar')!;
   const [note, orig] = [...bar.children] as HTMLElement[];
   const header = document.querySelector('header.top')!;
@@ -55,7 +75,7 @@ export function startI18n(langs: Record<string, Lang>) {
   async function show(lang: string) {
     const me = ++run;
     reset();
-    sel.value = lang;
+    pick(lang);
     const L = langs[lang];
     const byId = new Map<string, typeof blocks>();
     for (const b of blocks) byId.set(b.i, [...(byId.get(b.i) || []), b]);
@@ -95,11 +115,31 @@ export function startI18n(langs: Record<string, Lang>) {
     } catch { note.textContent = '🌐 ' + L.note; }
   }
 
-  sel.addEventListener('change', () => { save('ib-lang', sel.value); show(sel.value); });
-  orig.addEventListener('click', () => { run++; save('ib-lang', 'orig'); reset(); sel.value = pageLang in langs ? pageLang : 'en'; });
+  const choose = (i: number) => { const k = opts[i].dataset.lang!; open(false); btn.focus(); save('ib-lang', k); show(k); };
+  btn.addEventListener('click', () => open(!box.classList.contains('open')));
+  opts.forEach((o, i) => { o.addEventListener('click', () => choose(i)); o.addEventListener('mousemove', () => { if (active !== i) focusOpt(i); }); });
+  let typed = '', timer = 0;
+  list.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') focusOpt(active + 1);
+    else if (e.key === 'ArrowUp') focusOpt(active - 1);
+    else if (e.key === 'Home') focusOpt(0);
+    else if (e.key === 'End') focusOpt(opts.length - 1);
+    else if (e.key === 'Enter' || e.key === ' ') choose(active);
+    else if (e.key === 'Escape') { open(false); btn.focus(); }
+    else if (e.key.length === 1) {
+      clearTimeout(timer); timer = window.setTimeout(() => (typed = ''), 700); typed += e.key.toLowerCase();
+      const i = opts.findIndex((o) => o.innerText.trim().toLowerCase().startsWith(typed)); if (i >= 0) focusOpt(i);
+      return;
+    } else return;
+    e.preventDefault();
+  });
+  // pointerdown as well: Safari does not focus a clicked button, so focusout alone is not enough
+  document.addEventListener('pointerdown', (e) => { if (!box.contains(e.target as Node)) open(false); });
+  box.addEventListener('focusout', (e) => { if (e.relatedTarget && !box.contains(e.relatedTarget as Node)) open(false); });
+  orig.addEventListener('click', () => { run++; save('ib-lang', 'orig'); reset(); pick(pageLang in langs ? pageLang : 'en'); });
 
   fit();
-  sel.value = pageLang in langs ? pageLang : 'en';
+  pick(pageLang in langs ? pageLang : 'en');
   (async () => {
     // search engines always get the original page
     if (bot.test(navigator.userAgent) || navigator.webdriver) return;

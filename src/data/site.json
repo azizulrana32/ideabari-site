@@ -5,16 +5,16 @@
   "menu": [
     { "label": "Home", "url": "/" },
     { "label": "News", "url": "/news" },
-    { "label": "World", "url": "/world" },
-    { "label": "Updates", "url": "/updates" },
-    { "label": "Ideas", "url": "/ideas" },
+    { "label": "Deep Footnote", "url": "/deep-footnote" },
     { "label": "Tutorials", "url": "/tutorials" },
     { "label": "Health", "url": "/health" },
     { "label": "Videos", "url": "/videos" },
     { "label": "Tools", "url": "/tools" },
-    { "label": "Plugins", "url": "/plugins" },
     { "label": "Shop", "url": "/shop" },
-    { "label": "Portfolio", "url": "/portfolio" }
+    { "label": "Ideas", "url": "/ideas", "more": true },
+    { "label": "Plugins", "url": "/plugins", "more": true },
+    { "label": "Updates", "url": "/updates", "more": true },
+    { "label": "Portfolio", "url": "/portfolio", "more": true }
   ],
   "socials": [
     { "label": "YouTube", "short": "YT", "url": "https://www.youtube.com/@ideabari" },

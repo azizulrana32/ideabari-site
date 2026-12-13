@@ -1,0 +1,99 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import PostCard from '../../components/PostCard.astro';
+import Video from '../../components/Video.astro';
+import { sections } from '../../data/sections';
+import df from '../../data/deep-footnote.json';
+
+const s = sections['deep-footnote'];
+const posts = (await getCollection('deep-footnote')).sort((a, b) => +b.data.date - +a.data.date);
+const [lead, ...rest] = posts;
+const tags = ['World', 'Tech', 'Health'].filter((t) => posts.some((p) => p.data.tag === t));
+
+// New documentaries appear by themselves: the channel feed is read at build time, the list in the JSON is the fallback
+let videos = df.videos;
+try {
+  const xml = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${df.channel}`, { signal: AbortSignal.timeout(6000) }).then((r) => (r.ok ? r.text() : ''));
+  const un = (t: string) => t.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+  const fresh = xml.split('<entry>').slice(1).filter((e) => e.includes('/watch?v=')).map((e) => ({ id: e.match(/<yt:videoId>(.+?)</)![1], title: un(e.match(/<title>(.+?)</)![1]) }));
+  videos = [...fresh, ...df.videos.filter((v) => !fresh.some((f) => f.id === v.id))];
+} catch {}
+videos = videos.slice(0, 3);
+---
+<Layout title="Deep Footnote: World, Tech and Health News" description={s.text} image="/deep-footnote-logo.png">
+  <div class="df-page">
+    <div class="wrap">
+      <div class="top-row">
+        <img src="/deep-footnote-logo.png" alt="Deep Footnote" width="168" height="168" />
+        <div>
+          <h1 translate="no">Deep Footnote<sup>1</sup></h1>
+          <p>{s.text}</p>
+          <div class="links" translate="no">{df.links.map((l) => <a href={l.url} target="_blank" rel="noopener">{l.label}</a>)}</div>
+        </div>
+      </div>
+
+      {tags.length > 1 && (
+        <div class="filters" role="group" aria-label="Topics">
+          <button type="button" data-f="" aria-pressed="true">All</button>
+          {tags.map((t) => <button type="button" data-f={t} aria-pressed="false">{t}</button>)}
+        </div>
+      )}
+
+      {lead ? (
+        <>
+          <a class="lead" href={`/deep-footnote/${lead.id}`} data-tag={lead.data.tag}>
+            {lead.data.image && <img src={lead.data.image} alt={lead.data.title} width="1280" height="720" />}
+            <div><b>{lead.data.tag}</b><h2>{lead.data.title}</h2><p>{lead.data.description}</p><span class="df-btn">Read the story →</span></div>
+          </a>
+          <div class="grid3 posts">
+            {rest.map((p, i) => <div class="cell" data-tag={p.data.tag}><PostCard dark href={`/deep-footnote/${p.id}`} title={p.data.title} description={p.data.description} tag={p.data.tag} image={p.data.image} youtube={p.data.youtube} date={p.data.date} i={i} /></div>)}
+          </div>
+        </>
+      ) : <p class="soon">Daily world, tech and health stories start here tonight. Until then, watch the documentaries below.</p>}
+
+      <h2 class="sub">Documentaries</h2>
+      <div class="grid3">
+        {videos.map((v) => <div class="doc"><Video id={v.id} title={v.title} /><h3>{v.title}</h3></div>)}
+      </div>
+    </div>
+  </div>
+</Layout>
+<style>
+  .df-page{padding:56px 0 80px}
+  .top-row{display:flex;align-items:center;gap:36px}
+  .top-row img{border-radius:28px;flex:none}
+  h1{font-size:clamp(38px,6.4vw,78px);letter-spacing:-.03em;line-height:1}
+  h1 sup{font-size:.36em;color:#E5534D;margin-left:.15em;vertical-align:1.3em;line-height:0}
+  .top-row p{color:#CDBFA8;font-size:18px;max-width:600px;margin:16px 0 20px}
+  .links{display:flex;flex-wrap:wrap;gap:10px}
+  .links a,.filters button{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid #5A4B3E;background:none;color:var(--cream);font:inherit;font-weight:600;font-size:15px;cursor:pointer}
+  .links a:hover,.filters button:hover{background:#2C241E}
+  .filters{display:flex;flex-wrap:wrap;gap:10px;margin-top:44px}
+  .filters button[aria-pressed=true]{background:var(--cream);color:#15110E;border-color:var(--cream)}
+  .lead{display:grid;grid-template-columns:1.35fr 1fr;margin:28px 0 24px;border-radius:24px;overflow:hidden;background:#211B16;border:1px solid #3A3028}
+  .lead img{width:100%;height:100%;object-fit:cover}
+  .lead div{padding:32px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:14px}
+  .lead b{color:#F0827D}
+  .lead h2{font-size:clamp(24px,2.8vw,36px)}
+  .lead p{color:#CDBFA8}
+  .lead:hover .df-btn{background:#C22A25}
+  .posts .cell{display:flex}.posts .cell :global(.card){width:100%}
+  .soon{margin-top:44px;padding:24px;border-radius:18px;background:#211B16;color:#E6D8BF;font-size:17px}
+  .sub{font-size:28px;margin:64px 0 22px}
+  .doc h3{font-size:17px;margin-top:12px;line-height:1.35}
+  [hidden]{display:none!important}
+  @media (max-width:820px){.lead{grid-template-columns:1fr}.top-row{align-items:flex-start;gap:20px}.top-row img{width:92px;height:92px;border-radius:18px}.lead div{padding:22px}}
+  @media (max-width:560px){.top-row{flex-direction:column}}
+</style>
+<script>
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('.filters button')];
+  const items = [...document.querySelectorAll<HTMLElement>('.df-page [data-tag]')];
+  const set = (f: string) => {
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.f === f)));
+    items.forEach((i) => (i.hidden = !!f && i.dataset.tag !== f));
+  };
+  buttons.forEach((b) => b.addEventListener('click', () => { set(b.dataset.f!); history.replaceState(null, '', b.dataset.f ? '#' + b.dataset.f.toLowerCase() : location.pathname); }));
+  const h = buttons.find((b) => b.dataset.f && '#' + b.dataset.f.toLowerCase() === location.hash);
+  if (h) set(h.dataset.f!);
+</script>

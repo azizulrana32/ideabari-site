@@ -20,7 +20,7 @@ _post: &post
 
 collections:
   - { name: news, label: News, folder: src/content/news, create: true, slug: "{{slug}}", fields: *post }
-  - { name: world, label: World News (English), folder: src/content/world, create: true, slug: "{{slug}}", fields: *post }
+  - { name: deep-footnote, label: Deep Footnote (English news), folder: src/content/deep-footnote, create: true, slug: "{{slug}}", fields: *post }
   - { name: updates, label: Updates, folder: src/content/updates, create: true, slug: "{{slug}}", fields: *post }
   - { name: ideas, label: Content Ideas, folder: src/content/ideas, create: true, slug: "{{slug}}", fields: *post }
   - { name: tutorials, label: Tutorials, folder: src/content/tutorials, create: true, slug: "{{slug}}", fields: *post }
@@ -142,6 +142,7 @@ collections:
             fields:
               - { label: Label, name: label, widget: string }
               - { label: Link, name: url, widget: string, hint: "e.g. /news or /about or a full https:// link" }
+              - { label: Put under More, name: more, widget: boolean, default: false, required: false }
           - label: Social links
             name: socials
             widget: list

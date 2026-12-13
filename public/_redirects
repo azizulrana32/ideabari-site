@@ -1,0 +1,2 @@
+/world /deep-footnote/ 301
+/world/* /deep-footnote/:splat 301
