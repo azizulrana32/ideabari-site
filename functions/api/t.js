@@ -8,7 +8,9 @@ const bnRe = /[ঀ-৿]/g;
 const isBn = (s) => (s.match(bnRe) || []).length > (s.match(/[A-Za-z]/g) || []).length;
 const digits = (s) => s.replace(/[\u09E6-\u09EF]/g, (d) => d.charCodeAt(0) - 0x09E6);
 // Bangla left inside another language's text (the Bangla brand name is fine)
-const leftover = (lang, s) => lang !== 'bn' && /[\u0980-\u09FF]/.test(s.replaceAll('আইডিয়া বাড়ি', ''));
+// (the taka sign is in the Bangla block too, but belongs in every language)
+const hasBn = (s) => /[\u0980-\u09F2\u09F4-\u09FF]/.test(s);
+const leftover = (lang, s) => lang !== 'bn' && hasBn(s.replaceAll('আইডিয়া বাড়ি', ''));
 const tagsOf = (s) => (s.match(/<\/?\d+\/?>/g) || []).sort().join('');
 
 // One bad quote must not cost the whole batch: if the JSON is broken, take the lines that are fine
@@ -64,7 +66,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
   const ready = {};
   const todo = [];
   list.forEach((s, i) => {
-    if (lang === 'bn' ? isBn(s) : lang === 'en' && !/[\u0980-\u09FF]/.test(s)) return; // already in this language
+    if (lang === 'bn' ? isBn(s) : lang === 'en' && !hasBn(s)) return; // already in this language
     const had = all[s] || old[s];
     const hit = ui[s]?.[lang] || (had && !leftover(lang, had) ? had : '');
     if (hit) { ready[i] = hit; if (!ui[s]) keep(s, hit); } else todo.push([i, s]);
