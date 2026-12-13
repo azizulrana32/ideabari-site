@@ -96,7 +96,7 @@ export function startI18n(langs: Record<string, Lang>) {
     orig.textContent = L.orig;
     try {
       const path = location.pathname.replace(/\/?$/, '/');
-      const r = await fetch(`/api/t?p=${encodeURIComponent(path)}&l=${lang}`);
+      const r = await fetch(`/api/t?p=${encodeURIComponent(path)}&l=${lang}&v=${document.documentElement.dataset.tv}`);
       if (!r.ok || !r.body || me !== run) return;
       document.documentElement.lang = lang;
       document.body.dir = lang === 'ar' ? 'rtl' : 'ltr';

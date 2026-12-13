@@ -1,4 +1,4 @@
-// GET /api/t?p=/news/x/&l=de : translates one page of this site. It only reads the page's own
+// GET /api/t?p=/news/x/&l=de&v=<page version> : translates one page of this site. It only reads the page's own
 // text list (written at build time), so nobody can use it to translate other text.
 import langs from '../../src/i18n/langs.json';
 import ui from '../../src/i18n/ui.json';
@@ -39,7 +39,9 @@ export async function onRequestGet({ request, env, waitUntil }) {
   if (!Object.hasOwn(langs, lang) || !/^\/([a-z0-9-]+\/)*$/.test(path)) return new Response('bad request', { status: 400 });
   const res = await env.ASSETS.fetch(new URL(`/i18n${path}t.json`, url));
   if (!res.ok || !(res.headers.get('content-type') || '').includes('json')) return new Response('not found', { status: 404 });
-  const list = await res.json();
+  const { v, list } = await res.json();
+  // the visitor's copy of the page is older or newer than this text list: keep the original text
+  if (url.searchParams.get('v') !== v) return new Response('page changed', { status: 409, headers: { 'Cache-Control': 'no-store' } });
 
   const key = `${lang}:${path}`;
   const old = (await env.I18N.get(key, 'json')) || {};

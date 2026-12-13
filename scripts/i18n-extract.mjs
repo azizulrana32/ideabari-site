@@ -1,6 +1,7 @@
 // Astro integration. After the build it marks every piece of text in each page with data-t="n"
 // and writes the page's text list to /i18n/<path>/t.json for the translator (functions/api/t.js).
 import { readdir, readFile, writeFile, mkdir } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse, renderSync, ELEMENT_NODE, TEXT_NODE } from 'ultrahtml';
@@ -46,7 +47,10 @@ export function extract(html) {
   walk(doc);
   const title = html.match(/<title>([\s\S]*?)<\/title>/);
   if (title) add(decode(title[1]).trim());
-  return { html: renderSync(doc), list };
+  // translations are matched by number, so page and list carry the same version: a cached answer
+  // for an older version of the page can never be put on a newer one
+  const v = createHash('sha256').update(JSON.stringify(list)).digest('hex').slice(0, 12);
+  return { html: renderSync(doc).replace('<html', `<html data-tv="${v}"`), list, v };
 }
 
 async function* pages(dir) {
@@ -61,10 +65,10 @@ export default function i18n() {
     const root = fileURLToPath(dir);
     let n = 0;
     for await (const file of pages(root)) {
-      const { html, list } = extract(await readFile(file, 'utf8'));
+      const { html, list, v } = extract(await readFile(file, 'utf8'));
       const out = join(root, 'i18n', dirname(file).slice(root.length), 't.json');
       await mkdir(dirname(out), { recursive: true });
-      await Promise.all([writeFile(file, html), writeFile(out, JSON.stringify(list))]);
+      await Promise.all([writeFile(file, html), writeFile(out, JSON.stringify({ v, list }))]);
       n++;
     }
     logger.info(`${n} pages ready for translation`);
