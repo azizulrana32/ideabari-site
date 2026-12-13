@@ -3,7 +3,7 @@ title: "মোবাইল ডেটা দ্রুত শেষ হয়? ড
 description: "ইন্টারনেট প্যাক কিনলেই শেষ? ফেসবুক, ইউটিউব, হোয়াটসঅ্যাপ আর অ্যান্ড্রয়েডের ৮টি সেটিং বদলে মোবাইল ডেটা অর্ধেক পর্যন্ত বাঁচান। ধাপে ধাপে গাইড।"
 date: 2026-12-11
 tag: Tech
-image: /uploads/mobile-data-bachanor-upay.jpg
+image: /uploads/mobile-data-bachanor-upay.jpg?v=2
 featured: false
 popular: true
 ---

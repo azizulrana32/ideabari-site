@@ -3,7 +3,7 @@ title: "ভুয়া চাকরির বিজ্ঞাপন চেনা
 description: "ফেসবুক আর হোয়াটসঅ্যাপে ভুয়া চাকরির বিজ্ঞাপনে প্রতারিত হচ্ছেন অনেকে। ৯টি লক্ষণ দেখে চিনুন, প্রতারিত হলে কোথায় অভিযোগ করবেন, জানুন।"
 date: 2026-12-11
 tag: Security
-image: /uploads/vuya-chakrir-biggapon-chenar-upay.jpg
+image: /uploads/vuya-chakrir-biggapon-chenar-upay.jpg?v=2
 featured: false
 popular: true
 ---

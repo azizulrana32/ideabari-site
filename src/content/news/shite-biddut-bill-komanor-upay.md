@@ -3,7 +3,7 @@ title: "শীতে বিদ্যুৎ বিল বাড়ছে? হি�
 description: "শীতে রুম হিটার আর গিজারে বিদ্যুৎ বিল অনেক বেড়ে যায়। কোন যন্ত্রে কত ইউনিট খরচ হয়, সহজ হিসাব আর বিল কমানোর ৭টি কাজের টিপস জানুন।"
 date: 2026-12-11
 tag: Money
-image: /uploads/shite-biddut-bill-komanor-upay.jpg
+image: /uploads/shite-biddut-bill-komanor-upay.jpg?v=2
 featured: false
 popular: true
 ---

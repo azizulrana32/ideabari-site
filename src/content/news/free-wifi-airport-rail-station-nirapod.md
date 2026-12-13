@@ -3,7 +3,7 @@ title: "বিমানবন্দর-রেলস্টেশনে ফ্র�
 description: "দেশের বিমানবন্দর আর রেলস্টেশনে সরকারি ফ্রি ওয়াই-ফাই চালু। কোথায় পাবেন, কীভাবে যুক্ত হবেন, আর পাবলিক ওয়াই-ফাইয়ে অ্যাকাউন্ট হ্যাক এড়ানোর ৭টি নিয়ম।"
 date: 2026-12-10
 tag: Security
-image: /uploads/free-wifi-airport-rail-station-nirapod.jpg
+image: /uploads/free-wifi-airport-rail-station-nirapod.jpg?v=2
 featured: false
 popular: true
 ---

@@ -3,7 +3,7 @@ title: "বিকাশ-নগদে ভুল নম্বরে টাকা �
 description: "ভুল নম্বরে বিকাশ, নগদ বা রকেটে টাকা চলে গেলে প্রথম ১০ মিনিটে কী করবেন, কোন হেল্পলাইনে ফোন দেবেন, কখন জিডি লাগবে, আর ফেরতের নামে প্রতারণা এড়াবেন কীভাবে।"
 date: 2026-12-10
 tag: Money
-image: /uploads/bkash-nagad-vul-number-taka-ferot.jpg
+image: /uploads/bkash-nagad-vul-number-taka-ferot.jpg?v=2
 featured: false
 popular: true
 ---

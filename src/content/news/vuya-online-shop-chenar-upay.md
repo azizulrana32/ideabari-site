@@ -3,7 +3,7 @@ title: "ফেসবুকের ভুয়া অনলাইন শপ চ�
 description: "ফেসবুক পেজ থেকে কেনাকাটায় অগ্রিম টাকা দিয়ে পণ্য পাচ্ছেন না অনেকে। ভুয়া অনলাইন শপ চেনার ৮টি লক্ষণ আর ভোক্তা অধিকারে অভিযোগের নিয়ম জানুন।"
 date: 2026-12-12
 tag: Security
-image: /uploads/vuya-online-shop-chenar-upay.jpg
+image: /uploads/vuya-online-shop-chenar-upay.jpg?v=2
 featured: false
 popular: true
 ---

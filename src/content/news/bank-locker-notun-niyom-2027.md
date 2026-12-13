@@ -3,7 +3,7 @@ title: "ব্যাংক লকারের নতুন নিয়ম ২�
 description: "১ জানুয়ারি ২০২৭ থেকে ব্যাংক লকারে নগদ টাকা, ডলার রাখা যাবে না। সোনা, ভাড়া, জামানত, ক্ষতিপূরণ আর নমিনির নতুন নিয়ম সহজ ভাষায়।"
 date: 2026-12-13
 tag: Money
-image: /uploads/bank-locker-notun-niyom-2027.jpg
+image: /uploads/bank-locker-notun-niyom-2027.jpg?v=2
 featured: false
 popular: true
 ---
