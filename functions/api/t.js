@@ -11,6 +11,14 @@ const digits = (s) => s.replace(/[\u09E6-\u09EF]/g, (d) => d.charCodeAt(0) - 0x0
 const leftover = (lang, s) => lang !== 'bn' && /[\u0980-\u09FF]/.test(s.replaceAll('আইডিয়া বাড়ি', ''));
 const tagsOf = (s) => (s.match(/<\/?\d+\/?>/g) || []).sort().join('');
 
+// One bad quote must not cost the whole batch: if the JSON is broken, take the lines that are fine
+export function parse(text) {
+  try { return JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)); } catch {}
+  const out = {};
+  for (const [, k, v] of text.matchAll(/"(\d+)"\s*:\s*("(?:[^"\\]|\\.)*")(?=\s*[,}])/g)) try { out[k] = JSON.parse(v); } catch {}
+  return out;
+}
+
 async function translate(env, lang, batch) {
   const input = Object.fromEntries(batch.map(([i, s]) => [i, lang === 'bn' ? s : digits(s)]));
   const r = await env.AI.run(MODEL, {
@@ -21,7 +29,7 @@ async function translate(env, lang, batch) {
     max_tokens: 6000, temperature: 0.2, chat_template_kwargs: { enable_thinking: false },
   });
   const text = r.response ?? r.choices?.[0]?.message?.content ?? '';
-  const obj = typeof text === 'object' ? text : JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
+  const obj = typeof text === 'object' ? text : parse(text);
   const out = {};
   // a broken marker would damage links, so that line stays in the original language
   for (const [i, s] of batch) {
@@ -83,8 +91,10 @@ export async function onRequestGet({ request, env, waitUntil }) {
         try {
           // the model is sometimes stuck for a minute: ask again instead of waiting
           const out = await quick(translate(env, lang, b)).catch(() => translate(env, lang, b));
-          const bad = b.filter(([i]) => !out[i] || leftover(lang, out[i]));
-          if (bad.length) Object.assign(out, await translate(env, lang, bad).catch(() => ({})));
+          for (let n = 0; n < 2; n++) {
+            const bad = b.filter(([i]) => !out[i] || leftover(lang, out[i]));
+            if (bad.length) Object.assign(out, await translate(env, lang, bad).catch(() => ({})));
+          }
           for (const [i, s] of b) if (out[i] && !leftover(lang, out[i])) { keep(s, out[i]); added++; }
           await send({ m: out });
         } catch (e) { failed++; console.error('translate', e.message); }

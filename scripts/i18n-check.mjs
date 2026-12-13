@@ -9,7 +9,9 @@ let bad = 0;
 for (const p of args.filter((a) => a.startsWith('/'))) {
   const v = (await (await fetch(SITE + p)).text()).match(/data-tv="(\w+)"/)?.[1];
   const { list } = await (await fetch(`${SITE}/i18n${p}t.json`)).json();
-  for (const l of only || Object.keys(langs)) {
+  const todo = [...(only || Object.keys(langs))];
+  const worker = async () => { while (todo.length) await check(todo.shift()); };
+  const check = async (l) => {
     const t = Date.now();
     const got = {};
     let failed = '?';
@@ -21,6 +23,7 @@ for (const p of args.filter((a) => a.startsWith('/'))) {
     const miss = list.filter((s, i) => !got[i] && !(l === 'bn' ? bn(s) : l === 'en' && !/[ঀ-৿]/.test(s)));
     if (miss.length || failed) bad++;
     console.log(`${p} ${l} ${((Date.now() - t) / 1000).toFixed(1)}s of ${list.length} missing ${miss.length} failed ${failed}`, miss.slice(0, 2).map((s) => s.slice(0, 50)));
-  }
+  };
+  await Promise.all([1, 2, 3, 4].map(worker));
 }
 process.exitCode = bad ? 1 : 0;
