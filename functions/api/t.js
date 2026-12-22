@@ -45,6 +45,11 @@ async function translate(env, lang, batch) {
 
 const quick = (p) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('slow')), 12000))]);
 
+// "22 Dec 2026" -> "২২ ডিসেম্বর ২০২৬", same every time (the model wrote dates in different ways)
+const BN_MON = { Jan: 'জানুয়ারি', Feb: 'ফেব্রুয়ারি', Mar: 'মার্চ', Apr: 'এপ্রিল', May: 'মে', Jun: 'জুন', Jul: 'জুলাই', Aug: 'আগস্ট', Sep: 'সেপ্টেম্বর', Oct: 'অক্টোবর', Nov: 'নভেম্বর', Dec: 'ডিসেম্বর' };
+const bnNum = (n) => n.replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[d]);
+const bnDate = (s) => { const m = /^(\d{1,2}) ([A-Z][a-z]{2}) (\d{4})$/.exec(s); return m && BN_MON[m[2]] ? `${bnNum(m[1])} ${BN_MON[m[2]]} ${bnNum(m[3])}` : ''; };
+
 export async function onRequestGet({ request, env, waitUntil }) {
   const url = new URL(request.url);
   const lang = url.searchParams.get('l') || '';
@@ -68,7 +73,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
   list.forEach((s, i) => {
     if (lang === 'bn' ? isBn(s) : lang === 'en' && !hasBn(s)) return; // already in this language
     const had = all[s] || old[s];
-    const hit = ui[s]?.[lang] || (had && !leftover(lang, had) ? had : '');
+    const hit = ui[s]?.[lang] || (lang === 'bn' && bnDate(s)) || (had && !leftover(lang, had) ? had : '');
     if (hit) { ready[i] = hit; if (!ui[s]) keep(s, hit); } else todo.push([i, s]);
   });
 

@@ -112,7 +112,7 @@ header.top .lang{margin-left:auto}
 
 /* ---------- hero ---------- */
 .hero{background:radial-gradient(900px 500px at 85% -10%,#3A3590 0%,transparent 60%),radial-gradient(600px 400px at -5% 110%,rgba(198,244,50,.18) 0%,transparent 60%),var(--ink);color:#fff;overflow:hidden}
-.hero .grid{display:grid;grid-template-columns:1.1fr .9fr;gap:44px;align-items:center;padding:80px 0 90px}
+.hero .grid{display:grid;grid-template-columns:1.1fr .9fr;gap:44px;align-items:center;padding:80px 20px 90px}
 .pill{display:inline-flex;gap:8px;align-items:center;color:var(--lime);padding:7px 14px;border-radius:99px;font-size:14px}
 .pill i{width:8px;height:8px;border-radius:50%;background:var(--lime);box-shadow:0 0 12px var(--lime)}
 .hero h1{font-size:clamp(34px,5.2vw,62px);margin:20px 0 18px;letter-spacing:-.02em}
@@ -279,7 +279,7 @@ footer{background:var(--ink);color:#B8B5DA;padding:60px 0 30px;margin-top:84px}
   .grid3{grid-template-columns:1fr}
   .cats,.grid4{gap:10px}
   .cat{padding:16px}.cat p{display:none}
-  .hero .grid{padding:48px 0 60px}
+  .hero .grid{padding:48px 20px 60px}
   .hero h1{font-size:34px}.hero p.lead{font-size:16px}
   .nl,.article,.app{padding:24px}
   .row{grid-template-columns:100px 1fr}
