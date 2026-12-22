@@ -4,12 +4,12 @@ description: Get in touch with Idea Bari.
 blocks:
   - type: hero
     heading: Contact
-    text: The fastest way to reach us is a message on Facebook or Instagram.
+    text: The fastest way to reach us is the chat on this site (the 💬 button at the bottom right).
   - type: cards
     cards:
-      - title: Facebook Messenger
-        text: m.me/ideabari
-        link: https://m.me/ideabari
+      - title: Chat with us
+        text: chat.ideabari.com
+        link: https://chat.ideabari.com/
       - title: Instagram
         text: "@ideabari"
         link: https://www.instagram.com/ideabari

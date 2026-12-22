@@ -16,6 +16,9 @@ blocks:
       ## Third-party content
       Videos are embedded from YouTube, which may set its own cookies.
 
+      ## Chat on this site
+      When you use the chat (the 💬 button), we keep your messages so we can reply, and delete a chat 90 days after its last message. We do not ask for your name or phone number. To stop abuse we keep a scrambled (hashed) form of your IP address that cannot be turned back into the address. Your chat code is saved only in your own browser. To have a chat deleted sooner, ask in the chat.
+
       ## Contact
-      Questions about this policy? Message us at [m.me/ideabari](https://m.me/ideabari).
+      Questions about this policy? Write to us in the [chat](https://chat.ideabari.com/).
 ---

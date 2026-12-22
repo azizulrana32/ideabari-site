@@ -56,15 +56,15 @@ const more = (await getCollection(key)).filter((e: any) => e.id !== entry.id)
                   <h3>{x.plan}</h3>
                   <p class="amt">৳{x.price.toLocaleString('en-IN')}<small>{x.period}</small></p>
                   {x.note && <p class="pnote">{x.note}</p>}
-                  <a class={`btn ${x.best ? 'p' : 'dk'}`} href={`${d.buyLink}?text=${encodeURIComponent(`আমি ${d.title.split(":")[0]} এর ${x.plan} প্ল্যান (৳${x.price}) কিনতে চাই।`)}`} target="_blank" rel="noopener" data-plan={x.plan}>{d.buyLabel} →</a>
+                  <a class={`btn ${x.best ? 'p' : 'dk'}`} href={d.buyLink || 'https://chat.ideabari.com/'} target="_blank" rel="noopener" data-plan={x.plan} data-chat-buy data-chat-text={`আমি ${d.title.split(":")[0]} এর ${x.plan} প্ল্যান (৳${x.price}) কিনতে চাই।`}>{d.buyLabel} →</a>
                 </div>
               ))}
             </div>
             <ol class="buy-steps">
-              <li><b>এখনই কিনুন</b> চাপলে Idea Bari-র Messenger খুলবে।</li>
-              <li>আমরা বিকাশ নাম্বার দেবো, সেখানে টাকা পাঠান।</li>
-              <li>টাকা পাঠানোর স্ক্রিনশট বা TrxID Messenger-এ দিন।</li>
-              <li>যাচাই করে আপনার লাইসেন্স কী আর ইনস্টল ফাইল পাঠানো হবে।</li>
+              <li><b>এখনই কিনুন</b> চাপলে এই পেজেই Idea Bari-র চ্যাট খুলবে।</li>
+              <li>চ্যাটে আমরা বিকাশ বা নগদ নাম্বার দেবো, সেখানে টাকা পাঠান।</li>
+              <li>টাকা পাঠানোর TrxID চ্যাটে লিখুন।</li>
+              <li>যাচাই করে লাইসেন্স কী আর ইনস্টল ফাইল এই চ্যাটেই পাঠানো হবে।</li>
             </ol>
           </div>
         )}
