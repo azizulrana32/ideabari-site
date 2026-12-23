@@ -30,7 +30,7 @@
   <label for="iv-foot">নিচের লেখা (চাইলে)</label><input id="iv-foot" maxlength="120" placeholder="যেমন বিক্রি করা পণ্য ৩ দিনের মধ্যে বদলানো যাবে" />
   <h3>দেখতে যেমন হবে</h3>
   <canvas id="iv-cv" class="fcanvas" style="cursor:default;touch-action:auto"></canvas>
-  <div class="fbar"><button type="button" id="iv-pdf">PDF নামান</button><button type="button" id="iv-img" class="alt">ছবি নামান (JPG)</button><button type="button" id="iv-new" class="alt">পরের মেমো</button></div>
+  <div class="fbar"><button type="button" id="iv-pdf">PDF প্রিভিউ</button><button type="button" id="iv-img" class="alt">ছবি প্রিভিউ (JPG)</button><button type="button" id="iv-new" class="alt">পরের মেমো</button></div>
   <p id="iv-note" class="fnote" role="status"></p>
   <p class="tip">দোকানের নাম, ঠিকানা, ফোন আর লোগো শুধু এই ব্রাউজারে জমা থাকে, যাতে পরের বার আবার লিখতে না হয়। <button type="button" id="iv-forget" class="alt" style="padding:4px 10px;margin:0">মুছে ফেলুন</button></p>
   <p data-m="item" hidden>পণ্যের নাম</p>
@@ -39,12 +39,13 @@
   <p data-m="noitem" hidden>অন্তত একটা পণ্যের নাম, পরিমাণ আর দাম দিন।</p>
   <p data-m="num" hidden>এখানে শুধু সংখ্যা লিখুন: [f]</p>
   <p data-m="over" hidden>ছাড় মোট দামের চেয়ে বেশি হতে পারে না।</p>
-  <p data-m="done" hidden>তৈরি, ডাউনলোড শুরু হয়েছে। মোট: [t]</p>
+  <p data-m="done" hidden>তৈরি। মোট: [t]</p>
   <p data-m="forgot" hidden>জমা রাখা দোকানের তথ্য মুছে ফেলা হয়েছে।</p>
   <p data-m="badlogo" hidden>লোগোর ফাইলটা ছবি হিসেবে খোলা গেল না।</p>
 </div>
 <script>
-  import { $, val, msg, save, note, el, canvasOf, encode, loadImage, scaled, MM_PT } from '../../lib/filetool';
+  import { preview } from '../../lib/preview';
+  import { $, val, msg, note, el, canvasOf, encode, loadImage, scaled, MM_PT } from '../../lib/filetool';
   import { inBangla, inLakh, inMillion, bnDigits, plainDigits } from '../../lib/words';
   const KEY = 'ideabari-memo', CUR: Record<string, string[]> = { BDT: ['৳', 'টাকা', 'পয়সা', 'Taka', 'Paisa'], USD: ['$', 'ডলার', 'সেন্ট', 'Dollars', 'Cents'], EUR: ['€', 'ইউরো', 'সেন্ট', 'Euros', 'Cents'], GBP: ['£', 'পাউন্ড', 'পেন্স', 'Pounds', 'Pence'], INR: ['₹', 'রুপি', 'পয়সা', 'Rupees', 'Paise'] };
   const L: Record<string, Record<string, string>> = {
@@ -122,9 +123,9 @@
   $('iv-pdf').onclick = async () => {
     const s = check(); if (!s) return; await fonts; const { PDFDocument } = await import('pdf-lib'), doc = await PDFDocument.create(), [W, H] = val('iv-paper').split(',').map(Number); doc.setProducer('ideabari.com'); doc.setCreator('ideabari.com');
     for (const c of sheets(300 / 25.4)) { const im = await doc.embedPng(await (await encode(c, 'image/png')).arrayBuffer()), p = doc.addPage([W * MM_PT, H * MM_PT]); p.drawImage(im, { x: 0, y: 0, width: W * MM_PT, height: H * MM_PT }); }
-    save(new Blob([(await doc.save()) as BlobPart], { type: 'application/pdf' }), `${file()}.pdf`); keep(); note('iv-note', msg('done', { t: money(s.total, true) }));
+    const blob = new Blob([(await doc.save()) as BlobPart], { type: 'application/pdf' }); keep(); note('iv-note', msg('done', { t: money(s.total, true) })); await preview([{ blob, name: `${file()}.pdf` }]);
   };
-  $('iv-img').onclick = async () => { const s = check(); if (!s) return; await fonts; for (const [i, c] of sheets(200 / 25.4).entries()) save(await encode(c, 'image/jpeg', 0.93), `${file()}${i ? `-${i + 1}` : ''}.jpg`); keep(); note('iv-note', msg('done', { t: money(s.total, true) })); };
+  $('iv-img').onclick = async () => { const s = check(); if (!s) return; await fonts; const out = []; for (const [i, c] of sheets(200 / 25.4).entries()) out.push({ blob: await encode(c, 'image/jpeg', 0.93), name: `${file()}${i ? `-${i + 1}` : ''}.jpg` }); keep(); note('iv-note', msg('done', { t: money(s.total, true) })); await preview(out); };
   $('iv-new').onclick = () => { const n = $<HTMLInputElement>('iv-no'); n.value = n.value.replace(/[০-৯\d]+$/, (d) => { const v = String(+plainDigits(d) + 1).padStart(d.length, '0'); return /[০-৯]/.test(d) ? bnDigits(v) : v; }); for (const i of ['iv-cust', 'iv-caddr', 'iv-disc', 'iv-ship', 'iv-paid']) $<HTMLInputElement>(i).value = ''; rows = [{ name: '', qty: '1', rate: '' }]; $<HTMLInputElement>('iv-date').value = today(); keep(); list(); view(); note('iv-note', ''); };
   $('iv-forget').onclick = () => { try { localStorage.removeItem(KEY); } catch { /* same */ } for (const i of ['iv-shop', 'iv-phone', 'iv-addr', 'iv-foot', 'iv-logo']) $<HTMLInputElement>(i).value = ''; logo = null; logoUrl = ''; view(); note('iv-note', msg('forgot')); };
 </script>

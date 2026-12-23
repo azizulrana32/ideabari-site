@@ -11,7 +11,7 @@
     </div>
     <div id="pp-grid" class="pgrid"></div>
     <div class="fbar">
-      <button type="button" id="pp-all">সাজানো PDF নামান</button>
+      <button type="button" id="pp-all">সাজানো PDF-এর প্রিভিউ</button>
       <button type="button" id="pp-each" class="alt">প্রতিটা পাতা আলাদা PDF (ZIP)</button>
       <button type="button" id="pp-undo" class="alt">আগের অবস্থায় ফেরান</button>
     </div>
@@ -25,9 +25,10 @@
   <p data-m="last" hidden>সব পাতা মুছে ফেলা যাবে না, অন্তত একটা রাখুন।</p>
   <p data-m="work" hidden>কাজ চলছে...</p>
   <p data-m="open" hidden>[n] পাতার PDF খোলা হয়েছে।</p>
-  <p data-m="done" hidden>তৈরি: [n] পাতা, [kb]। ডাউনলোড শুরু হয়েছে।</p>
+  <p data-m="done" hidden>তৈরি: [n] পাতা, [kb]।</p>
 </div>
 <script>
+  import { preview } from '../../lib/preview';
   import { $, val, msg, kb, save, drop, note, el, encode, zip } from '../../lib/filetool';
   import { openPdf, drawPage, pageList, type Pdf } from '../../lib/pdfview';
   import type { PDFDocument as Doc } from 'pdf-lib';
@@ -82,7 +83,7 @@
     try {
       let b: Blob;
       if (each) { const fs = [], w = String(list.length).length; for (const [k, p] of list.entries()) fs.push({ name: `${name}-${String(k + 1).padStart(w, '0')}.pdf`, blob: await make([p]) }); b = await zip(fs); } else b = await make(list);
-      save(b, `${name}-${end}`); note('pp-note', msg('done', { n: list.length, kb: kb(b.size) }));
+      note('pp-note', msg('done', { n: list.length, kb: kb(b.size) })); if (each) save(b, `${name}-${end}`); else preview([{ blob: b, name: `${name}-${end}` }]);
     } catch { note('pp-note', msg('bad'), true); } finally { btns.forEach((x) => (x.disabled = false)); }
   };
   const chosen = () => { const l = read(); if (l && !l.length) note('pp-note', msg('none'), true); return l?.length ? l : null; };

@@ -191,6 +191,7 @@ h2{font-size:clamp(26px,3.4vw,40px);margin-top:6px;letter-spacing:-.01em}
 .tool:hover{border-color:var(--lime);transform:translateY(-4px)}
 .tool .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
 .badge{font-size:12px;padding:4px 10px;border-radius:8px;background:rgba(198,244,50,.14);color:var(--lime);font-weight:600}
+.tart{width:172px;max-width:72%;height:auto;padding:8px 10px;border-radius:14px;background:#F6F5FF;font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;transition:.25s}.tool:hover .tart{transform:rotate(-1.5deg) scale(1.04)}
 .tool h3{font-size:21px}
 .tool .bn{color:#C3C0E4;font-size:15px;margin:6px 0 18px;flex:1}
 .tool .go{font-weight:600;color:var(--lime)}

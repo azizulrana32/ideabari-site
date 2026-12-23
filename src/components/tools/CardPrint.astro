@@ -13,14 +13,15 @@
     <div><label for="cp-n">এক পাতায় কয় কপি</label><select id="cp-n"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
     <div><label for="cp-col">রং</label><select id="cp-col"><option value="c">রঙিন</option><option value="g">সাদাকালো</option></select></div>
   </div>
-  <button type="button" id="cp-go">A4 PDF বানান</button>
+  <button type="button" id="cp-go">প্রিভিউ দেখুন</button>
   <p id="cp-note" class="fnote" role="status"></p>
   <p data-m="none" hidden>আগে কার্ডের সামনের দিকের ছবি দিন।</p>
   <p data-m="bad" hidden>এই ফাইলটা ছবি হিসেবে খোলা গেল না।</p>
-  <p data-m="done" hidden>তৈরি, ডাউনলোড শুরু হয়েছে। প্রিন্টের সময় স্কেল 100% (Actual size) রাখুন, তাহলেই কার্ডের আসল মাপ আসবে।</p>
+  <p data-m="done" hidden>তৈরি। প্রিন্টের সময় স্কেল 100% (Actual size) রাখুন, তাহলেই কার্ডের আসল মাপ আসবে।</p>
 </div>
 <script>
-  import { $, val, msg, save, loadImage, encode, drop, note, canvasOf, turned } from '../../lib/filetool';
+  import { preview } from '../../lib/preview';
+  import { $, val, msg, loadImage, encode, drop, note, canvasOf, turned } from '../../lib/filetool';
   type Side = { src: HTMLCanvasElement; pts: number[][] };
   const sides: Record<string, Side | undefined> = {};
   const MM = 72 / 25.4, CW = 85.6, CH = 53.98, PX = 1011, PY = 638; // ID-1 card, 300 dpi
@@ -73,6 +74,6 @@
       const o = { x: (left + i * (CW + gap)) * MM, y: (297 - 5.5 - CH - r * (CH + gap)) * MM, width: CW * MM, height: CH * MM };
       page.drawImage(im, o); page.drawRectangle({ ...o, borderColor: rgb(0.7, 0.7, 0.7), borderWidth: 0.4 });
     });
-    save(new Blob([(await doc.save()) as BlobPart], { type: 'application/pdf' }), 'card-print-a4.pdf'); note('cp-note', msg('done'));
+    const blob = new Blob([(await doc.save()) as BlobPart], { type: 'application/pdf' }); note('cp-note', msg('done')); await preview([{ blob, name: 'card-print-a4.pdf' }], msg('done'));
   };
 </script>

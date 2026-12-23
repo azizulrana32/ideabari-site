@@ -19,8 +19,10 @@
   <p data-m="webp" hidden>এই ব্রাউজার WebP বানাতে পারে না। JPG বেছে নিন।</p>
   <p data-m="same" hidden>আগে থেকেই ছোট, তাই আসলটাই রাখা হলো</p>
   <p data-m="dl" hidden>নামান</p>
+  <p data-m="see" hidden>প্রিভিউ</p>
 </div>
 <script>
+  import { preview } from '../../lib/preview';
   import { $, val, msg, kb, save, loadImage, fitBytes, encode, drop, el, note, scaled, onWhite, zip } from '../../lib/filetool';
   let files: File[] = [], done: { name: string; blob: Blob }[] = [];
   const ext: Record<string, string> = { 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/png': 'png' };
@@ -60,7 +62,7 @@
         used.add(name); const blob = r.b; done.push({ name, blob }); a += f.size; z += blob.size;
         row.prepend(el('img', { src: URL.createObjectURL(blob), alt: '' }));
         row.querySelector('.fname')!.append(el('small', { textContent: `${kb(f.size)} → ${kb(blob.size)} · ${r.w} × ${r.h}${r.kept ? ' · ' + msg('same') : ''}` }));
-        row.append(el('button', { type: 'button', textContent: msg('dl'), onclick: () => save(blob, name) }));
+        row.append(el('button', { type: 'button', className: 'alt', textContent: msg('see'), onclick: () => preview([{ blob, name }]) }), el('button', { type: 'button', textContent: msg('dl'), onclick: () => save(blob, name) }));
       } catch (e) { fail((e as Error).message === 'webp' ? 'webp' : 'bad'); }
     }
     btn.disabled = false; $('ic-zip').hidden = done.length < 2; note('ic-note', done.length ? msg('done', { a: kb(a), b: kb(z) }) : '');

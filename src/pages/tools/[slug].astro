@@ -18,6 +18,7 @@ import Screenshot from '../../components/tools/Screenshot.astro';
 import ScreenRecorder from '../../components/tools/ScreenRecorder.astro';
 import Invoice from '../../components/tools/Invoice.astro';
 import PassportPhoto from '../../components/tools/PassportPhoto.astro';
+import Preview from '../../components/tools/Preview.astro';
 import Bijoy from '../../components/tools/Bijoy.astro';
 import Words from '../../components/tools/Words.astro';
 import { abs, faqOf, langOf, org } from '../../lib/seo';
@@ -73,6 +74,7 @@ const schema = {
         {d.app === 'screenrec' && <ScreenRecorder />}
         {d.app === 'invoice' && <Invoice />}
         {d.app === 'passport' && <PassportPhoto />}
+        {['cardprint', 'passport', 'img2pdf', 'pdfmerge', 'pdfpages', 'invoice', 'imgcompress', 'pdf2img'].includes(d.app) && <Preview />}
         {d.app === 'bijoy' && <Bijoy />}
         {d.app === 'words' && <Words />}
 

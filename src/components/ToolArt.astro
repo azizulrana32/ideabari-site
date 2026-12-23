@@ -1,0 +1,56 @@
+---
+// Small cartoon pictures for the tool boxes: what goes in → what comes out. All drawn here, 48 × 48 each.
+const I = '#17153B', R = '#FF6B6B', B = '#5AA9FF', G = '#5DD39E', Y = '#FFD166', L = '#C6F432', V = '#9B8CFF', S = '#FFD9B8', W = '#fff', P = '#EDEBFF';
+const face = (x: number, y: number, s = 1) => `<g fill="${I}" stroke="none"><circle cx="${x - 4 * s}" cy="${y}" r="${1.5 * s}"/><circle cx="${x + 4 * s}" cy="${y}" r="${1.5 * s}"/></g><path d="M${x - 2.6 * s} ${y + 3 * s}q${2.6 * s} ${2.8 * s} ${5.2 * s} 0" fill="none" stroke-width="1.6"/>`;
+const t = (s: string, x: number, y: number, z = 11, c = I) => `<text x="${x}" y="${y}" font-size="${z}" fill="${c}" stroke="none" text-anchor="middle" font-weight="800">${s}</text>`;
+const box = (x: number, y: number, w: number, h: number, f = W, r = 3) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`;
+const lines = (x: number, y: number, w: number, n: number, gap = 5) => Array.from({ length: n }, (_, i) => `<path d="M${x} ${y + i * gap}h${i === n - 1 ? w * 0.6 : w}" stroke-width="1.8"/>`).join('');
+const view = (x: number, y: number, w: number, h: number) => `${box(x, y, w, h, B)}<circle cx="${x + w * 0.74}" cy="${y + h * 0.28}" r="${h * 0.12}" fill="${Y}" stroke="none"/><path d="M${x + 1} ${y + h - 1}l${w * 0.32} ${-h * 0.5} ${w * 0.22} ${h * 0.28} ${w * 0.16} ${-h * 0.16} ${w * 0.26} ${h * 0.38}z" fill="${G}" stroke-width="1.6"/>`;
+const man = (x: number, y: number, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-12 20c1-8 5-11 12-11s11 3 12 11z" fill="${V}"/><circle r="9" fill="${S}"/><path d="M-9-2.5c-1-11 19-11 18 0l-2-2.5h-14z" fill="${I}"/>${face(0, 1.5, 0.8)}</g>`;
+const sheet = (f = W) => `<path d="M10 4h20l9 9v31H10z" fill="${f}"/><path d="M30 4v9h9" fill="none"/>`;
+const pdf = (y = 0) => `<g transform="translate(0 ${y})">${sheet()}${box(6, 24, 28, 13, R)}${t('PDF', 20, 34, 10, W)}</g>`;
+const tick = (x: number, y: number) => `<circle cx="${x}" cy="${y}" r="8" fill="${G}"/><path d="M${x - 3.5} ${y}l2.6 3 4.6-5.6" fill="none"/>`;
+const cal = (n: string) => `${box(6, 8, 36, 34)}<path d="M6 18V11a3 3 0 0 1 3-3h30a3 3 0 0 1 3 3v7z" fill="${R}"/><path d="M15 4v8M33 4v8"/>${t(n, 24, 35, n.length > 2 ? 11 : 15)}`;
+const coin = (x: number, y: number, r = 10) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${Y}"/>${t('৳', x, y + r * 0.42, r * 1.25)}`;
+const bulb = `<path d="M24 4a14 14 0 0 1 8 25v5H16v-5a14 14 0 0 1 8-25z" fill="${Y}"/><path d="M17 39h14M20 44h8"/>${face(24, 18)}`;
+const screen = (inner: string) => `${box(4, 7, 40, 28, P)}<path d="M24 35v7M15 43h18"/>${inner}`;
+const card = (x: number, y: number, w: number) => { const h = w * 0.63; return `${box(x, y, w, h, G, 2)}<circle cx="${x + w * 0.25}" cy="${y + h * 0.45}" r="${w * 0.12}" fill="${S}" stroke-width="1.4"/><path d="M${x + w * 0.5} ${y + h * 0.35}h${w * 0.36}M${x + w * 0.5} ${y + h * 0.62}h${w * 0.24}" stroke-width="1.5"/>`; };
+const mini = [0, 1, 2, 3].map((i) => man(16.5 + (i % 2) * 15, 14 + Math.floor(i / 2) * 18, 0.42)).join('');
+const g: Record<string, string> = {
+  photo: view(4, 9, 40, 30), photoS: view(13, 16, 22, 17) + t('KB', 24, 45, 10), big: view(3, 5, 42, 29) + t('MB', 24, 46, 11),
+  photos: `<g transform="rotate(-8 20 24)">${view(3, 14, 30, 23)}</g><g transform="rotate(7 30 22)">${view(14, 7, 30, 23)}</g>`,
+  camera: `<path d="M16 13l3-5h10l3 5z" fill="${V}"/>${box(4, 13, 40, 27, V, 6)}<circle cx="24" cy="27" r="10" fill="${W}"/><circle cx="24" cy="27" r="5" fill="${B}"/><circle cx="38" cy="19" r="1.6" fill="${L}"/>`,
+  pdf: pdf(), pdfs: `<g transform="scale(.74)">${pdf()}</g><g transform="translate(17 13) scale(.74)">${pdf()}</g>`,
+  cut: `<g transform="translate(-1 1) scale(.52)">${pdf()}</g><g transform="translate(23 1) scale(.52)">${pdf()}</g><g transform="translate(11 23) scale(.52)">${pdf()}</g>`,
+  card: card(3, 11, 42), a4: `${box(9, 3, 30, 42)}${card(12, 7, 11.5)}${card(25, 7, 11.5)}${card(12, 18, 11.5)}${card(25, 18, 11.5)}${lines(13, 32, 22, 3)}`,
+  man: `${box(8, 4, 32, 40, P)}${man(24, 21, 0.9)}`, men: `${box(8, 4, 32, 41)}${mini}`,
+  form: `${box(7, 3, 34, 42)}${box(11, 8, 12, 14, P, 1)}${man(17, 14, 0.32)}${lines(27, 11, 10, 3)}<path d="M12 36c4-7 6 5 9-1s4 3 7 0" fill="none" stroke="#3B5BDB"/>`,
+  avg: `${sheet(P)}${t('Avg', 23, 30, 13)}`, ami: `${sheet(L)}${t('আমি', 24.5, 30, 10.5)}`,
+  num: `${box(4, 12, 40, 24, W, 6)}${t('১২৫', 24, 30, 16)}`, kothay: `${sheet()}${t('এক শত', 24.5, 25, 7)}${t('পঁচিশ', 24.5, 35, 7)}`,
+  aa: `${sheet()}${t('Aa', 24, 24, 14)}${lines(15, 31, 18, 2)}`, count: `${box(4, 12, 40, 24, L, 6)}${t('280', 24, 30, 16)}`,
+  cal: cal('23'), week: cal('W52'), bcal: cal('৮'), clock: `<circle cx="24" cy="24" r="19" fill="${W}"/><path d="M24 12v12l8 5" fill="none"/>`,
+  cake: `<path d="M24 5v8"/><path d="M24 2c3 4 0 5 0 5s-3-1 0-5z" fill="${R}"/>${box(8, 25, 32, 17, V)}<path d="M8 27v-8a6 6 0 0 1 6-6h20a6 6 0 0 1 6 6v8c-4 5-7-2-11 2-3 3-7 3-10 0-4-4-7 3-11-2z" fill="${W}"/>${face(24, 34)}`,
+  key: `<circle cx="16" cy="24" r="11" fill="${Y}"/><circle cx="13" cy="24" r="3" fill="${W}"/><path d="M27 21h18v7h-4v5h-6v-5h-8z" fill="${Y}"/>`,
+  lock: `<path d="M14 22v-6a10 10 0 0 1 20 0v6" fill="none" stroke-width="3.5"/>${box(8, 21, 32, 23, G, 6)}${face(24, 31, 1.1)}`, dots: `${box(3, 14, 42, 20, W, 6)}${t('123456', 24, 28, 10.5)}`,
+  bank: `<path d="M4 18L24 5l20 13z" fill="${V}"/>${box(8, 18, 32, 20, W, 0)}<path d="M15 19v18M24 19v18M33 19v18M4 41h40"/>`, ok: `<circle cx="24" cy="24" r="19" fill="${G}"/><path d="M15 25l6 7 12-15" fill="none" stroke-width="4"/>`,
+  mic: `<g transform="translate(-7 0)">${box(17, 4, 14, 24, R, 7)}<path d="M11 21a13 13 0 0 0 26 0M24 34v8M17 43h14" fill="none"/></g><circle cx="37" cy="14" r="8" fill="${P}"/><circle cx="37" cy="14" r="3.5" fill="${B}"/>`,
+  screen: screen(lines(11, 15, 22, 3)), film: `${box(4, 9, 40, 30, I, 5)}<path d="M19 16l13 8-13 8z" fill="${L}"/><circle cx="38" cy="14" r="3" fill="${R}" stroke="none"/>`,
+  shot: `${box(5, 10, 38, 28)}${lines(11, 18, 22, 3)}`, pretty: `<defs><linearGradient id="ta-g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${V}"/><stop offset="1" stop-color="${L}"/></linearGradient></defs>${box(2, 4, 44, 40, 'url(#ta-g)', 6)}${box(10, 13, 28, 22)}<path d="M10 19h28"/><circle cx="14" cy="16" r="1" fill="${R}" stroke="none"/><circle cx="18" cy="16" r="1" fill="${Y}" stroke="none"/>${lines(15, 24, 16, 2)}`,
+  shop: `${box(8, 20, 32, 23)}<path d="M5 20l5-13h28l5 13c-3 5-7 5-9 0-3 5-7 5-10 0-3 5-7 5-10 0-2 5-6 5-9 0z" fill="${R}"/>${face(24, 32)}`,
+  memo: `<path d="M9 4h30v40l-5-4-5 4-5-4-5 4-5-4-5 4z" fill="${W}"/>${lines(15, 13, 18, 3)}${t('৳', 24, 36, 12)}`,
+  link: `<path d="M20 28l8-8M17 22l-5 5a7 7 0 0 0 10 10l5-5M31 26l5-5a7 7 0 0 0-10-10l-5 5" fill="none" stroke="#3B5BDB" stroke-width="4"/>`,
+  qr: `${box(5, 5, 38, 38)}${box(10, 10, 10, 10, I, 1)}${box(28, 10, 10, 10, I, 1)}${box(10, 28, 10, 10, I, 1)}<path d="M28 28h4v4M38 28v4M28 38h4M37 38h1" fill="none" stroke-width="4"/>`,
+  coins: coin(15, 32) + coin(33, 32) + coin(24, 16), money: `${box(3, 13, 42, 22, G)}${coin(24, 24, 8)}`, heart: `<path d="M24 42C-4 24 10 4 24 15 38 4 52 24 24 42z" fill="${R}"/>${face(24, 23, 1.1)}`,
+  map: `<path d="M5 12l12-5 14 5 12-5v29l-12 5-14-5-12 5z" fill="${G}"/><path d="M17 7v29M31 12v29" fill="none" stroke-width="1.6"/><path d="M24 30c-9-10-5-17 0-17s9 7 0 17z" fill="${R}"/>`, ruler: `<path d="M6 42V6l36 36z" fill="${Y}"/><path d="M14 34V25l9 9z" fill="${W}"/><path d="M6 14h4M6 22h4M6 30h4" stroke-width="1.6"/>`,
+  scale: `${box(5, 14, 38, 28, B, 7)}<path d="M14 26a10 10 0 0 1 20 0z" fill="${W}"/><path d="M24 26l4-6"/>${face(24, 33, 0.9)}`,
+  bulb, video: `${box(4, 11, 40, 27, R, 8)}<path d="M20 18l11 6.5L20 31z" fill="${W}"/>`, hash: `<path d="M6 8h36v24H24l-9 9v-9H6z" fill="${L}"/>${t('#', 24, 28, 20)}`,
+};
+const pair: Record<string, [string, string]> = {
+  bdate: ['cal', 'bcal'], bijoy: ['avg', 'ami'], bmi: ['scale', 'heart'], age: ['cal', 'cake'], idea: ['bulb', 'ok'], caption: ['photo', 'hash'], invoice: ['shop', 'memo'], photosign: ['camera', 'form'], chars: ['aa', 'count'],
+  imgcompress: ['big', 'photoS'], img2pdf: ['photos', 'pdf'], emi: ['money', 'cal'], iban: ['bank', 'ok'], land: ['map', 'ruler'], devices: ['mic', 'ok'], cardprint: ['card', 'a4'], passport: ['man', 'men'], password: ['dots', 'lock'],
+  pdfmerge: ['pdfs', 'pdf'], pdf2img: ['pdf', 'photo'], pdfpages: ['pdf', 'cut'], qr: ['link', 'qr'], screenrec: ['screen', 'film'], screenshot: ['shot', 'pretty'], words: ['num', 'kothay'], week: ['cal', 'week'], titles: ['bulb', 'video'], zakat: ['coins', 'heart'],
+};
+const { app } = Astro.props, p = pair[app];
+const svg = p && `<g transform="translate(2 4)">${g[p[0]]}</g><path d="M59 28h20m-8-8l9 8-9 8" fill="none" stroke-width="4.5" stroke="${I}"/><g transform="translate(88 4)">${g[p[1]]}</g>`;
+---
+{svg ? <svg class="tart" viewBox="0 0 138 56" aria-hidden="true" translate="no" fill="none" stroke={I} stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={svg} /> : <slot />}

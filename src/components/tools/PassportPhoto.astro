@@ -29,9 +29,9 @@
     </div>
     <p class="tip" id="pa-fit"></p>
     <div class="fbar">
-      <button type="button" id="pa-pdf">প্রিন্ট শিট PDF</button>
-      <button type="button" id="pa-jpg" class="alt">প্রিন্ট শিট JPG</button>
-      <button type="button" id="pa-one" class="alt">শুধু একটা ছবি (JPG)</button>
+      <button type="button" id="pa-pdf">প্রিন্ট শিটের প্রিভিউ (PDF)</button>
+      <button type="button" id="pa-jpg" class="alt">শিট JPG-তে</button>
+      <button type="button" id="pa-one" class="alt">শুধু একটা ছবি</button>
       <button type="button" id="pa-rot" class="alt">ঘোরান ↻</button>
     </div>
   </div>
@@ -45,7 +45,8 @@
   <p data-m="one" hidden>তৈরি: [w] × [h] পিক্সেল, [kb], 300 DPI।</p>
 </div>
 <script>
-  import { $, val, msg, kb, save, canvasOf, loadImage, encode, drop, note, scaled, turned, dragging, at300dpi, px300, MM_PT } from '../../lib/filetool';
+  import { preview } from '../../lib/preview';
+  import { $, val, msg, kb, canvasOf, loadImage, encode, drop, note, scaled, turned, dragging, at300dpi, px300, MM_PT } from '../../lib/filetool';
   let src: HTMLCanvasElement | null = null, z = 1, ox = 0, oy = 0, tilt = 0;
   const mm = () => (val('pa-size') === 'custom' ? [val('pa-w'), val('pa-h')] : val('pa-size').split(',')).map(Number);
   const ok = () => { const [w, h] = mm(); return w >= 10 && h >= 10 && w <= 200 && h <= 200; };
@@ -78,16 +79,17 @@
   dragging($('pa-cv'), (dx, dy) => { ox += dx; oy += dy; view(); });
   const photo = () => { const [w, h] = mm(), { c, x } = canvasOf(px300(w), px300(h), '#fff'); paint(x, c.width, c.height); return c; };
   const ready = () => { if (!src) return false; if (!ok()) { note('pa-note', msg('size'), true); return false; } return true; };
-  $('pa-one').onclick = async () => { if (!ready()) return; const c = photo(), b = await at300dpi(await encode(c, 'image/jpeg', 0.95)); save(b, `photo-${mm().slice(0, 2).join('x')}mm.jpg`); note('pa-note', msg('one', { w: c.width, h: c.height, kb: kb(b.size) })); };
+  $('pa-one').onclick = async () => { if (!ready()) return; const c = photo(), b = await at300dpi(await encode(c, 'image/jpeg', 0.95)); const t = msg('one', { w: c.width, h: c.height, kb: kb(b.size) }); note('pa-note', t); await preview([{ blob: b, name: `photo-${mm().slice(0, 2).join('x')}mm.jpg` }], t); };
+  const show = (blob: Blob, name: string, n: number) => { note('pa-note', msg('sheet', { n })); return preview([{ blob, name }], msg('sheet', { n })); };
   $('pa-jpg').onclick = async () => {
     if (!ready()) return; const s = spots(), im = photo(), { c, x } = canvasOf(px300(s.W), px300(s.H), '#fff'); x.strokeStyle = '#bbb'; x.lineWidth = 1;
     for (const [a, b] of s.list) { x.drawImage(im, px300(a), px300(b)); x.strokeRect(px300(a) - 0.5, px300(b) - 0.5, im.width + 1, im.height + 1); }
-    save(await at300dpi(await encode(c, 'image/jpeg', 0.95)), 'photo-sheet.jpg'); note('pa-note', msg('sheet', { n: s.list.length }));
+    await show(await at300dpi(await encode(c, 'image/jpeg', 0.95)), 'photo-sheet.jpg', s.list.length);
   };
   $('pa-pdf').onclick = async () => {
     if (!ready()) return; const s = spots(), { PDFDocument, rgb } = await import('pdf-lib'), doc = await PDFDocument.create(); doc.setProducer('ideabari.com'); doc.setCreator('ideabari.com');
     const page = doc.addPage([s.W * MM_PT, s.H * MM_PT]), im = await doc.embedJpg(await (await encode(photo(), 'image/jpeg', 0.95)).arrayBuffer());
     for (const [a, b] of s.list) { const o = { x: a * MM_PT, y: (s.H - b - s.h) * MM_PT, width: s.w * MM_PT, height: s.h * MM_PT }; page.drawImage(im, o); page.drawRectangle({ ...o, borderColor: rgb(0.73, 0.73, 0.73), borderWidth: 0.3 }); }
-    save(new Blob([(await doc.save()) as BlobPart], { type: 'application/pdf' }), 'photo-sheet.pdf'); note('pa-note', msg('sheet', { n: s.list.length }));
+    await show(new Blob([(await doc.save()) as BlobPart], { type: 'application/pdf' }), 'photo-sheet.pdf', s.list.length);
   };
 </script>

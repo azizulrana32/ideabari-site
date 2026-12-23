@@ -5,15 +5,16 @@
     <div><label for="ip-size">পাতার মাপ</label><select id="ip-size"><option value="a4">A4 (অফিস ও প্রিন্টের জন্য)</option><option value="fit">ছবির সমান</option></select></div>
     <div><label for="ip-margin">চারপাশে ফাঁকা</label><select id="ip-margin"><option value="24">অল্প</option><option value="0">নেই</option><option value="48">বেশি</option></select></div>
   </div>
-  <button type="button" id="ip-go">PDF বানান</button>
+  <button type="button" id="ip-go">প্রিভিউ দেখুন</button>
   <p id="ip-note" class="fnote" role="status"></p>
   <p data-m="none" hidden>আগে অন্তত একটা ছবি দিন।</p>
   <p data-m="bad" hidden>এই ফাইলগুলো ছবি হিসেবে খোলা গেল না: [f]</p>
   <p data-m="work" hidden>কাজ চলছে: [i] / [n]</p>
-  <p data-m="done" hidden>তৈরি: [n] পাতার PDF, [kb]। ডাউনলোড শুরু হয়েছে।</p>
+  <p data-m="done" hidden>তৈরি: [n] পাতার PDF, [kb]।</p>
 </div>
 <script>
-  import { $, val, msg, kb, save, loadImage, encode, drop, note, orderList, onWhite, scaled } from '../../lib/filetool';
+  import { preview } from '../../lib/preview';
+  import { $, val, msg, kb, loadImage, encode, drop, note, orderList, onWhite, scaled } from '../../lib/filetool';
   type Pic = { name: string; info: string; thumb: string; jpg: Blob; w: number; h: number };
   const pics: Pic[] = [], draw = () => orderList($('ip-list'), pics, draw);
   drop('ip-file', async (fs) => {
@@ -41,7 +42,7 @@
         doc.addPage([W, H]).drawImage(img, { x: (W - w) / 2, y: (H - h) / 2, width: w, height: h });
       }
       const b = new Blob([(await doc.save()) as BlobPart], { type: 'application/pdf' });
-      save(b, 'images-ideabari.pdf'); note('ip-note', msg('done', { n: pics.length, kb: kb(b.size) }));
+      note('ip-note', msg('done', { n: pics.length, kb: kb(b.size) })); preview([{ blob: b, name: 'images-ideabari.pdf' }]);
     } finally { btn.disabled = false; }
   };
 </script>

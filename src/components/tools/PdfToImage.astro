@@ -24,8 +24,10 @@
   <p data-m="done" hidden>তৈরি: [n]টা ছবি, মোট [kb]।</p>
   <p data-m="page" hidden>পাতা [n]</p>
   <p data-m="dl" hidden>নামান</p>
+  <p data-m="see" hidden>প্রিভিউ</p>
 </div>
 <script>
+  import { preview } from '../../lib/preview';
   import { $, val, msg, kb, save, drop, note, el, encode, zip } from '../../lib/filetool';
   import { openPdf, drawPage, pageList, type Pdf } from '../../lib/pdfview';
   let doc: Pdf | null = null, data: ArrayBuffer, name = '', made: { name: string; blob: Blob }[] = [], urls: string[] = [];
@@ -47,7 +49,7 @@
         note('pi-note', msg('work', { i: i + 1, n: list.length }));
         const c = await drawPage(doc, n, +val('pi-dpi') / 72), f = { name: `${name}-${String(n).padStart(w, '0')}.${ext}`, blob: await encode(c, type, 0.92) };
         made.push(f); const u = URL.createObjectURL(f.blob); urls.push(u);
-        $('pi-out').append(el('div', { className: 'item glass frow' }, el('img', { src: u, alt: '', loading: 'lazy' }), el('span', { className: 'fname' }, msg('page', { n }), el('small', { textContent: `${c.width} × ${c.height} · ${kb(f.blob.size)}` })), el('button', { type: 'button', textContent: msg('dl'), onclick: () => save(f.blob, f.name) })));
+        $('pi-out').append(el('div', { className: 'item glass frow' }, el('img', { src: u, alt: '', loading: 'lazy' }), el('span', { className: 'fname' }, msg('page', { n }), el('small', { textContent: `${c.width} × ${c.height} · ${kb(f.blob.size)}` })), el('button', { type: 'button', className: 'alt', textContent: msg('see'), onclick: () => preview([f]) }), el('button', { type: 'button', textContent: msg('dl'), onclick: () => save(f.blob, f.name) })));
         c.width = c.height = 0; // give the memory back at once
       }
       $('pi-zip').hidden = made.length < 2; note('pi-note', msg('done', { n: made.length, kb: kb(made.reduce((a, f) => a + f.blob.size, 0)) }));

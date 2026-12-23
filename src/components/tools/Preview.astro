@@ -1,0 +1,27 @@
+<dialog id="pv" class="bn" aria-labelledby="pv-title">
+  <div class="pv-head"><div><b id="pv-title">প্রিভিউ</b><small id="pv-info"></small></div><button type="button" id="pv-x" class="alt" aria-label="বন্ধ করুন">✕</button></div>
+  <div id="pv-body" tabindex="0"></div>
+  <p class="pv-zoom">পাতায় চাপলে বড় করে দেখা যাবে।</p>
+  <p id="pv-hint"></p>
+  <div class="pv-foot"><button type="button" id="pv-dl">ডাউনলোড করুন</button><button type="button" id="pv-print" class="alt">প্রিন্ট করুন</button><button type="button" id="pv-back" class="alt">বদলাতে ফিরে যান</button></div>
+  <p data-m="pv-info" hidden>[n] পাতা · [kb]</p>
+  <p data-m="pv-more" hidden>শুধু প্রথম [n] পাতা দেখানো হচ্ছে, ডাউনলোডে সব পাতাই থাকবে।</p>
+  <p data-m="pv-fail" hidden>প্রিভিউ দেখানো গেল না, তবে ফাইলটা তৈরি আছে। ডাউনলোড করতে পারেন।</p>
+</dialog>
+<style is:global>
+  #pv{width:min(860px,96vw);height:min(94dvh,1100px);max-width:none;max-height:none;margin:auto;padding:0;border:0;border-radius:18px;background:#fff;color:var(--ink);overflow:hidden}
+  #pv[open]{display:flex;flex-direction:column}
+  #pv::backdrop{background:rgba(23,21,59,.7)}
+  #pv [hidden]{display:none!important}
+  .pv-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line)}.pv-head b{font-size:18px}.pv-head small{display:block;color:var(--muted)}
+  #pv button{margin:0;padding:11px 18px;border:1.5px solid var(--ink);border-radius:12px;background:var(--ink);color:var(--lime);font:inherit;font-weight:600;cursor:pointer}#pv button.alt{background:transparent;color:var(--ink)}#pv button:disabled{opacity:.45}
+  #pv #pv-x{padding:8px 14px}
+  #pv-body{flex:1;min-height:0;overflow:auto;padding:16px;background:#D9DAE3;text-align:center}
+  #pv-body img{display:block;max-width:100%;max-height:var(--fit,none);margin:0 auto 16px;background:#fff;box-shadow:0 3px 14px rgba(23,21,59,.25);cursor:zoom-in}
+  #pv-body.big img{width:var(--w,auto);max-width:none;max-height:none;cursor:zoom-out}
+  #pv-body .wait{display:block;margin:0 auto 16px;height:var(--fit,420px);max-width:100%;background:#fff;opacity:.6}
+  .pv-zoom{margin:0;padding:8px 16px 0;font-size:14px;color:var(--muted)}
+  #pv-hint{margin:0;padding:8px 16px 0;font-size:14px;color:var(--muted)}#pv-hint:empty{display:none}
+  .pv-foot{display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px 14px}
+  @media (max-width:640px){#pv{width:100vw;height:100dvh;border-radius:0}#pv button{padding:10px 13px;font-size:15px}}
+</style>

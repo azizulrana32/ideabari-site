@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import Icon from '../components/Icon.astro';
+import ToolArt from '../components/ToolArt.astro';
 import PostCard from '../components/PostCard.astro';
 import Video from '../components/Video.astro';
 import { org, person } from '../lib/seo';
@@ -113,7 +114,7 @@ const orgSchema = {
       <div class="grid3">
         {tools.map((t) => (
           <a class="tool glass-d" href={`/tools/${t.id}`}>
-            <div class="top"><div class="ic l" style="margin:0"><Icon name={t.data.icon} /></div><span class="badge">{t.data.badge}</span></div>
+            <div class="top"><ToolArt app={t.data.app}><div class="ic l" style="margin:0"><Icon name={t.data.icon} /></div></ToolArt><span class="badge">{t.data.badge}</span></div>
             <h3>{t.data.title}</h3>
             <p class="bn">{t.data.subtitle}</p>
             <span class="go">Open tool →</span>
