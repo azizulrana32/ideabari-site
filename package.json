@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",
+    "@kovapdf/bijoy-unicode": "1.0.1",
     "astro": "^5.0.0",
     "marked": "^15.0.0",
     "pdf-lib": "^1.17.1",

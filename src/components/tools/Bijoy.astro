@@ -1,0 +1,51 @@
+<div id="bj" class="bn">
+  <label for="bj-dir">কী থেকে কী করবেন</label>
+  <select id="bj-dir"><option value="auto">নিজে বুঝে নিক</option><option value="b2u">বিজয় থেকে ইউনিকোড</option><option value="u2b">ইউনিকোড থেকে বিজয়</option></select>
+  <label for="bj-in">লেখা পেস্ট করুন</label>
+  <textarea id="bj-in" rows="7" spellcheck="false" autocomplete="off" placeholder="Avgvi †mvbvi evsjv  /  আমার সোনার বাংলা"></textarea>
+  <label id="bj-keepl" style="display:flex;gap:8px;align-items:center;font-weight:500"><input id="bj-keep" type="checkbox" checked style="width:auto" /> মাঝের ইংরেজি শব্দ ইংরেজিই রাখুন</label>
+  <div id="bj-verl" hidden><label for="bj-ver">বিজয়ের কোন কোড</label>
+    <select id="bj-ver"><option value="modern">নতুন (বিজয় ৫২, এখনকার SutonnyMJ)</option><option value="classic">পুরোনো (বিজয় ২০০০)</option></select></div>
+  <label for="bj-out">ফলাফল</label>
+  <textarea id="bj-out" rows="7" readonly spellcheck="false"></textarea>
+  <button type="button" id="bj-copy">কপি করুন</button> <button type="button" id="bj-save" class="alt">TXT নামান</button> <button type="button" id="bj-swap" class="alt">উল্টো করে দেখুন</button> <button type="button" id="bj-clear" class="alt">মুছুন</button>
+  <p id="bj-note" class="fnote" aria-live="polite"></p>
+  <p data-m="b2u" hidden>বিজয় থেকে ইউনিকোড করা হয়েছে। যেকোনো জায়গায় পেস্ট করতে পারেন।</p>
+  <p data-m="u2b" hidden>ইউনিকোড থেকে বিজয় করা হয়েছে। Word-এ পেস্ট করে ফন্ট SutonnyMJ দিলে বাংলা দেখাবে।</p>
+  <p data-m="kept" hidden>ইংরেজি হিসেবে রাখা হয়েছে: [w]। এর কোনোটা বাংলা হলে উপরের টিকটা তুলে দিন।</p>
+  <p data-m="latin" hidden>ইংরেজি শব্দ আছে: [w]। Word-এ শুধু এগুলোর ফন্ট বদলে ইংরেজি ফন্ট দিন।</p>
+  <p data-m="unknown" hidden>এই চিহ্নগুলো বদলানো যায়নি: [w]</p>
+  <p data-m="empty" hidden>আগে উপরের ঘরে লেখা দিন।</p>
+  <p data-m="copied" hidden>কপি হয়েছে।</p>
+  <p data-m="nocopy" hidden>ব্রাউজার কপি করতে দেয়নি। লেখাটা বাছা আছে, Ctrl+C চাপুন।</p>
+</div>
+<script>
+  import { $, val, msg, note, save } from '../../lib/filetool';
+  import { convertWithReport, detectEncoding } from '@kovapdf/bijoy-unicode';
+  const inp = $<HTMLTextAreaElement>('bj-in'), out = $<HTMLTextAreaElement>('bj-out');
+  const some = (a: string[]) => { const u = [...new Set(a)]; return u.slice(0, 12).join(', ') + (u.length > 12 ? ' …' : ''); };
+  let way: 'b2u' | 'u2b' = 'b2u';
+  const run = () => {
+    const t = inp.value, d = val('bj-dir');
+    way = d === 'auto' ? (detectEncoding(t).kind === 'unicode' ? 'u2b' : 'b2u') : (d as typeof way);
+    $('bj-keepl').style.display = way === 'b2u' ? 'flex' : 'none'; $('bj-verl').hidden = way === 'b2u';
+    if (!t.trim()) { out.value = ''; return note('bj-note', ''); }
+    const r = way === 'b2u' ? convertWithReport(t, 'bijoy-to-unicode', { keepEnglish: $<HTMLInputElement>('bj-keep').checked })
+      : convertWithReport(t.normalize('NFC'), 'unicode-to-bijoy', { flavour: val('bj-ver') as 'modern' | 'classic' });
+    // Typists put the reph right after its letter, before the vowel sign: "wbe©vPb", not "wbev©Pb"
+    out.value = way === 'u2b' && !t.includes('©') ? r.text.replace(/([vx])©/g, '©$1') : r.text;
+    const latin = way === 'u2b' ? t.match(/[A-Za-z][A-Za-z0-9@._/:-]*/g) || [] : [], bad = r.unknown.filter((c) => !/[\s\u200b-\u200d\ufeff]/.test(c));
+    note('bj-note', [msg(way), way === 'b2u' && r.keptEnglish.length ? msg('kept', { w: some(r.keptEnglish) }) : '', latin.length ? msg('latin', { w: some(latin) }) : '', bad.length ? msg('unknown', { w: some(bad) }) : ''].filter(Boolean).join(' '));
+  };
+  inp.oninput = $('bj-dir').onchange = $('bj-keep').onchange = $('bj-ver').onchange = run;
+  const ready = () => { if (!out.value) note('bj-note', msg('empty'), true); return !!out.value; };
+  $('bj-copy').onclick = async () => {
+    if (!ready()) return;
+    try { await navigator.clipboard.writeText(out.value); note('bj-note', msg('copied')); } catch { out.select(); note('bj-note', msg('nocopy'), true); }
+  };
+  // The byte order mark makes old Windows programs read the file as UTF-8
+  $('bj-save').onclick = () => { if (ready()) save(new Blob(['\ufeff' + out.value.replace(/\r?\n/g, '\r\n')], { type: 'text/plain;charset=utf-8' }), way === 'b2u' ? 'unicode.txt' : 'bijoy.txt'); };
+  $('bj-swap').onclick = () => { if (!ready()) return; const to = way === 'b2u' ? 'u2b' : 'b2u'; inp.value = out.value; $<HTMLSelectElement>('bj-dir').value = to; run(); };
+  $('bj-clear').onclick = () => { inp.value = ''; $<HTMLSelectElement>('bj-dir').value = 'auto'; run(); inp.focus(); };
+  run();
+</script>
