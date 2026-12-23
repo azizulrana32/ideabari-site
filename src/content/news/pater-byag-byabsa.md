@@ -4,7 +4,7 @@ description: "পাট রপ্তানিতে বাংলাদেশ এ
 date: 2026-12-24
 tag: Business
 image: /uploads/pater-byag-byabsa.jpg
-youtube: "yzY9U20gO-4"
+youtube: "QCn4DNF9RBg"
 featured: false
 popular: false
 ---
@@ -49,6 +49,10 @@ popular: false
 
 ---
 
-ছবির সূত্র (Wikimedia Commons): পাট কাটা, Baized hossain ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)); পানিতে জাগ, Mahinur11 ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)); আঁশ ছাড়ানো, Biswarup Ganguly ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)); রাস্তার পাশে ও রোদে পাট শুকানো, Auyon ([CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)); পাটকলের ভেতর, Emonjnu ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)); সোনালি আঁশ, Abu Nayeem ([CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)); পাট খেত, Engr.Raju ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/))। ভিডিও ফুটেজ: Pexels ([Pexels License](https://www.pexels.com/license/))। ছবি ও ফুটেজ সম্পাদিত।
+ভিডিও ফুটেজ: Pexels ([Pexels License](https://www.pexels.com/license/)): [1](https://www.pexels.com/video/41354379/), [2](https://www.pexels.com/video/34867979/), [3](https://www.pexels.com/video/25754180/), [4](https://www.pexels.com/video/9792350/), [5](https://www.pexels.com/video/5233528/), [6](https://www.pexels.com/video/26569048/), [7](https://www.pexels.com/video/25754162/), [8](https://www.pexels.com/video/34888657/), [9](https://www.pexels.com/video/12511385/)।
+
+ছবির সূত্র (Wikimedia Commons): [রোদে পাট শুকানো](https://commons.wikimedia.org/wiki/File:Jute_under_Sun.jpg), Auyon ([CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)); [পাটকলের ভেতর](https://commons.wikimedia.org/wiki/File:Inside_a_jute_factory.jpg), Emonjnu ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/))।
+
+ছবি ও ফুটেজ সম্পাদিত। ভিডিওর কণ্ঠ AI দিয়ে তৈরি, গ্রাফিক্স আর অ্যানিমেশন আইডিয়া বাড়ির নিজের বানানো।
 
 *লেখক: Md Azizul Islam, Idea Bari (আইডিয়া বাড়ি)।*
