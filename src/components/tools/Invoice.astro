@@ -1,0 +1,130 @@
+<div id="iv" class="bn">
+  <div class="lgrid three">
+    <div><label for="iv-lang">মেমোর ভাষা</label><select id="iv-lang"><option value="bn">বাংলা</option><option value="en">English</option></select></div>
+    <div><label for="iv-cur">মুদ্রা</label><select id="iv-cur"><option value="BDT">৳ টাকা</option><option value="USD">$ USD</option><option value="EUR">€ EUR</option><option value="GBP">£ GBP</option><option value="INR">₹ INR</option></select></div>
+    <div><label for="iv-paper">কাগজ</label><select id="iv-paper"><option value="148,210">A5 (আধা পাতা)</option><option value="210,297">A4</option></select></div>
+  </div>
+  <h3>দোকানের তথ্য</h3>
+  <div class="lgrid">
+    <div><label for="iv-shop">দোকান বা প্রতিষ্ঠানের নাম</label><input id="iv-shop" maxlength="80" placeholder="যেমন মায়ের দোয়া স্টোর" /></div>
+    <div><label for="iv-phone">ফোন</label><input id="iv-phone" maxlength="60" inputmode="tel" /></div>
+  </div>
+  <label for="iv-addr">ঠিকানা</label><input id="iv-addr" maxlength="140" />
+  <label for="iv-logo">লোগো (চাইলে)</label><input id="iv-logo" type="file" accept="image/*" />
+  <h3>ক্রেতা ও মেমো</h3>
+  <div class="lgrid">
+    <div><label for="iv-no">মেমো নম্বর</label><input id="iv-no" maxlength="20" value="1" /></div>
+    <div><label for="iv-date">তারিখ</label><input id="iv-date" type="date" /></div>
+    <div><label for="iv-cust">ক্রেতার নাম</label><input id="iv-cust" maxlength="80" /></div>
+    <div><label for="iv-caddr">ক্রেতার ঠিকানা বা ফোন</label><input id="iv-caddr" maxlength="140" /></div>
+  </div>
+  <h3>পণ্য</h3>
+  <div id="iv-rows"></div>
+  <button type="button" id="iv-add" class="alt">+ আরেকটা পণ্য</button>
+  <div class="lgrid">
+    <div><label for="iv-disc">ছাড় (টাকা, বা 5%)</label><input id="iv-disc" inputmode="text" placeholder="0" /></div>
+    <div><label for="iv-ship">ডেলিভারি চার্জ</label><input id="iv-ship" inputmode="decimal" placeholder="0" /></div>
+    <div><label for="iv-vat">ভ্যাট (%)</label><input id="iv-vat" inputmode="decimal" placeholder="0" /></div>
+    <div><label for="iv-paid">জমা দিয়েছেন</label><input id="iv-paid" inputmode="decimal" placeholder="0" /></div>
+  </div>
+  <label for="iv-foot">নিচের লেখা (চাইলে)</label><input id="iv-foot" maxlength="120" placeholder="যেমন বিক্রি করা পণ্য ৩ দিনের মধ্যে বদলানো যাবে" />
+  <h3>দেখতে যেমন হবে</h3>
+  <canvas id="iv-cv" class="fcanvas" style="cursor:default;touch-action:auto"></canvas>
+  <div class="fbar"><button type="button" id="iv-pdf">PDF নামান</button><button type="button" id="iv-img" class="alt">ছবি নামান (JPG)</button><button type="button" id="iv-new" class="alt">পরের মেমো</button></div>
+  <p id="iv-note" class="fnote" role="status"></p>
+  <p class="tip">দোকানের নাম, ঠিকানা, ফোন আর লোগো শুধু এই ব্রাউজারে জমা থাকে, যাতে পরের বার আবার লিখতে না হয়। <button type="button" id="iv-forget" class="alt" style="padding:4px 10px;margin:0">মুছে ফেলুন</button></p>
+  <p data-m="item" hidden>পণ্যের নাম</p>
+  <p data-m="qty" hidden>পরিমাণ</p>
+  <p data-m="rate" hidden>একটার দাম</p>
+  <p data-m="noitem" hidden>অন্তত একটা পণ্যের নাম, পরিমাণ আর দাম দিন।</p>
+  <p data-m="num" hidden>এখানে শুধু সংখ্যা লিখুন: [f]</p>
+  <p data-m="over" hidden>ছাড় মোট দামের চেয়ে বেশি হতে পারে না।</p>
+  <p data-m="done" hidden>তৈরি, ডাউনলোড শুরু হয়েছে। মোট: [t]</p>
+  <p data-m="forgot" hidden>জমা রাখা দোকানের তথ্য মুছে ফেলা হয়েছে।</p>
+  <p data-m="badlogo" hidden>লোগোর ফাইলটা ছবি হিসেবে খোলা গেল না।</p>
+</div>
+<script>
+  import { $, val, msg, save, note, el, canvasOf, encode, loadImage, scaled, MM_PT } from '../../lib/filetool';
+  import { inBangla, inLakh, inMillion, bnDigits, plainDigits } from '../../lib/words';
+  const KEY = 'ideabari-memo', CUR: Record<string, string[]> = { BDT: ['৳', 'টাকা', 'পয়সা', 'Taka', 'Paisa'], USD: ['$', 'ডলার', 'সেন্ট', 'Dollars', 'Cents'], EUR: ['€', 'ইউরো', 'সেন্ট', 'Euros', 'Cents'], GBP: ['£', 'পাউন্ড', 'পেন্স', 'Pounds', 'Pence'], INR: ['₹', 'রুপি', 'পয়সা', 'Rupees', 'Paise'] };
+  const L: Record<string, Record<string, string>> = {
+    bn: { title: 'ক্যাশ মেমো', no: 'নং', date: 'তারিখ', to: 'ক্রেতা', n: 'ক্রম', item: 'বিবরণ', qty: 'পরিমাণ', rate: 'দর', amt: 'টাকা', sub: 'মোট দাম', disc: 'ছাড়', vat: 'ভ্যাট', ship: 'ডেলিভারি', total: 'সর্বমোট', paid: 'জমা', due: 'বাকি', back: 'ফেরত', words: 'কথায়', s1: 'ক্রেতার স্বাক্ষর', s2: 'বিক্রেতার স্বাক্ষর', page: 'পাতা', phone: 'ফোন' },
+    en: { title: 'INVOICE', no: 'No.', date: 'Date', to: 'Bill to', n: '#', item: 'Description', qty: 'Qty', rate: 'Price', amt: 'Amount', sub: 'Subtotal', disc: 'Discount', vat: 'VAT', ship: 'Delivery', total: 'Total', paid: 'Paid', due: 'Balance due', back: 'Change', words: 'In words', s1: 'Customer signature', s2: 'Seller signature', page: 'Page', phone: 'Phone' } };
+  type Row = { name: string; qty: string; rate: string };
+  const FIELDS = ['iv-lang', 'iv-cur', 'iv-paper', 'iv-shop', 'iv-phone', 'iv-addr', 'iv-no', 'iv-foot'];
+  let rows: Row[] = [{ name: '', qty: '1', rate: '' }], logo: HTMLCanvasElement | null = null, logoUrl = '';
+  const today = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+  const num = (s: string) => { const t = plainDigits(s); return t === '' ? 0 : /^\d*\.?\d+$|^\d+\.$/.test(t) ? +t : NaN; };
+  // All money is whole paisa or cents from here on, so 0.1 + 0.2 problems cannot appear
+  function sums() {
+    const used = rows.filter((r) => r.name.trim() || r.rate.trim());
+    const items = used.map((r) => ({ name: r.name.trim(), qty: num(r.qty), rate: num(r.rate), amt: Math.round(num(r.qty) * Math.round(num(r.rate) * 100)) }));
+    let bad = used.find((r) => Number.isNaN(num(r.qty)) || Number.isNaN(num(r.rate))); const bt = bad ? (Number.isNaN(num(bad.rate)) ? bad.rate : bad.qty) : '';
+    const sub = items.reduce((a, i) => a + i.amt, 0), dt = val('iv-disc').trim(), pc = /[%٪]$/.test(dt), dn = num(dt.replace(/[%٪]$/, '')), disc = Math.round(pc ? (sub * dn) / 100 : dn * 100), vp = num(val('iv-vat')), vat = Math.round(((sub - disc) * vp) / 100), ship = Math.round(num(val('iv-ship')) * 100), paid = Math.round(num(val('iv-paid')) * 100);
+    const badF = bt || ([['iv-disc', disc], ['iv-vat', vat], ['iv-ship', ship], ['iv-paid', paid]] as const).filter(([, v]) => !bt && Number.isNaN(v)).map(([i]) => val(i))[0];
+    return { items, sub, disc, vat, vp, ship, paid, total: sub - disc + vat + ship, err: badF ? msg('num', { f: badF }) : disc > sub ? msg('over') : !items.some((i) => i.name && i.qty > 0) ? msg('noitem') : '' };
+  }
+  const bn = () => val('iv-lang') === 'bn', dg = (s: string | number) => (bn() ? bnDigits(s) : String(s)), south = () => ['BDT', 'INR'].includes(val('iv-cur'));
+  const money = (p: number, sign = false) => { const a = Math.abs(p), f = a % 100 || !south() ? { minimumFractionDigits: 2 } : {}; return (p < 0 ? '−' : '') + (sign ? CUR[val('iv-cur')][0] + (bn() ? ' ' : '') : '') + dg((a / 100).toLocaleString(south() ? 'en-IN' : 'en-US', f)); };
+  const inWords = (p: number) => { const c = CUR[val('iv-cur')], a = Math.floor(p / 100), b = p % 100; return bn() ? `${inBangla(a)} ${c[1]}${b ? ` ${inBangla(b)} ${c[2]}` : ''} মাত্র` : `${(south() ? inLakh : inMillion)(a)} ${c[3]}${b ? ` and ${inLakh(b)} ${c[4]}` : ''} only`; };
+  const fonts = Promise.all([400, 700].map((w) => document.fonts.load(`${w} 16px "Hind Siliguri"`, 'ক৳A1'))).catch(() => []);
+
+  // Draws the memo on canvas pages. The browser shapes the Bangla letters, so joined letters come out right. k = pixels per millimetre.
+  function sheets(k: number) {
+    const [W, H] = val('iv-paper').split(',').map(Number), t = L[val('iv-lang')], s = sums(), g = W / 148, M = 9 * g, out: HTMLCanvasElement[] = [], INK = '#17153B', dim = '#5B5873';
+    let x!: CanvasRenderingContext2D, y = 0;
+    const font = (mm: number, w = 400) => { x.font = `${w} ${mm * k * g}px "Hind Siliguri", sans-serif`; };
+    const text = (s: string, a: number, b: number, al: CanvasTextAlign = 'left', c = INK, maxW?: number) => { x.fillStyle = c; x.textAlign = al; x.fillText(s, a * k, b * k, maxW ? maxW * k : undefined); };
+    const line = (a: number, b: number, c: number, col = '#C9C7D9', w = 0.25) => { x.strokeStyle = col; x.lineWidth = w * k; x.beginPath(); x.moveTo(a * k, b * k); x.lineTo(c * k, b * k); x.stroke(); };
+    const wrap = (s: string, w: number) => { const ls: string[] = []; let cur = ''; for (const word of s.split(/\s+/)) { let q = cur ? `${cur} ${word}` : word; if (x.measureText(q).width <= w * k) { cur = q; continue; } if (cur) ls.push(cur); cur = ''; for (const { segment } of new Intl.Segmenter('bn').segment(word)) { if (cur && x.measureText(cur + segment).width > w * k) { ls.push(cur); cur = ''; } cur += segment; } } if (cur) ls.push(cur); return ls.length ? ls : ['']; };
+    const R = W - M, col = { n: M + 5 * g, item: M + 12 * g, qty: R - 47 * g, rate: R - 25 * g, amt: R - 2 * g };
+    const head = () => { x.fillStyle = INK; x.fillRect(M * k, y * k, (R - M) * k, 7.5 * g * k); font(3.3, 700); const b = y + 5.1 * g; text(t.n, col.n, b, 'center', '#fff'); text(t.item, col.item, b, 'left', '#fff'); text(t.qty, col.qty, b, 'right', '#fff'); text(t.rate, col.rate, b, 'right', '#fff'); text(t.amt === 'টাকা' && val('iv-cur') !== 'BDT' ? CUR[val('iv-cur')][1] : t.amt, col.amt, b, 'right', '#fff'); y += 7.5 * g; };
+    const page = () => { const p = canvasOf(W * k, H * k, '#fff'); x = p.x; out.push(p.c); y = M; };
+    page();
+    let lx = M; if (logo) { const q = Math.min((20 * g) / logo.height, (32 * g) / logo.width); x.drawImage(logo, M * k, y * k, logo.width * q * k, logo.height * q * k); lx += logo.width * q + 4 * g; }
+    const nameW = R - lx - 34 * g; font(6.4, 700); let ny = y + 6 * g; for (const l of wrap(val('iv-shop').trim() || (bn() ? 'দোকানের নাম' : 'Business name'), nameW).slice(0, 2)) { text(l, lx, ny, 'left', INK, nameW); ny += 7 * g; }
+    font(3.2); ny -= 1.6 * g; for (const l of [...(val('iv-addr').trim() ? wrap(val('iv-addr').trim(), nameW).slice(0, 2) : []), ...(val('iv-phone').trim() ? [`${t.phone}: ${dg(val('iv-phone').trim())}`] : [])]) { text(l, lx, ny, 'left', dim, nameW); ny += 4.6 * g; }
+    font(5, 700); text(t.title, R, y + 6 * g, 'right'); font(3.3); text(`${t.no} ${dg(val('iv-no'))}`, R, y + 12 * g, 'right', INK, 33 * g); const [Y, m, d] = (val('iv-date') || today()).split('-'); text(`${t.date}: ${dg(bn() ? `${d}/${m}/${Y}` : `${Y}-${m}-${d}`)}`, R, y + 17 * g, 'right');
+    y = Math.max(ny, y + (logo ? 22 : 19) * g) + 1.5 * g; line(M, y, R, INK, 0.5); y += 6 * g;
+    const cu = [val('iv-cust').trim(), val('iv-caddr').trim()].filter(Boolean); if (cu.length) { font(3.5, 700); text(`${t.to}:`, M, y); const o = x.measureText(`${t.to}: `).width / k + 1; font(3.5); for (const l of wrap(cu.join(', '), R - M - o).slice(0, 2)) { text(l, M + o, y); y += 5 * g; } }
+    y += 1 * g; head();
+    s.items.forEach((it, i) => {
+      font(3.4); const ls = wrap(it.name || '-', col.qty - 13 * g - col.item), h = (ls.length * 4.8 + 2.4) * g;
+      if (y + h > H - M - 6 * g) { page(); head(); font(3.4); }
+      const b = y + 4.9 * g; text(dg(i + 1), col.n, b, 'center'); ls.forEach((l, j) => text(l, col.item, b + j * 4.8 * g)); text(dg(it.qty.toLocaleString('en-US', { maximumFractionDigits: 3 })), col.qty, b, 'right'); text(money(Math.round(it.rate * 100)), col.rate, b, 'right'); text(money(it.amt), col.amt, b, 'right'); y += h; line(M, y, R);
+    });
+    const due = s.total - s.paid, lines: [string, string, boolean?][] = [[t.sub, money(s.sub)]];
+    if (s.disc) lines.push([t.disc, money(-s.disc)]); if (s.vat) lines.push([`${t.vat} (${dg(s.vp)}%)`, money(s.vat)]); if (s.ship) lines.push([t.ship, money(s.ship)]);
+    lines.push([t.total, money(s.total, true), true]); if (s.paid) lines.push([t.paid, money(s.paid)], [due < 0 ? t.back : t.due, money(Math.abs(due), true), true]);
+    font(3.4); const wl = wrap(`${t.words}: ${inWords(Math.max(0, s.total) || 0)}`, R - M), ft = val('iv-foot').trim() ? wrap(val('iv-foot').trim(), R - M).slice(0, 2) : [], need = (lines.length * 6 + wl.length * 5 + ft.length * 5 + 28) * g;
+    if (y + need > H - M) page();
+    y += 5.5 * g; for (const [a, b, strong] of lines) { font(strong ? 4 : 3.4, strong ? 700 : 400); text(a, R - 40 * g, y, 'right', strong ? INK : dim); text(b, col.amt, y, 'right'); y += 6 * g; }
+    line(M, y - 2.5 * g, R); y += 3 * g; font(3.4, 700); for (const l of wl) { text(l, M, y); y += 5 * g; }
+    const sy = H - M - (ft.length * 5 + 6) * g; line(M, sy, M + 38 * g, dim); line(R - 38 * g, sy, R, dim); font(3.1); text(t.s1, M + 19 * g, sy + 4.5 * g, 'center', dim); text(t.s2, R - 19 * g, sy + 4.5 * g, 'center', dim); ft.forEach((l, i) => text(l, W / 2, sy + (10.5 + i * 5) * g, 'center', dim));
+    if (out.length > 1) out.forEach((c, i) => { x = c.getContext('2d')!; font(2.8); text(`${t.page} ${dg(i + 1)}/${dg(out.length)}`, R, H - 4 * g, 'right', dim); });
+    return out;
+  }
+  let timer = 0; const view = () => { clearTimeout(timer); timer = window.setTimeout(async () => { await fonts; const c = sheets(6)[0], cv = $<HTMLCanvasElement>('iv-cv'); cv.width = c.width; cv.height = c.height; cv.getContext('2d')!.drawImage(c, 0, 0); }, 120); };
+  const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ f: Object.fromEntries(FIELDS.map((i) => [i, val(i)])), logo: logoUrl })); } catch { /* private window: it just will not be remembered */ } };
+  const list = () => $('iv-rows').replaceChildren(...rows.map((r, i) => {
+    const f = (k: keyof Row, m: string, cls = '') => { const e = el('input', { value: r[k], inputMode: k === 'name' ? 'text' : 'decimal', maxLength: k === 'name' ? 120 : 14, oninput: () => { r[k] = e.value; view(); } }) as HTMLInputElement; return el('label', { className: cls }, msg(m), e); };
+    const x = el('button', { type: 'button', className: 'alt', textContent: '✕', disabled: rows.length < 2, onclick: () => { rows.splice(i, 1); list(); view(); } }); x.setAttribute('aria-label', `Remove ${i + 1}`);
+    return el('div', { className: 'mrow' }, f('name', 'item', 'wide'), f('qty', 'qty'), f('rate', 'rate'), x);
+  }));
+  const setLogo = async (b: Blob) => { const c = await loadImage(b, 1200), q = Math.min(1, 600 / Math.max(c.width, c.height)); logo = scaled(c, c.width * q, c.height * q); logoUrl = logo.toDataURL('image/png'); };
+  try { const o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o) { for (const [i, v] of Object.entries(o.f)) if (FIELDS.includes(i)) $<HTMLInputElement>(i).value = v as string; if (o.logo?.startsWith('data:image/')) fetch(o.logo).then((r) => r.blob()).then(setLogo).then(view).catch(() => {}); } } catch { /* nothing saved */ }
+  $<HTMLInputElement>('iv-date').value = today(); list(); view();
+  $('iv').addEventListener('input', view); $('iv').addEventListener('change', view);
+  $('iv-add').onclick = () => { rows.push({ name: '', qty: '1', rate: '' }); list(); view(); $<HTMLInputElement>('iv-rows').querySelector<HTMLInputElement>('.mrow:last-child input')!.focus(); };
+  $('iv-logo').onchange = async () => { const f = $<HTMLInputElement>('iv-logo').files?.[0]; if (!f) { logo = null; logoUrl = ''; return view(); } try { await setLogo(f); view(); } catch { note('iv-note', msg('badlogo'), true); } };
+  const check = () => { const s = sums(); if (s.err) { note('iv-note', s.err, true); return null; } return s; };
+  const file = () => `memo-${val('iv-no').replace(/[^\p{L}\p{N}-]+/gu, '-') || '1'}`;
+  $('iv-pdf').onclick = async () => {
+    const s = check(); if (!s) return; await fonts; const { PDFDocument } = await import('pdf-lib'), doc = await PDFDocument.create(), [W, H] = val('iv-paper').split(',').map(Number); doc.setProducer('ideabari.com'); doc.setCreator('ideabari.com');
+    for (const c of sheets(300 / 25.4)) { const im = await doc.embedPng(await (await encode(c, 'image/png')).arrayBuffer()), p = doc.addPage([W * MM_PT, H * MM_PT]); p.drawImage(im, { x: 0, y: 0, width: W * MM_PT, height: H * MM_PT }); }
+    save(new Blob([(await doc.save()) as BlobPart], { type: 'application/pdf' }), `${file()}.pdf`); keep(); note('iv-note', msg('done', { t: money(s.total, true) }));
+  };
+  $('iv-img').onclick = async () => { const s = check(); if (!s) return; await fonts; for (const [i, c] of sheets(200 / 25.4).entries()) save(await encode(c, 'image/jpeg', 0.93), `${file()}${i ? `-${i + 1}` : ''}.jpg`); keep(); note('iv-note', msg('done', { t: money(s.total, true) })); };
+  $('iv-new').onclick = () => { const n = $<HTMLInputElement>('iv-no'); n.value = n.value.replace(/[০-৯\d]+$/, (d) => { const v = String(+plainDigits(d) + 1).padStart(d.length, '0'); return /[০-৯]/.test(d) ? bnDigits(v) : v; }); for (const i of ['iv-cust', 'iv-caddr', 'iv-disc', 'iv-ship', 'iv-paid']) $<HTMLInputElement>(i).value = ''; rows = [{ name: '', qty: '1', rate: '' }]; $<HTMLInputElement>('iv-date').value = today(); keep(); list(); view(); note('iv-note', ''); };
+  $('iv-forget').onclick = () => { try { localStorage.removeItem(KEY); } catch { /* same */ } for (const i of ['iv-shop', 'iv-phone', 'iv-addr', 'iv-foot', 'iv-logo']) $<HTMLInputElement>(i).value = ''; logo = null; logoUrl = ''; view(); note('iv-note', msg('forgot')); };
+</script>

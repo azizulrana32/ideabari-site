@@ -1,0 +1,84 @@
+<div id="sr">
+  <p class="tip" style="margin-top:0">Works on a computer in Chrome, Edge or Firefox. Phone browsers do not allow screen recording.</p>
+  <label class="fcheck"><input id="sr-mic" type="checkbox" checked /><span>Record my microphone</span></label>
+  <label class="fcheck"><input id="sr-snd" type="checkbox" checked /><span>Record the sound of the tab or computer, if the browser offers it</span></label>
+  <label class="fcheck" id="sr-camrow"><input id="sr-cam" type="checkbox" /><span>Show my camera in a small circle</span></label>
+  <div id="sr-corner" hidden><label for="sr-pos">Place of the circle</label><select id="sr-pos"><option value="r">Bottom right</option><option value="l">Bottom left</option></select></div>
+  <div class="fbar">
+    <button type="button" id="sr-go">Choose screen and record</button>
+    <button type="button" id="sr-pause" class="alt" hidden>Pause</button>
+    <button type="button" id="sr-stop" hidden>Stop</button>
+  </div>
+  <div class="fbig" id="sr-live" hidden><b class="fmono" id="sr-time">0:00</b><span id="sr-size"></span></div>
+  <p id="sr-note" class="fnote" role="status"></p>
+  <div id="sr-res" hidden>
+    <video id="sr-v" class="fcanvas" controls playsinline></video>
+    <button type="button" id="sr-dl">Download the video</button>
+  </div>
+  <p data-m="no" hidden>This browser cannot record the screen. Open this page on a computer in Chrome, Edge or Firefox.</p>
+  <p data-m="cancel" hidden>No screen was shared, so nothing was recorded.</p>
+  <p data-m="nomic" hidden>The microphone could not be used, so the video has no voice. Allow the microphone in the address bar and try again if you need it.</p>
+  <p data-m="nocam" hidden>The camera could not be used, so the video shows only the screen.</p>
+  <p data-m="nosnd" hidden>The browser did not share any computer sound. In Chrome, choose a tab and tick the sound option in the window that opens.</p>
+  <p data-m="on" hidden>Recording. You can work in other windows now.</p>
+  <p data-m="paused" hidden>Paused.</p>
+  <p data-m="fail" hidden>The recording stopped because of an error.</p>
+  <p data-m="done" hidden>Ready: [t] minutes, [kb]. The video is only in this browser tab until you download it.</p>
+  <p data-m="pause" hidden>Pause</p>
+  <p data-m="resume" hidden>Continue</p>
+</div>
+<script>
+  import { $, val, msg, kb, save, note } from '../../lib/filetool';
+  const w = window as any, box = (i: string) => $<HTMLInputElement>(i).checked, md = navigator.mediaDevices;
+  const canCam = 'MediaStreamTrackProcessor' in w && 'MediaStreamTrackGenerator' in w; // Chrome and Edge
+  const FORMATS = ['video/mp4;codecs="avc1.640033,mp4a.40.2"', 'video/webm;codecs="vp9,opus"', 'video/webm;codecs="vp8,opus"', 'video/webm'];
+  let rec: MediaRecorder | null = null, streams: MediaStream[] = [], extra: (() => void)[] = [], blob: Blob, ms = 0, since = 0, tick = 0, url = '';
+  const time = () => { const s = Math.floor((ms + (since ? performance.now() - since : 0)) / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+  const show = (on: boolean) => { $('sr-go').hidden = on; $('sr-stop').hidden = $('sr-pause').hidden = $('sr-live').hidden = !on; };
+  const release = () => { clearInterval(tick); streams.forEach((s) => s.getTracks().forEach((t) => t.stop())); extra.forEach((f) => f()); streams = []; extra = []; show(false); };
+  if (!canCam) $('sr-camrow').hidden = true;
+  if (!md?.getDisplayMedia || !w.MediaRecorder) { $<HTMLButtonElement>('sr-go').disabled = true; note('sr-note', msg('no'), true); }
+  $('sr-cam').onchange = () => { $('sr-corner').hidden = !box('sr-cam'); };
+  addEventListener('beforeunload', (e) => { if (rec?.state === 'recording' || rec?.state === 'paused') e.preventDefault(); });
+
+  $('sr-go').onclick = async () => {
+    const go = $<HTMLButtonElement>('sr-go'), warn: string[] = []; go.disabled = true; note('sr-note', '');
+    try {
+      let screen: MediaStream;
+      try { screen = await md.getDisplayMedia({ video: { frameRate: 30 }, audio: box('sr-snd') }); } catch { return note('sr-note', msg('cancel'), true); }
+      streams.push(screen);
+      const get = async (c: MediaStreamConstraints, m: string) => { try { const s = await md.getUserMedia(c); streams.push(s); return s; } catch { warn.push(msg(m)); return null; } };
+      const mic = box('sr-mic') ? await get({ audio: { echoCancellation: true, noiseSuppression: true } }, 'nomic') : null;
+      const cam = canCam && box('sr-cam') ? await get({ video: { width: 640, height: 640 } }, 'nocam') : null;
+      let video = screen.getVideoTracks()[0]; const shared = video;
+      if (box('sr-snd') && !screen.getAudioTracks().length) warn.push(msg('nosnd'));
+      if (cam) {
+        const a = new w.MediaStreamTrackProcessor({ track: video }), b = new w.MediaStreamTrackProcessor({ track: cam.getVideoTracks()[0] }), g = new w.MediaStreamTrackGenerator({ kind: 'video' });
+        const worker = new Worker(new URL('../../lib/pip.worker.ts', import.meta.url), { type: 'module' });
+        worker.postMessage({ screen: a.readable, cam: b.readable, out: g.writable, corner: val('sr-pos') }, [a.readable, b.readable, g.writable]);
+        extra.push(() => setTimeout(() => worker.terminate(), 500)); video = g;
+      }
+      const sounds = [screen, mic].filter((s): s is MediaStream => !!s?.getAudioTracks().length), tracks: MediaStreamTrack[] = [video];
+      if (sounds.length) { const ac = new AudioContext(), d = ac.createMediaStreamDestination(); await ac.resume(); sounds.forEach((s) => ac.createMediaStreamSource(new MediaStream(s.getAudioTracks())).connect(d)); tracks.push(...d.stream.getAudioTracks()); extra.push(() => ac.close()); }
+      const parts: Blob[] = [], type = FORMATS.find((t) => MediaRecorder.isTypeSupported(t)) || '';
+      rec = new MediaRecorder(new MediaStream(tracks), { mimeType: type, videoBitsPerSecond: 6_000_000 }); const r = rec; let failed = false, size = 0;
+      r.ondataavailable = (e) => { if (e.data.size) { parts.push(e.data); size += e.data.size; $('sr-size').textContent = kb(size); } };
+      r.onerror = () => { failed = true; };
+      r.onstop = () => {
+        const t = time(); since = 0; release(); if (!parts.length) return note('sr-note', msg('fail'), true);
+        blob = new Blob(parts, { type: r.mimeType.split(';')[0] }); if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(blob);
+        $<HTMLVideoElement>('sr-v').src = url; $('sr-res').hidden = false; note('sr-note', (failed ? msg('fail') + ' ' : '') + msg('done', { t, kb: kb(blob.size) }), failed);
+      };
+      shared.onended = () => { if (r.state !== 'inactive') r.stop(); };
+      ms = 0; since = performance.now(); r.start(1000); $('sr-res').hidden = true; $('sr-size').textContent = ''; $('sr-time').textContent = '0:00'; show(true);
+      tick = window.setInterval(() => { $('sr-time').textContent = time(); }, 500); $('sr-pause').textContent = msg('pause'); note('sr-note', [msg('on'), ...warn].join(' '), warn.length > 0);
+    } catch { note('sr-note', msg('fail'), true); }
+    finally { go.disabled = false; if (rec?.state !== 'recording') release(); }
+  };
+  $('sr-stop').onclick = () => { if (rec && rec.state !== 'inactive') rec.stop(); };
+  $('sr-pause').onclick = () => {
+    if (rec?.state === 'recording') { rec.pause(); ms += performance.now() - since; since = 0; $('sr-pause').textContent = msg('resume'); note('sr-note', msg('paused')); }
+    else if (rec?.state === 'paused') { rec.resume(); since = performance.now(); $('sr-pause').textContent = msg('pause'); note('sr-note', msg('on')); }
+  };
+  $('sr-dl').onclick = () => { const d = new Date(), p = (n: number) => String(n).padStart(2, '0'); save(blob, `screen-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.${blob.type.includes('mp4') ? 'mp4' : 'webm'}`); };
+</script>

@@ -99,3 +99,28 @@ export async function zip(files: { name: string; blob: Blob }[]) {
   e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, size, true); e.setUint32(16, at, true);
   return new Blob([...out, ...dir, e], { type: 'application/zip' });
 }
+
+// A result line with a copy button
+export const copyRow = (text: string) => {
+  const b = el('button', { type: 'button', textContent: 'Copy' }) as HTMLButtonElement;
+  b.onclick = () => { navigator.clipboard.writeText(text); b.textContent = 'Copied ✓'; setTimeout(() => (b.textContent = 'Copy'), 1500); };
+  return el('div', { className: 'item glass' }, el('span', { textContent: text }), b);
+};
+
+// Drag the photo inside its frame. `move` gets the distance as a share of the frame.
+export function dragging(c: HTMLElement, move: (dx: number, dy: number) => void) {
+  let p: PointerEvent | null = null;
+  c.onpointerdown = (e) => { p = e; c.setPointerCapture(e.pointerId); };
+  c.onpointermove = (e) => { if (!p) return; const r = c.getBoundingClientRect(); move((e.clientX - p.clientX) / r.width, (e.clientY - p.clientY) / r.height); p = e; };
+  c.onpointerup = c.onpointercancel = () => { p = null; };
+}
+
+export const MM_PT = 72 / 25.4; // PDF points per millimetre
+export const px300 = (mm: number) => Math.round((mm / 25.4) * 300);
+
+// Browsers write no print size into a JPG; photo labs then guess. Put 300 DPI into its JFIF header.
+export async function at300dpi(b: Blob) {
+  const d = new Uint8Array(await b.arrayBuffer());
+  if (d[2] === 0xff && d[3] === 0xe0 && d[6] === 0x4a && d[7] === 0x46) { d[13] = 1; d[14] = d[16] = 1; d[15] = d[17] = 0x2c; }
+  return new Blob([d], { type: 'image/jpeg' });
+}

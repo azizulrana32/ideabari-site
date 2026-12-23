@@ -12,6 +12,13 @@ import CharCounter from '../../components/tools/CharCounter.astro';
 import Password from '../../components/tools/Password.astro';
 import IbanCheck from '../../components/tools/IbanCheck.astro';
 import DeviceTest from '../../components/tools/DeviceTest.astro';
+import PdfPages from '../../components/tools/PdfPages.astro';
+import PdfToImage from '../../components/tools/PdfToImage.astro';
+import Screenshot from '../../components/tools/Screenshot.astro';
+import ScreenRecorder from '../../components/tools/ScreenRecorder.astro';
+import Invoice from '../../components/tools/Invoice.astro';
+import PassportPhoto from '../../components/tools/PassportPhoto.astro';
+import Words from '../../components/tools/Words.astro';
 import { abs, faqOf, langOf, org } from '../../lib/seo';
 
 export async function getStaticPaths() {
@@ -59,6 +66,13 @@ const schema = {
         {d.app === 'password' && <Password />}
         {d.app === 'iban' && <IbanCheck />}
         {d.app === 'devices' && <DeviceTest />}
+        {d.app === 'pdfpages' && <PdfPages />}
+        {d.app === 'pdf2img' && <PdfToImage />}
+        {d.app === 'screenshot' && <Screenshot />}
+        {d.app === 'screenrec' && <ScreenRecorder />}
+        {d.app === 'invoice' && <Invoice />}
+        {d.app === 'passport' && <PassportPhoto />}
+        {d.app === 'words' && <Words />}
 
         {d.app === 'titles' && (
           <div id="titles">
@@ -184,15 +198,6 @@ const schema = {
             <div class="out" id="e-out"></div>
           </div>
         )}
-        {d.app === 'words' && (
-          <div id="words" class="bn">
-            <label for="w-n">সংখ্যা বা টাকার অঙ্ক (বাংলা বা ইংরেজি অঙ্কে)</label>
-            <input id="w-n" inputmode="decimal" value="125300" />
-            <label style="display:flex;gap:8px;align-items:center;font-weight:500"><input id="w-tk" type="checkbox" checked style="width:auto" /> "টাকা মাত্র" যোগ করুন (চেকের জন্য)</label>
-            <div class="out" id="w-out"></div>
-          </div>
-        )}
-
         {d.app === 'bdate' && (
           <div id="bdate" class="bn">
             <label for="b-d">ইংরেজি তারিখ</label>
@@ -430,39 +435,6 @@ const schema = {
           `<div class="item glass" style="display:block;overflow-x:auto"><table class="emi-t"><thead><tr><th>বছর</th><th>আসল পরিশোধ</th><th>সুদ</th><th>বাকি</th></tr></thead><tbody>${rows}</tbody></table></div>`;
       };
     }
-    // ---- Number to words (Bangla + English, lakh/crore) ----
-    if ($('w-n')) {
-      const B = 'শূন্য এক দুই তিন চার পাঁচ ছয় সাত আট নয় দশ এগারো বারো তেরো চৌদ্দ পনেরো ষোলো সতেরো আঠারো উনিশ বিশ একুশ বাইশ তেইশ চব্বিশ পঁচিশ ছাব্বিশ সাতাশ আটাশ ঊনত্রিশ ত্রিশ একত্রিশ বত্রিশ তেত্রিশ চৌত্রিশ পঁয়ত্রিশ ছত্রিশ সাঁইত্রিশ আটত্রিশ ঊনচল্লিশ চল্লিশ একচল্লিশ বিয়াল্লিশ তেতাল্লিশ চুয়াল্লিশ পঁয়তাল্লিশ ছেচল্লিশ সাতচল্লিশ আটচল্লিশ ঊনপঞ্চাশ পঞ্চাশ একান্ন বায়ান্ন তিপ্পান্ন চুয়ান্ন পঞ্চান্ন ছাপ্পান্ন সাতান্ন আটান্ন ঊনষাট ষাট একষট্টি বাষট্টি তেষট্টি চৌষট্টি পঁয়ষট্টি ছেষট্টি সাতষট্টি আটষট্টি ঊনসত্তর সত্তর একাত্তর বাহাত্তর তিয়াত্তর চুয়াত্তর পঁচাত্তর ছিয়াত্তর সাতাত্তর আটাত্তর ঊনআশি আশি একাশি বিরাশি তিরাশি চুরাশি পঁচাশি ছিয়াশি সাতাশি আটাশি ঊননব্বই নব্বই একানব্বই বিরানব্বই তিরানব্বই চুরানব্বই পঁচানব্বই ছিয়ানব্বই সাতানব্বই আটানব্বই নিরানব্বই'.split(' ');
-      const E1 = 'Zero One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve Thirteen Fourteen Fifteen Sixteen Seventeen Eighteen Nineteen'.split(' ');
-      const E10 = ',,Twenty,Thirty,Forty,Fifty,Sixty,Seventy,Eighty,Ninety'.split(',');
-      const e99 = (n) => n < 20 ? E1[n] : E10[Math.floor(n / 10)] + (n % 10 ? '-' + E1[n % 10] : '');
-      const words = (n, w99, U) => {
-        if (n === 0) return w99(0);
-        const parts = [];
-        const cr = Math.floor(n / 1e7); n %= 1e7;
-        if (cr) parts.push(words(cr, w99, U) + ' ' + U[0]);
-        const l = Math.floor(n / 1e5); n %= 1e5; if (l) parts.push(w99(l) + ' ' + U[1]);
-        const h = Math.floor(n / 1e3); n %= 1e3; if (h) parts.push(w99(h) + ' ' + U[2]);
-        const s = Math.floor(n / 100); n %= 100; if (s) parts.push(w99(s) + ' ' + U[3]);
-        if (n) parts.push(w99(n));
-        return parts.join(' ');
-      };
-      const wb = (n) => words(n, (k) => B[k], ['কোটি', 'লক্ষ', 'হাজার', 'শত']);
-      const we = (n) => words(n, e99, ['Crore', 'Lakh', 'Thousand', 'Hundred']);
-      const intl = (n) => { const S = ['', 'Thousand', 'Million', 'Billion', 'Trillion']; if (!n) return 'Zero'; const out = []; let i = 0;
-        while (n > 0) { const c = n % 1000; if (c) out.unshift((c >= 100 ? E1[Math.floor(c / 100)] + ' Hundred' + (c % 100 ? ' ' : '') : '') + (c % 100 ? e99(c % 100) : '') + (S[i] ? ' ' + S[i] : '')); n = Math.floor(n / 1000); i++; } return out.join(' '); };
-      const run = () => {
-        const raw = $('w-n').value.replace(/[০-৯]/g, (c) => BN.indexOf(c)).replace(/[,\s]/g, '');
-        if (!/^\d+(\.\d+)?$/.test(raw) || raw.split('.')[0].length > 15) { $('w-out').innerHTML = card('', 'শুধু সংখ্যা লিখুন (সর্বোচ্চ ১৫ অঙ্ক)'); return; }
-        const [ip, fp = ''] = raw.split('.'); const n = Number(ip); const ps = fp ? Number((fp + '0').slice(0, 2)) : 0; const tk = $('w-tk').checked;
-        const bnW = wb(n) + (tk ? ' টাকা' : '') + (ps ? ` ${B[ps]} পয়সা` : '') + (tk ? ' মাত্র' : '');
-        const enW = we(n) + (tk ? ' Taka' : '') + (ps ? ` and ${e99(ps)} Paisa` : '') + (tk ? ' Only' : '');
-        const inW = intl(n) + (tk ? ' Taka' : '') + (ps ? ` and ${e99(ps)} Paisa` : '') + (tk ? ' Only' : '');
-        $('w-out').replaceChildren(item(bnW), item(enW), item(inW), item(bn(Number(ip).toLocaleString('en-IN')) + (fp ? '.' + bn(fp) : '')), item(Number(ip).toLocaleString('en-IN') + (fp ? '.' + fp : '')));
-      };
-      $('w-n').oninput = run; $('w-tk').onchange = run; run();
-    }
-
     // ---- Gregorian -> Bangla (revised 2019 Bangladesh calendar) + Hijri ----
     if ($('b-d')) {
       const M = ['বৈশাখ', 'জ্যৈষ্ঠ', 'আষাঢ়', 'শ্রাবণ', 'ভাদ্র', 'আশ্বিন', 'কার্তিক', 'অগ্রহায়ণ', 'পৌষ', 'মাঘ', 'ফাল্গুন', 'চৈত্র'];
@@ -595,6 +567,13 @@ const schema = {
     .fmono{font-family:ui-monospace,Consolas,monospace!important;overflow-wrap:anywhere}
     .fkeys{min-height:90px;padding:12px;border-radius:12px;border:2px dashed var(--violet);display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}.fkeys:focus{outline:3px solid var(--violet)}.fkeys kbd{padding:6px 10px;border-radius:8px;background:var(--ink);color:var(--lime);font:600 13px ui-monospace,monospace;height:max-content}
     .app h3{margin:26px 0 8px}
+    .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px;margin:18px 0}
+    .pbox{padding:8px;border-radius:12px;border:2px solid var(--line);background:rgba(255,255,255,.6);text-align:center}.pbox.on{border-color:var(--violet);background:rgba(198,244,50,.3)}
+    .app .ppick{display:block;width:100%;margin:0 0 6px;padding:0;background:none;color:var(--ink)}.ppick img{display:block;width:100%;height:130px;object-fit:contain}.ppick b{display:block;margin-top:4px;font-size:14px}
+    .pbox .fbtn{justify-content:center}.pbox .fbtn button{margin:0}
+    .swatches{display:flex;flex-wrap:wrap;gap:10px}.app .swatches button{width:44px;height:44px;margin:0;padding:0;border:2px solid var(--line)}.app .swatches button.on{outline:3px solid var(--violet);outline-offset:2px}
+    .lgrid>div{min-width:0}.mrow{display:grid;grid-template-columns:1fr 90px 120px 46px;gap:8px;margin-bottom:8px;align-items:end}.app .mrow button{margin:0;padding:0;height:50px}.app .mrow label{margin:0;min-width:0;font-weight:400;font-size:14px;color:var(--muted)}.app .mrow input{color:var(--ink);font-size:16px}
+    @media (max-width:640px){.mrow{grid-template-columns:1fr 1fr 46px;padding-bottom:10px;border-bottom:1px solid var(--line)}.mrow .wide{grid-column:1/-1}}
     @media (max-width:640px){.lgrid.three{grid-template-columns:1fr}.lgrid:has(.fdrop){grid-template-columns:1fr}}
   </style>
 </Layout>

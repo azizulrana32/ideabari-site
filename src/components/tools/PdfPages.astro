@@ -1,0 +1,95 @@
+<div id="pp" class="bn">
+  <label class="fdrop"><input id="pp-file" type="file" accept="application/pdf,.pdf" /><b>একটা PDF বেছে নিন</b><span>অথবা টেনে এনে এখানে ছাড়ুন</span></label>
+  <div id="pp-edit" hidden>
+    <label for="pp-range">কোন কোন পাতা চান</label>
+    <input id="pp-range" placeholder="যেমন 1-3, 5, 8-" autocomplete="off" />
+    <p class="tip">ঘরে পাতার নম্বর লিখুন, বা নিচের ছবিতে চেপে পাতা বাছুন। ঘর খালি রাখলে কোনো পাতা বাছা থাকবে না।</p>
+    <div class="fbar">
+      <button type="button" id="pp-pick">বাছাই করা পাতা দিয়ে PDF</button>
+      <button type="button" id="pp-del" class="alt">বাছাই করা পাতা মুছুন</button>
+      <button type="button" id="pp-rot" class="alt">ঘোরান ↻</button>
+    </div>
+    <div id="pp-grid" class="pgrid"></div>
+    <div class="fbar">
+      <button type="button" id="pp-all">সাজানো PDF নামান</button>
+      <button type="button" id="pp-each" class="alt">প্রতিটা পাতা আলাদা PDF (ZIP)</button>
+      <button type="button" id="pp-undo" class="alt">আগের অবস্থায় ফেরান</button>
+    </div>
+  </div>
+  <p id="pp-note" class="fnote" role="status"></p>
+  <p data-m="pg" hidden>পাতা [n]</p>
+  <p data-m="lock" hidden>এই PDF-এ পাসওয়ার্ড দেওয়া আছে, তাই ভাগ করা গেল না।</p>
+  <p data-m="bad" hidden>এই ফাইলটা ঠিক PDF নয় বা নষ্ট।</p>
+  <p data-m="range" hidden>পাতার নম্বর ঠিক নেই। 1 থেকে [n]-এর মধ্যে লিখুন, যেমন 1-3, 5</p>
+  <p data-m="none" hidden>আগে অন্তত একটা পাতা বাছুন।</p>
+  <p data-m="last" hidden>সব পাতা মুছে ফেলা যাবে না, অন্তত একটা রাখুন।</p>
+  <p data-m="work" hidden>কাজ চলছে...</p>
+  <p data-m="open" hidden>[n] পাতার PDF খোলা হয়েছে।</p>
+  <p data-m="done" hidden>তৈরি: [n] পাতা, [kb]। ডাউনলোড শুরু হয়েছে।</p>
+</div>
+<script>
+  import { $, val, msg, kb, save, drop, note, el, encode, zip } from '../../lib/filetool';
+  import { openPdf, drawPage, pageList, type Pdf } from '../../lib/pdfview';
+  import type { PDFDocument as Doc } from 'pdf-lib';
+  type Page = { i: number; rot: number; on: boolean; img: HTMLImageElement; box: HTMLElement };
+  let doc: Doc | null = null, view: Pdf | null = null, pages: Page[] = [], name = '', run = 0;
+
+  // Small pictures are drawn one after the other, and after the first 12 only for pages that scroll into view
+  let queue: Page[] = [], busy = false;
+  const work = async () => {
+    if (busy) return; busy = true;
+    for (let p = queue.shift(); p; p = queue.shift()) { const mine = run; try { const pg = await view!.getPage(p.i + 1), c = await drawPage(view!, p.i + 1, 240 / Math.max(pg.view[2] - pg.view[0], pg.view[3] - pg.view[1])); const b = await encode(c, 'image/jpeg', 0.8); if (mine === run) p.img.src = URL.createObjectURL(b); } catch { /* the page still works without its picture */ } }
+    busy = false;
+  };
+  const eye = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { eye.unobserve(e.target); const p = pages.find((q) => q.box === e.target); if (p) queue.push(p); } work(); }, { rootMargin: '300px' });
+
+  const sync = () => { $<HTMLInputElement>('pp-range').value = pages.flatMap((p, k) => (p.on ? [k + 1] : [])).join(', '); };
+  const draw = () => {
+    const b = (t: string, label: string, off: boolean, fn: () => void) => { const x = el('button', { type: 'button', textContent: t, disabled: off, onclick: fn }); x.setAttribute('aria-label', label); return x; };
+    $('pp-grid').replaceChildren(...pages.map((p, k) => {
+      const swap = (d: number) => () => { pages.splice(k + d, 0, pages.splice(k, 1)[0]); draw(); sync(); };
+      p.img.style.transform = `rotate(${p.rot}deg)`;
+      const pick = el('button', { type: 'button', className: 'ppick', onclick: () => { p.on = !p.on; p.box.classList.toggle('on', p.on); pick.setAttribute('aria-pressed', String(p.on)); sync(); } }, p.img, el('b', { textContent: msg('pg', { n: k + 1 }) }));
+      pick.setAttribute('aria-pressed', String(p.on)); p.box.classList.toggle('on', p.on);
+      p.box.replaceChildren(pick, el('span', { className: 'fbtn' }, b('←', 'Move earlier', !k, swap(-1)), b('↻', 'Rotate', false, () => { p.rot = (p.rot + 90) % 360; draw(); }), b('→', 'Move later', k === pages.length - 1, swap(1))));
+      return p.box;
+    }));
+  };
+  const reset = () => { eye.disconnect(); queue = []; run++; pages = doc!.getPageIndices().map((i) => ({ i, rot: 0, on: false, img: el('img', { alt: '' }) as HTMLImageElement, box: el('div', { className: 'pbox' }) })); draw(); sync(); queue = pages.slice(0, 12); work(); pages.slice(12).forEach((p) => eye.observe(p.box)); };
+
+  drop('pp-file', async ([f]) => {
+    note('pp-note', msg('work'));
+    try {
+      const { PDFDocument } = await import('pdf-lib'), data = await f.arrayBuffer(), d = await PDFDocument.load(data, { updateMetadata: false });
+      if (!d.getPageCount()) throw new Error('empty');
+      doc = d; name = f.name.replace(/\.pdf$/i, ''); view = null; $('pp-edit').hidden = false;
+      view = await openPdf(data).catch(() => null); reset(); note('pp-note', msg('open', { n: d.getPageCount() }));
+    } catch (e) { note('pp-note', msg(/encrypt/i.test(String(e)) ? 'lock' : 'bad'), true); }
+  });
+  const read = () => {
+    if (!val('pp-range').trim()) { pages.forEach((p) => (p.on = false)); return []; }
+    const l = pageList(val('pp-range'), pages.length); if (!l) { note('pp-note', msg('range', { n: pages.length }), true); return null; }
+    pages.forEach((p, k) => (p.on = l.includes(k + 1))); return l.map((n) => pages[n - 1]);
+  };
+  $('pp-range').onchange = () => { if (read()) { note('pp-note', ''); draw(); } };
+  const make = async (list: Page[]) => {
+    const { PDFDocument, degrees } = await import('pdf-lib'), out = await PDFDocument.create(); out.setProducer('ideabari.com'); out.setCreator('ideabari.com');
+    (await out.copyPages(doc!, list.map((p) => p.i))).forEach((pg, k) => { if (list[k].rot) pg.setRotation(degrees((pg.getRotation().angle + list[k].rot) % 360)); out.addPage(pg); });
+    return new Blob([(await out.save()) as BlobPart], { type: 'application/pdf' });
+  };
+  const go = async (list: Page[], end: string, each = false) => {
+    const btns = document.querySelectorAll<HTMLButtonElement>('#pp-edit > .fbar button'); btns.forEach((b) => (b.disabled = true)); note('pp-note', msg('work'));
+    try {
+      let b: Blob;
+      if (each) { const fs = [], w = String(list.length).length; for (const [k, p] of list.entries()) fs.push({ name: `${name}-${String(k + 1).padStart(w, '0')}.pdf`, blob: await make([p]) }); b = await zip(fs); } else b = await make(list);
+      save(b, `${name}-${end}`); note('pp-note', msg('done', { n: list.length, kb: kb(b.size) }));
+    } catch { note('pp-note', msg('bad'), true); } finally { btns.forEach((x) => (x.disabled = false)); }
+  };
+  const chosen = () => { const l = read(); if (l && !l.length) note('pp-note', msg('none'), true); return l?.length ? l : null; };
+  $('pp-pick').onclick = () => { const l = chosen(); if (l) { draw(); go(l, 'selected.pdf'); } };
+  $('pp-del').onclick = () => { const l = chosen(); if (!l) return; if (l.length === pages.length) return note('pp-note', msg('last'), true); pages = pages.filter((p) => !p.on); draw(); sync(); note('pp-note', ''); };
+  $('pp-rot').onclick = () => { const l = chosen(); if (l) { l.forEach((p) => (p.rot = (p.rot + 90) % 360)); draw(); note('pp-note', ''); } };
+  $('pp-all').onclick = () => go(pages, 'edited.pdf');
+  $('pp-each').onclick = () => go(pages, 'pages.zip', true);
+  $('pp-undo').onclick = () => { reset(); note('pp-note', ''); };
+</script>

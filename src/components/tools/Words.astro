@@ -1,0 +1,18 @@
+<div id="words" class="bn">
+  <label for="w-n">সংখ্যা বা টাকার অঙ্ক (বাংলা বা ইংরেজি অঙ্কে)</label>
+  <input id="w-n" inputmode="decimal" value="125300" />
+  <label style="display:flex;gap:8px;align-items:center;font-weight:500"><input id="w-tk" type="checkbox" checked style="width:auto" /> "টাকা মাত্র" যোগ করুন (চেকের জন্য)</label>
+  <div class="out" id="w-out"></div>
+</div>
+<script>
+  import { $, val, copyRow, el } from '../../lib/filetool';
+  import { B99, e99, inBangla, inLakh, inMillion, bnDigits, plainDigits } from '../../lib/words';
+  const run = () => {
+    const raw = plainDigits(val('w-n'));
+    if (!/^\d+(\.\d+)?$/.test(raw) || raw.split('.')[0].length > 15) return $('w-out').replaceChildren(el('div', { className: 'item glass', textContent: 'শুধু সংখ্যা লিখুন (সর্বোচ্চ ১৫ অঙ্ক)' }));
+    const [ip, fp = ''] = raw.split('.'), n = Number(ip), ps = fp ? Number((fp + '0').slice(0, 2)) : 0, tk = $<HTMLInputElement>('w-tk').checked, num = n.toLocaleString('en-IN') + (fp ? '.' + fp : '');
+    const en = (w: string) => w + (tk ? ' Taka' : '') + (ps ? ` and ${e99(ps)} Paisa` : '') + (tk ? ' Only' : '');
+    $('w-out').replaceChildren(...[inBangla(n) + (tk ? ' টাকা' : '') + (ps ? ` ${B99[ps]} পয়সা` : '') + (tk ? ' মাত্র' : ''), en(inLakh(n)), en(inMillion(n)), bnDigits(num), num].map((t) => copyRow(t)));
+  };
+  $('w-n').oninput = $('w-tk').onchange = run; run();
+</script>
