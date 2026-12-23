@@ -51,7 +51,7 @@ WHO says it will update its risk assessment as the investigation continues. Its 
 
 ## What it means for you
 
-For most people, the practical risk is very low. WHO advises against travel or trade restrictions on China based on what is known now. Paul Hunter of the University of East Anglia told the BBC he expects little further spread.
+For people far from the affected area, the risk looks low on current information, though WHO still rates MERS as a moderate global risk. WHO advises against travel or trade restrictions on China based on what is known now. Paul Hunter of the University of East Anglia told the BBC he expects little further spread.
 
 WHO's standing advice for anyone, especially people with long-term illnesses, is to avoid close contact with camels, not to drink raw camel milk, not to eat undercooked camel meat, and to wash hands before and after touching animals. If you develop fever and breathing problems after travel to an area where MERS circulates, tell your doctor where you have been.
 

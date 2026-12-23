@@ -11,7 +11,7 @@ The US Department of Homeland Security (DHS) has told Somali refugees who do not
 
 ![At a glance: Somali Refugees Told to Leave US by Feb 15: What We Know - Idea Bari](/uploads/somali-refugees-us-deportation-order-february-15-at-a-glance.jpg)
 
-The order is one of the broadest actions yet against a single nationality in President Donald Trump's second term, and it is likely to be tested in court before the deadline arrives.
+The order comes in President Donald Trump's second term, during a wider immigration crackdown, and it is likely to be tested in court before the deadline arrives.
 
 ## What exactly did the US announce?
 
