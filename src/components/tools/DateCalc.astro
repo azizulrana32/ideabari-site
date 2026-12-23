@@ -1,0 +1,51 @@
+<div id="dc">
+  <h3>Days between two dates</h3>
+  <div class="lgrid solo"><div><label for="dc-a">From</label><input id="dc-a" type="date" /></div><div><label for="dc-b">To</label><input id="dc-b" type="date" /></div></div>
+  <label class="fcheck"><input id="dc-inc" type="checkbox" /> Count the last day too</label>
+  <p class="fbig" aria-live="polite"><b id="dc-n"></b><span id="dc-ns"></span></p>
+  <div class="out" id="dc-out"></div>
+  <h3>Add or take away days</h3>
+  <div class="lgrid three"><div><label for="dc-s">Start date</label><input id="dc-s" type="date" /></div><div><label for="dc-k">Number</label><input id="dc-k" type="number" value="30" inputmode="numeric" /></div>
+    <div><label for="dc-u">Unit</label><select id="dc-u"><option value="d">Days</option><option value="b">Working days</option><option value="w">Weeks</option><option value="m">Months</option><option value="y">Years</option></select></div></div>
+  <p class="tip">Use a minus sign to go back in time, for example -14.</p>
+  <div class="out" id="dc-res" aria-live="polite"></div>
+  <h3>What counts as a working day</h3>
+  <div class="lgrid solo"><div><label for="dc-we">Weekend</label><select id="dc-we"><option value="6,0">Saturday and Sunday</option><option value="5,6">Friday and Saturday</option><option value="5">Only Friday</option><option value="0">Only Sunday</option><option value="">No weekend</option></select></div>
+    <div><label for="dc-c">Skip national holidays of</label><select id="dc-c"><option value="">None</option><option value="AT">Austria</option><option value="BE">Belgium</option><option value="FR">France</option><option value="DE">Germany</option><option value="IT">Italy</option><option value="NL">Netherlands</option><option value="PL">Poland</option><option value="PT">Portugal</option></select></div></div>
+  <label for="dc-own">Other days off, one date per line</label><textarea id="dc-own" rows="2" placeholder="2027-03-26"></textarea>
+  <p id="dc-note" class="fnote" role="status"></p>
+  <p data-m="days" hidden>days</p><p data-m="day1" hidden>day</p><p data-m="weeks" hidden>Weeks: [w], plus days: [d]</p><p data-m="ymd" hidden>Years: [y], months: [m], days: [d]</p>
+  <p data-m="work" hidden>Working days: [n]</p><p data-m="off" hidden>Weekend days: [w], holidays on other days: [h]</p><p data-m="back" hidden>The second date is before the first one, so the count runs backwards.</p>
+  <p data-m="own" hidden>This line is not a date: [l]. Write it like 2027-03-26.</p><p data-m="big" hidden>Please use a smaller number.</p>
+</div>
+<script>
+  import { $, val, msg, note, el, copyRow } from '../../lib/filetool';
+  import { holidays } from '../../lib/holidays';
+  const D = 864e5, lang = () => document.documentElement.lang || 'en', get = (i: string) => Date.parse(val(i) + 'T00:00:00Z'), iso = (t: number) => new Date(t).toISOString().slice(0, 10);
+  const long = (t: number) => new Intl.DateTimeFormat(lang() === 'en' ? 'en-GB' : lang(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(t);
+  const month = (t: number, n: number) => { const d = new Date(t), last = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + n + 1, 0)).getUTCDate(); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + n, Math.min(d.getUTCDate(), last)); };
+  const rules = () => {
+    const we = val('dc-we') ? val('dc-we').split(',').map(Number) : [], own = new Set<number>(), seen = new Map<number, Set<number>>(), c = val('dc-c'); let bad = '';
+    for (const l of val('dc-own').split(/[\n,;]+/).map((s) => s.trim()).filter(Boolean)) { const t = /^\d{4}-\d\d-\d\d$/.test(l) ? Date.parse(l + 'T00:00:00Z') : NaN; if (isNaN(t) || iso(t) !== l) bad ||= l; else own.add(t); }
+    const hol = (t: number) => { const y = new Date(t).getUTCFullYear(); if (!seen.has(y)) seen.set(y, new Set(holidays(c, y))); return own.has(t) || seen.get(y)!.has(t); };
+    return { bad, week: (t: number) => we.includes(new Date(t).getUTCDay()), hol };
+  };
+  const run = () => {
+    const r = rules(); note('dc-note', r.bad ? msg('own', { l: r.bad }) : '', !!r.bad);
+    let a = get('dc-a'), b = get('dc-b');
+    if (!isNaN(a) && !isNaN(b) && Math.abs(b - a) < D * 400000) {
+      const back = b < a; if (back) [a, b] = [b, a]; const inc = $<HTMLInputElement>('dc-inc').checked ? 1 : 0, end = b + inc * D, n = Math.round((end - a) / D);
+      let m = 0; while (month(a, m + 1) <= end) m++; const left = Math.round((end - month(a, m)) / D); let w = 0, h = 0; for (let t = a; t < end; t += D) if (r.week(t)) w++; else if (r.hol(t)) h++;
+      $('dc-n').textContent = (back ? '−' : '') + n.toLocaleString(lang()); $('dc-ns').textContent = msg(n === 1 ? 'day1' : 'days');
+      $('dc-out').replaceChildren(...[msg('work', { n: (n - w - h).toLocaleString(lang()) }), msg('off', { w, h }), msg('weeks', { w: Math.floor(n / 7), d: n % 7 }), msg('ymd', { y: Math.floor(m / 12), m: m % 12, d: left }), ...(back ? [msg('back')] : [])].map((t) => el('div', { className: 'item glass' }, el('span', { textContent: t }))));
+    }
+    const s = get('dc-s'), k = Math.trunc(+val('dc-k')), u = val('dc-u'); if (isNaN(s) || isNaN(k)) return $('dc-res').replaceChildren();
+    if (Math.abs(k) > { d: 400000, b: 100000, w: 50000, m: 12000, y: 1000 }[u]!) return $('dc-res').replaceChildren(el('div', { className: 'item glass' }, msg('big')));
+    let t = u === 'd' ? s + k * D : u === 'w' ? s + 7 * k * D : u === 'm' ? month(s, k) : u === 'y' ? month(s, 12 * k) : s;
+    if (u === 'b') for (let i = Math.abs(k), guard = 0; i && guard < 1e6; guard++) { t += Math.sign(k) * D; if (!r.week(t) && !r.hol(t)) i--; }
+    $('dc-res').replaceChildren(copyRow(long(t)), copyRow(iso(t)));
+  };
+  const n = new Date(), today = Date.UTC(n.getFullYear(), n.getMonth(), n.getDate());
+  for (const [i, t] of [['dc-a', today], ['dc-b', month(today, 3)], ['dc-s', today]] as const) $<HTMLInputElement>(i).value = iso(t);
+  $('dc').addEventListener('input', run); $('dc').addEventListener('change', run); run();
+</script>

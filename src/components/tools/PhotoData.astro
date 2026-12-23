@@ -1,0 +1,35 @@
+<div id="ex">
+  <label class="fdrop"><input id="ex-file" type="file" accept="image/*,.heic,.heif" multiple /><b>Choose photos</b><span>or drop them here. They stay on your device</span></label>
+  <div id="ex-out" class="out"></div>
+  <button type="button" id="ex-zip" hidden>Download all clean photos (ZIP)</button>
+  <p id="ex-note" class="fnote" role="status"></p>
+  <p data-m="gps" hidden>This photo tells where it was taken: [p]</p><p data-m="map" hidden>Open the place on OpenStreetMap</p><p data-m="nogps" hidden>No location inside.</p><p data-m="none" hidden>No hidden camera data found.</p><p data-m="unsure" hidden>The hidden data of this file could not be read, so it may still hold a location.</p><p data-m="more" hidden>Everything found ([n])</p>
+  <p data-m="dl" hidden>Preview clean photo</p><p data-m="bad" hidden>This file could not be read as a photo.</p><p data-m="heic" hidden>iPhone HEIC files can be read here, but not cleaned. Turn the photo into a JPG first, that removes the data too.</p><p data-m="clean" hidden>Clean copy ready: [a] → [b], same picture quality.</p><p data-m="work" hidden>Working...</p>
+  <p data-m="date" hidden>Taken</p><p data-m="cam" hidden>Camera</p><p data-m="soft" hidden>Software</p><p data-m="who" hidden>Author</p>
+</div>
+<script>
+  import { $, msg, note, el, kb, save, drop, zip } from '../../lib/filetool';
+  import { preview } from '../../lib/preview';
+  import { stripMeta, exifBlock } from '../../lib/stripmeta';
+  let made: { name: string; blob: Blob }[] = [];
+  const text = (v: unknown): string => (v instanceof Date ? (isNaN(+v) ? '' : new Date(+v - v.getTimezoneOffset() * 6e4).toISOString().slice(0, 19).replace('T', ' ')) : v instanceof Uint8Array || ArrayBuffer.isView(v) ? `${(v as Uint8Array).length} bytes` : Array.isArray(v) ? v.map(text).join(', ') : v && typeof v === 'object' ? JSON.stringify(v) : String(v ?? '')).slice(0, 160);
+  drop('ex-file', async (fs) => {
+    note('ex-note', msg('work')); made = []; $('ex-out').replaceChildren(); $('ex-zip').hidden = true; const { parse } = await import('exifr/dist/full.esm.mjs');
+    for (const f of fs) {
+      const box = el('div', { className: 'item glass exbox' }, el('b', { textContent: f.name })); $('ex-out').append(box);
+      try {
+        const buf = await f.arrayBuffer(), clean = stripMeta(buf), opt = { tiff: true, exif: true, gps: true, xmp: true, iptc: true, icc: false, jfif: false, ihdr: false, interop: false, mergeOutput: true, reviveValues: true }, jp = clean?.type === 'image/jpeg' || clean?.type === 'image/png', block = jp ? buf : exifBlock(buf), d: Record<string, unknown> = (block && (await parse(block, opt).catch(() => null))) || {}; delete d.errors; if (!clean && !/hei[cf]/i.test(f.name + f.type)) throw new Error('bad');
+        const lat = d.latitude as number, lon = d.longitude as number, keys = Object.entries(d).filter(([k, v]) => !/^(MakerNote|UserComment)$/.test(k) && text(v)), line = (t: string, bad = false) => box.append(el('span', { textContent: t, className: bad ? 'exbad' : '' }));
+        if (Number.isFinite(lat) && Number.isFinite(lon)) { line('📍 ' + msg('gps', { p: `${lat.toFixed(5)}, ${lon.toFixed(5)}` }), true); box.append(el('a', { href: `https://www.openstreetmap.org/?mlat=${lat.toFixed(5)}&mlon=${lon.toFixed(5)}#map=16/${lat.toFixed(5)}/${lon.toFixed(5)}`, target: '_blank', rel: 'noopener noreferrer', textContent: msg('map') })); } else if (keys.length) line(msg('nogps'));
+        for (const [k, v] of [['date', d.DateTimeOriginal || d.CreateDate], ['cam', [d.Make, d.Model].filter(Boolean).join(' ')], ['soft', d.Software], ['who', d.Artist || d.Copyright]] as const) if (v) line(`${msg(k)}: ${text(v)}`);
+        if (keys.length) { const t = el('div', { className: 'ftable' }, ...keys.map(([k, v]) => el('div', {}, el('span', { textContent: k }), el('span', { textContent: text(v) })))); t.setAttribute('data-no-t', ''); box.append(el('details', { className: 'lhelp' }, el('summary', { textContent: msg('more', { n: keys.length }) }), t)); } else line(msg(clean ? 'none' : 'unsure'), !clean);
+        if (!clean) { line(msg('heic'), true); continue; }
+        const blob = new Blob([clean.data as BlobPart], { type: clean.type }), dot = f.name.lastIndexOf('.'), name = `${dot > 0 ? f.name.slice(0, dot) : f.name}-clean${dot > 0 ? f.name.slice(dot) : ''}`; made.push({ name, blob }); line(msg('clean', { a: kb(f.size), b: kb(blob.size) }));
+        box.append(el('button', { type: 'button', textContent: msg('dl'), onclick: () => preview([{ blob, name }]) }));
+      } catch { box.append(el('span', { className: 'exbad', textContent: msg('bad') })); }
+    }
+    note('ex-note', ''); $('ex-zip').hidden = made.length < 2;
+  });
+  $('ex-zip').onclick = async () => save(await zip(made), 'clean-photos.zip');
+</script>
+<style is:global>.out .item.exbox{display:grid;gap:8px;justify-items:start;justify-content:stretch}.exbox .lhelp{width:100%;margin:0}.exbox .ftable div{justify-content:space-between}.exbox .ftable span:last-child{text-align:right;overflow-wrap:anywhere;min-width:0}.exbad{color:#B3261E;font-weight:600}</style>

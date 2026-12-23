@@ -1,0 +1,51 @@
+<div id="wh">
+  <label for="wh-t">Names, one per line</label>
+  <textarea id="wh-t" rows="6" spellcheck="false">Anna
+Ben
+Carlos
+Dina
+Emil
+Farid</textarea>
+  <canvas id="wh-c" class="fcanvas" width="720" height="720" style="max-width:420px;border:0;background:none;touch-action:auto;cursor:pointer"></canvas>
+  <p class="fbig" aria-live="assertive"><b id="wh-w" data-no-t style="font-size:clamp(28px,6vw,48px);overflow-wrap:anywhere"></b></p>
+  <div class="fbar"><button type="button" id="wh-go">Spin the wheel</button><button type="button" id="wh-out" class="alt" hidden>Take this name off the wheel</button></div>
+  <h3>Split into teams</h3>
+  <div class="lgrid solo"><div><label for="wh-k">How to split</label><select id="wh-k"><option value="t">Number of teams</option><option value="p">People per team</option></select></div><div><label for="wh-n">Number</label><input id="wh-n" type="number" min="1" value="2" inputmode="numeric" /></div></div>
+  <button type="button" id="wh-team">Make teams</button><div class="out" id="wh-teams"></div>
+  <h3>Dice, coin and number</h3>
+  <div class="lgrid three"><div><label for="wh-dn">Dice</label><select id="wh-dn"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div><label for="wh-lo">Number from</label><input id="wh-lo" type="number" value="1" /></div><div><label for="wh-hi">to</label><input id="wh-hi" type="number" value="100" /></div></div>
+  <div class="fbar"><button type="button" id="wh-dice" class="alt">Roll the dice</button><button type="button" id="wh-coin" class="alt">Flip a coin</button><button type="button" id="wh-num" class="alt">Pick a number</button></div>
+  <p class="fbig" aria-live="polite"><b id="wh-r"></b></p>
+  <p id="wh-note" class="fnote" role="status"></p>
+  <p data-m="two" hidden>Please write at least two names.</p><p data-m="team" hidden>Team [n]</p><p data-m="heads" hidden>Heads</p><p data-m="tails" hidden>Tails</p><p data-m="range" hidden>The first number must be smaller than the second one.</p><p data-m="many" hidden>There are more teams than names.</p>
+</div>
+<script>
+  import { $, val, msg, note, copyRow } from '../../lib/filetool';
+  import { rnd, shuffle } from '../../lib/rand';
+  const C = ['#5AA9FF', '#C6F432', '#FF8A8A', '#FFD166', '#9B8CFF', '#5DD39E'], cv = $<HTMLCanvasElement>('wh-c'), x = cv.getContext('2d')!, T = Math.PI * 2; let at = 0, busy = false, won = -1;
+  const names = () => val('wh-t').split('\n').map((s) => s.trim()).filter(Boolean).slice(0, 300);
+  const draw = () => {
+    const l = names(), n = l.length || 1, a = T / n, R = 330; x.clearRect(0, 0, 720, 720); x.save(); x.translate(360, 372); x.lineWidth = n > 60 ? 0.5 : 2; x.strokeStyle = '#17153B';
+    for (let i = 0; i < n; i++) {
+      const s = at + i * a - Math.PI / 2; x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, R, s, s + a); x.closePath(); x.fillStyle = C[n % C.length === 1 && i === n - 1 && n > 1 ? 2 : i % C.length]; x.fill(); x.stroke();
+      if (l[i] && n <= 120) { x.save(); x.rotate(s + a / 2); x.fillStyle = '#17153B'; x.textAlign = 'right'; x.textBaseline = 'middle'; let z = Math.min(34, Math.max(8, a * R * 0.62)); x.font = `600 ${z}px "Hind Siliguri",system-ui,sans-serif`; let t = l[i]; const w = x.measureText(t).width; if (w > 230) { z = Math.max(12, (z * 230) / w); x.font = `600 ${z}px "Hind Siliguri",system-ui,sans-serif`; while (x.measureText(t).width > 230) t = [...t].slice(0, -2).join('') + '…'; } x.fillText(t, R - 16, 0); x.restore(); }
+    }
+    x.beginPath(); x.arc(0, 0, 34, 0, T); x.fillStyle = '#17153B'; x.fill(); x.restore();
+    x.beginPath(); x.moveTo(330, 4); x.lineTo(390, 4); x.lineTo(360, 74); x.closePath(); x.fillStyle = '#17153B'; x.fill();
+  };
+  // The winner is drawn first, then the wheel is turned to that name
+  const spin = () => {
+    const l = names(); if (busy) return; if (l.length < 2) return note('wh-note', msg('two'), true); note('wh-note', ''); busy = true; won = rnd(l.length); $('wh-w').textContent = ''; $('wh-out').hidden = true;
+    const a = T / l.length, from = at % T, to = T * 6 - (won + 0.15 + rnd(700) / 1000) * a, quick = matchMedia('(prefers-reduced-motion: reduce)').matches, ms = quick ? 0 : 4200, t0 = performance.now();
+    const end = () => { if (!busy) return; at = to % T; draw(); busy = false; $('wh-w').textContent = l[won]; $('wh-out').hidden = false; };
+    const step = () => { if (!busy) return; const k = Math.min(1, (performance.now() - t0) / (ms || 1)); at = from + (to - from) * (1 - (1 - k) ** 3); draw(); if (k < 1) requestAnimationFrame(step); else end(); };
+    step(); setTimeout(end, ms + 300); // also ends when the tab is in the background
+  };
+  $('wh-go').onclick = cv.onclick = spin; $('wh-t').oninput = () => { if (busy) return; won = -1; $('wh-w').textContent = ''; $('wh-out').hidden = true; draw(); };
+  $('wh-out').onclick = () => { const l = names(); l.splice(won, 1); $<HTMLTextAreaElement>('wh-t').value = l.join('\n'); $('wh-out').hidden = true; $('wh-w').textContent = ''; draw(); };
+  $('wh-team').onclick = () => { const l = shuffle(names()), k = Math.max(1, Math.floor(+val('wh-n')) || 1); if (l.length < 2) return note('wh-note', msg('two'), true); const n = val('wh-k') === 't' ? k : Math.ceil(l.length / k); if (n > l.length) return note('wh-note', msg('many'), true); note('wh-note', ''); const t: string[][] = Array.from({ length: n }, () => []); l.forEach((p, i) => t[i % n].push(p)); $('wh-teams').replaceChildren(...t.map((p, i) => copyRow(`${msg('team', { n: i + 1 })}: ${p.join(', ')}`))); };
+  $('wh-dice').onclick = () => { const d = Array.from({ length: +val('wh-dn') }, () => rnd(6)); $('wh-r').textContent = d.map((v) => '⚀⚁⚂⚃⚄⚅'[v]).join(' ') + ` = ${d.reduce((s, v) => s + v + 1, 0)}`; };
+  $('wh-coin').onclick = () => { $('wh-r').textContent = msg(rnd(2) ? 'heads' : 'tails'); };
+  $('wh-num').onclick = () => { const a = Math.trunc(+val('wh-lo')), b = Math.trunc(+val('wh-hi')); if (!(a < b) || b - a > 4e9) return note('wh-note', msg('range'), true); note('wh-note', ''); $('wh-r').textContent = (a + rnd(b - a + 1)).toLocaleString(document.documentElement.lang || 'en'); };
+  draw(); document.fonts?.ready.then(draw);
+</script>

@@ -1,0 +1,35 @@
+<div id="co">
+  <label class="fdrop"><input id="co-file" type="file" accept="image/*" /><b>Choose a picture</b><span>then press any spot to read its colour</span></label>
+  <canvas id="co-cv" class="fcanvas" style="cursor:crosshair;touch-action:auto" hidden></canvas>
+  <button type="button" id="co-eye" class="alt" hidden>Pick from anywhere on the screen</button>
+  <div class="out" id="co-one" data-no-t></div>
+  <div id="co-pal" hidden><h3>Main colours of the picture</h3><div class="swatches" id="co-sw"></div></div>
+  <h3>Can people read this text?</h3>
+  <div class="lgrid solo"><div><label for="co-f">Text colour</label><div class="cor"><input id="co-fp" type="color" aria-label="Text colour" /><input id="co-f" value="#17153B" maxlength="7" spellcheck="false" /></div></div><div><label for="co-b">Background colour</label><div class="cor"><input id="co-bp" type="color" aria-label="Background colour" /><input id="co-b" value="#C6F432" maxlength="7" spellcheck="false" /></div></div></div>
+  <div class="cotry" id="co-try"><b>Large text, 24 px</b><span>Normal text, 16 px. The quick brown fox jumps over the lazy dog.</span></div>
+  <p class="fbig" aria-live="polite"><b id="co-r"></b></p><div class="out" id="co-res"></div>
+  <p id="co-note" class="fnote" role="status"></p>
+  <p data-m="bad" hidden>This file could not be opened as a picture.</p><p data-m="hex" hidden>Write a colour like #17153B.</p><p data-m="uset" hidden>Use as text colour</p><p data-m="useb" hidden>Use as background</p>
+  <p data-m="aan" hidden>Normal text, level AA (4.5)</p><p data-m="aal" hidden>Large text, icons and buttons, level AA (3)</p><p data-m="aaan" hidden>Normal text, level AAA (7)</p><p data-m="aaal" hidden>Large text, level AAA (4.5)</p><p data-m="yes" hidden>Pass</p><p data-m="no" hidden>Fail</p>
+</div>
+<script>
+  import { $, val, msg, note, el, drop, loadImage, copyRow, scaled } from '../../lib/filetool';
+  type C = [number, number, number]; const hex = (c: C) => '#' + c.map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase();
+  const read = (s: string): C | null => { let h = s.trim().replace(/^#/, ''); if (/^[0-9a-f]{3}$/i.test(h)) h = h.replace(/./g, '$&$&'); return /^[0-9a-f]{6}$/i.test(h) ? ([0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)) as C) : null; };
+  const lum = (c: C) => { const [r, g, b] = c.map((v) => { const s = v / 255; return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const hsl = ([r, g, b]: C) => { const R = r / 255, G = g / 255, B = b / 255, M = Math.max(R, G, B), m = Math.min(R, G, B), d = M - m, l = (M + m) / 2, s = d ? d / (1 - Math.abs(2 * l - 1)) : 0, h = !d ? 0 : M === R ? ((G - B) / d + 6) % 6 : M === G ? (B - R) / d + 2 : (R - G) / d + 4; return `hsl(${Math.round(h * 60) % 360}, ${Math.round(s * 100)}%, ${Math.round(l * 100)}%)`; };
+  const pick = (c: C) => { const use = (i: string, k: string) => el('button', { type: 'button', textContent: msg(k), onclick: () => { $<HTMLInputElement>(i).value = hex(c); test(); } }); $('co-one').replaceChildren(el('div', { className: 'item glass' }, el('span', { className: 'codot', style: `background:${hex(c)}` }), use('co-f', 'uset'), use('co-b', 'useb')), copyRow(hex(c)), copyRow(`rgb(${c.join(', ')})`), copyRow(hsl(c))); };
+  const test = () => {
+    const f = read(val('co-f')), b = read(val('co-b')); if (!f || !b) { $('co-r').textContent = '–'; $('co-res').replaceChildren(); return note('co-note', msg('hex'), true); } note('co-note', ''); $<HTMLInputElement>('co-fp').value = hex(f).toLowerCase(); $<HTMLInputElement>('co-bp').value = hex(b).toLowerCase();
+    const [hi, lo] = [lum(f), lum(b)].sort((p, q) => q - p), r = (hi + 0.05) / (lo + 0.05); $('co-r').textContent = `${(Math.floor(r * 100) / 100).toFixed(2)} : 1`; $('co-try').style.cssText = `color:${hex(f)};background:${hex(b)}`;
+    $('co-res').replaceChildren(...([['aan', 4.5], ['aal', 3], ['aaan', 7], ['aaal', 4.5]] as const).map(([k, n]) => el('div', { className: 'item glass' }, el('span', { textContent: msg(k) }), el('b', { textContent: (r >= n ? '✓ ' : '✕ ') + msg(r >= n ? 'yes' : 'no'), className: r >= n ? 'cook' : 'exbad' }))));
+  };
+  // Most common colours: the picture is counted in coarse steps, then colours that look alike are skipped
+  const palette = (c: HTMLCanvasElement) => { const k = Math.min(1, 200 / Math.max(c.width, c.height)), s = scaled(c, c.width * k, c.height * k), d = s.getContext('2d')!.getImageData(0, 0, s.width, s.height).data, m = new Map<number, number[]>(); for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 128) continue; const q = ((d[i] >> 4) << 8) | ((d[i + 1] >> 4) << 4) | (d[i + 2] >> 4), e = m.get(q) || [0, 0, 0, 0]; e[0]++; e[1] += d[i]; e[2] += d[i + 1]; e[3] += d[i + 2]; m.set(q, e); } const out: C[] = []; for (const e of [...m.values()].sort((a, b) => b[0] - a[0])) { const p = [1, 2, 3].map((i) => Math.round(e[i] / e[0])) as C; if (out.every((o) => Math.hypot(o[0] - p[0], o[1] - p[1], o[2] - p[2]) > 48)) out.push(p); if (out.length === 8) break; } return out; };
+  const cv = $<HTMLCanvasElement>('co-cv');
+  drop('co-file', async ([f]) => { try { const c = await loadImage(f, 2400); cv.width = c.width; cv.height = c.height; const x = cv.getContext('2d', { willReadFrequently: true })!; x.drawImage(c, 0, 0); cv.hidden = false; note('co-note', ''); const p = palette(c); $('co-pal').hidden = !p.length; $('co-sw').replaceChildren(...p.map((q) => { const b = el('button', { type: 'button', title: hex(q), style: `background:${hex(q)}`, onclick: () => pick(q) }); b.setAttribute('aria-label', hex(q)); return b; })); if (p[0]) pick(p[0]); } catch { note('co-note', msg('bad'), true); } });
+  cv.onclick = (e) => { const r = cv.getBoundingClientRect(), x = Math.min(cv.width - 1, Math.floor(((e.clientX - r.left) / r.width) * cv.width)), y = Math.min(cv.height - 1, Math.floor(((e.clientY - r.top) / r.height) * cv.height)), d = cv.getContext('2d')!.getImageData(x, y, 1, 1).data; pick([d[0], d[1], d[2]]); };
+  if ('EyeDropper' in window) { $('co-eye').hidden = false; $('co-eye').onclick = async () => { try { const c = read((await new (window as any).EyeDropper().open()).sRGBHex); if (c) pick(c); } catch { /* closed with Escape */ } }; }
+  $('co-f').oninput = $('co-b').oninput = test; for (const [p, t] of [['co-fp', 'co-f'], ['co-bp', 'co-b']]) $(p).oninput = () => { $<HTMLInputElement>(t).value = val(p).toUpperCase(); test(); }; test();
+</script>
+<style is:global>.cor{display:flex;gap:8px}.app .cor input[type=color]{width:56px;flex:none;padding:4px;height:50px}.cotry{padding:20px;border-radius:12px;margin-top:16px;border:1px solid var(--line)}.cotry b{display:block;font-size:24px}.codot{width:52px;height:36px;border-radius:8px;border:1px solid var(--line)}.cook{color:#1B7F3B}</style>

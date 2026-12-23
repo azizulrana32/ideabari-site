@@ -20,6 +20,15 @@ import Invoice from '../../components/tools/Invoice.astro';
 import PassportPhoto from '../../components/tools/PassportPhoto.astro';
 import Preview from '../../components/tools/Preview.astro';
 import Bijoy from '../../components/tools/Bijoy.astro';
+import DateCalc from '../../components/tools/DateCalc.astro';
+import TimeZones from '../../components/tools/TimeZones.astro';
+import Vat from '../../components/tools/Vat.astro';
+import Barcode from '../../components/tools/Barcode.astro';
+import PhotoData from '../../components/tools/PhotoData.astro';
+import Diff from '../../components/tools/Diff.astro';
+import Colours from '../../components/tools/Colours.astro';
+import Picker from '../../components/tools/Picker.astro';
+import FileHash from '../../components/tools/FileHash.astro';
 import Words from '../../components/tools/Words.astro';
 import { abs, faqOf, langOf, org } from '../../lib/seo';
 
@@ -74,8 +83,17 @@ const schema = {
         {d.app === 'screenrec' && <ScreenRecorder />}
         {d.app === 'invoice' && <Invoice />}
         {d.app === 'passport' && <PassportPhoto />}
-        {['cardprint', 'passport', 'img2pdf', 'pdfmerge', 'pdfpages', 'invoice', 'imgcompress', 'pdf2img'].includes(d.app) && <Preview />}
+        {['cardprint', 'passport', 'img2pdf', 'pdfmerge', 'pdfpages', 'invoice', 'imgcompress', 'pdf2img', 'photodata'].includes(d.app) && <Preview en={lang === 'en'} />}
         {d.app === 'bijoy' && <Bijoy />}
+        {d.app === 'datecalc' && <DateCalc />}
+        {d.app === 'tz' && <TimeZones />}
+        {d.app === 'vat' && <Vat />}
+        {d.app === 'barcode' && <Barcode />}
+        {d.app === 'photodata' && <PhotoData />}
+        {d.app === 'diff' && <Diff />}
+        {d.app === 'colours' && <Colours />}
+        {d.app === 'picker' && <Picker />}
+        {d.app === 'filehash' && <FileHash />}
         {d.app === 'words' && <Words />}
 
         {d.app === 'titles' && (
@@ -578,6 +596,6 @@ const schema = {
     .swatches{display:flex;flex-wrap:wrap;gap:10px}.app .swatches button{width:44px;height:44px;margin:0;padding:0;border:2px solid var(--line)}.app .swatches button.on{outline:3px solid var(--violet);outline-offset:2px}
     .lgrid>div{min-width:0}.mrow{display:grid;grid-template-columns:1fr 90px 120px 46px;gap:8px;margin-bottom:8px;align-items:end}.app .mrow button{margin:0;padding:0;height:50px}.app .mrow label{margin:0;min-width:0;font-weight:400;font-size:14px;color:var(--muted)}.app .mrow input{color:var(--ink);font-size:16px}
     @media (max-width:640px){.mrow{grid-template-columns:1fr 1fr 46px;padding-bottom:10px;border-bottom:1px solid var(--line)}.mrow .wide{grid-column:1/-1}}
-    @media (max-width:640px){.lgrid.three{grid-template-columns:1fr}.lgrid:has(.fdrop){grid-template-columns:1fr}}
+    @media (max-width:640px){.lgrid.three,.lgrid.solo{grid-template-columns:1fr}.fstats b{font-size:20px;overflow-wrap:anywhere}.fstats div{padding:10px 6px;min-width:0}.lgrid:has(.fdrop){grid-template-columns:1fr}}
   </style>
 </Layout>

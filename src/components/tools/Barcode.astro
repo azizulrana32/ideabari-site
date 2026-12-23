@@ -1,0 +1,30 @@
+<div id="bc">
+  <div class="lgrid solo"><div><label for="bc-k">Type</label><select id="bc-k"><option value="ean13">EAN-13 (shop products)</option><option value="upca">UPC-A (USA and Canada)</option><option value="ean8">EAN-8 (small packs)</option><option value="c128">Code 128 (letters and numbers)</option></select></div><div><label for="bc-t">Number or text</label><input id="bc-t" value="400638133393" autocomplete="off" spellcheck="false" maxlength="60" /></div></div>
+  <div class="lgrid solo"><div><label for="bc-s">Size</label><select id="bc-s"><option value="1">Normal (100%)</option><option value="0.8">Small (80%)</option><option value="1.5">Large (150%)</option><option value="2">Extra large (200%)</option></select></div><div><label for="bc-c">Text under the bars</label><select id="bc-c"><option value="1">Show</option><option value="0">Hide</option></select></div></div>
+  <div id="bc-v" class="bcv" data-no-t></div><p id="bc-note" class="fnote" role="status"></p>
+  <div class="fbar"><button type="button" id="bc-png">Download PNG</button><button type="button" id="bc-svg" class="alt">Download SVG for print</button></div>
+  <p data-m="n" hidden>This type needs [a] digits, or [b] with the check digit. You typed [n].</p><p data-m="digit" hidden>Only digits are allowed in this type.</p><p data-m="chk" hidden>The last digit is wrong. It should be [c], not [d].</p><p data-m="added" hidden>Check digit [c] was added. Full number: [t]. Print size [w] × [h] mm.</p><p data-m="ok" hidden>The number is correct. Print size [w] × [h] mm.</p><p data-m="ready" hidden>Ready. Print size [w] × [h] mm.</p><p data-m="ascii" hidden>Code 128 takes English letters, digits and common signs only.</p><p data-m="none" hidden>Type something first.</p>
+</div>
+<script>
+  import { $, val, msg, note, save, canvasOf, encode } from '../../lib/filetool';
+  import { check, ean13, ean8, code128 } from '../../lib/barcode';
+  type B = { bits: string; label: string; quiet: [number, number]; h: number }; let cur: B | null = null;
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+  const make = (): B | null => {
+    const k = val('bc-k'), t = val('bc-t').trim(); const err = (m: string, v = {}) => { note('bc-note', msg(m, v), true); return null; }; if (!t) return err('none');
+    if (k === 'c128') { if (!/^[\x20-\x7e]+$/.test(t)) return err('ascii'); return { bits: code128(t), label: t, quiet: [10, 10], h: 60 }; }
+    const d = t.replace(/[\s-]/g, ''), n = { ean13: 12, upca: 11, ean8: 7 }[k]!; if (!/^\d+$/.test(d)) return err('digit'); if (d.length !== n && d.length !== n + 1) return err('n', { a: n, b: n + 1, n: d.length });
+    const c = check(d.slice(0, n)); if (d.length > n && d[n] !== c) return err('chk', { c, d: d[n] }); const f = d.slice(0, n) + c; cur = null; added = d.length === n ? c : '';
+    return k === 'ean8' ? { bits: ean8(f), label: `${f.slice(0, 4)} ${f.slice(4)}`, quiet: [7, 7], h: 55 } : k === 'upca' ? { bits: ean13('0' + f), label: `${f[0]} ${f.slice(1, 6)} ${f.slice(6, 11)} ${f[11]}`, quiet: [9, 9], h: 69 } : { bits: ean13(f), label: `${f[0]} ${f.slice(1, 7)} ${f.slice(7)}`, quiet: [11, 7], h: 69 };
+  };
+  let added = ''; const X = 0.33, txt = () => val('bc-c') === '1';
+  const size = (b: B) => { const s = +val('bc-s') * X, w = b.bits.length + b.quiet[0] + b.quiet[1], h = b.h + 4 + (txt() ? 12 : 2); return { s, w, h, mw: +(w * s).toFixed(1), mh: +(h * s).toFixed(1) }; };
+  const svg = (b: B) => { const z = size(b), bars = [...b.bits.matchAll(/1+/g)].map((m) => `M${m.index! + b.quiet[0]} 2h${m[0].length}v${b.h}h-${m[0].length}z`).join(''); return `<svg xmlns="http://www.w3.org/2000/svg" width="${z.mw}mm" height="${z.mh}mm" viewBox="0 0 ${z.w} ${z.h}"><rect width="100%" height="100%" fill="#fff"/><path d="${bars}" fill="#000" shape-rendering="crispEdges"/>${txt() ? `<text x="${b.quiet[0] + b.bits.length / 2}" y="${b.h + 12}" font-family="Arial,Helvetica,sans-serif" font-size="${Math.min(10, (b.bits.length * 1.7) / b.label.length)}" text-anchor="middle" xml:space="preserve">${esc(b.label)}</text>` : ''}</svg>`; };
+  const run = () => { added = ''; cur = null; const b = make(); if (!b) { $('bc-v').replaceChildren(); return; } cur = b; const z = size(b); $('bc-v').innerHTML = svg(b); note('bc-note', msg(added ? 'added' : val('bc-k') === 'c128' ? 'ready' : 'ok', { c: added, t: b.label.replace(/ /g, ''), w: z.mw, h: z.mh })); };
+  for (const i of ['bc-k', 'bc-s', 'bc-c']) $(i).onchange = run; $('bc-t').oninput = run;
+  const name = () => `barcode-${cur!.label.replace(/[^\w-]+/g, '') || 'code'}`;
+  $('bc-svg').onclick = () => { if (cur) save(new Blob([svg(cur)], { type: 'image/svg+xml' }), name() + '.svg'); };
+  $('bc-png').onclick = async () => { if (!cur) return; const b = cur, z = size(b), k = Math.max(4, Math.round((z.s / 25.4) * 600)), { c, x } = canvasOf(z.w * k, z.h * k, '#fff'); x.fillStyle = '#000'; for (const m of b.bits.matchAll(/1+/g)) x.fillRect((m.index! + b.quiet[0]) * k, 2 * k, m[0].length * k, b.h * k); if (txt()) { x.font = `${Math.min(10, (b.bits.length * 1.7) / b.label.length) * k}px Arial,sans-serif`; x.textAlign = 'center'; x.fillText(b.label, (b.quiet[0] + b.bits.length / 2) * k, (b.h + 12) * k); } save(await encode(c, 'image/png'), name() + '.png'); };
+  run();
+</script>
+<style is:global>.bcv{display:grid;place-items:center;min-height:120px;margin:18px 0;padding:14px;background:#fff;border-radius:12px;border:1px solid var(--line)}.bcv svg{max-width:100%;height:auto;min-width:min(260px,90%)}</style>

@@ -1,0 +1,13 @@
+<div id="fh">
+  <label class="fdrop"><input id="fh-file" type="file" /><b>Choose a file</b><span>or drop it here. It is read on your device, not uploaded</span></label>
+  <label for="fh-x">Checksum from the download page (optional)</label><input id="fh-x" class="fmono" spellcheck="false" autocomplete="off" placeholder="paste it here to compare" />
+  <p id="fh-note" class="fnote" role="status"></p><div class="out fmono" id="fh-out" data-no-t></div>
+  <p data-m="work" hidden>Reading [f]...</p><p data-m="big" hidden>This file is too big for the browser. Files up to 1.5 GB work.</p><p data-m="fail" hidden>The file could not be read. It may be too big for this device.</p><p data-m="file" hidden>[f], [kb]</p><p data-m="yes" hidden>✓ Match. The file is the same as the one the checksum was made from ([a]).</p><p data-m="no" hidden>✕ No match. Do not open this file. Download it again from the official page.</p><p data-m="len" hidden>This does not look like a SHA-1, SHA-256, SHA-384 or SHA-512 checksum.</p>
+</div>
+<script>
+  import { $, val, msg, note, drop, kb, copyRow } from '../../lib/filetool';
+  let h: Record<string, string> = {}, info = '';
+  const cmp = () => { const x = val('fh-x').trim().replace(/^sha-?\d+[:=\s]*/i, '').split(/\s+/)[0].toLowerCase(); if (!info) return; if (!x) return note('fh-note', info); const a = { 40: 'SHA-1', 64: 'SHA-256', 96: 'SHA-384', 128: 'SHA-512' }[x.length]; if (!a || !/^[0-9a-f]+$/.test(x)) return note('fh-note', msg('len'), true); note('fh-note', msg(h[a] === x ? 'yes' : 'no', { a }), h[a] !== x); };
+  drop('fh-file', async ([f]) => { h = {}; info = ''; $('fh-out').replaceChildren(); if (f.size > 1.5 * 2 ** 30) return note('fh-note', msg('big'), true); note('fh-note', msg('work', { f: f.name })); try { const b = await f.arrayBuffer(); for (const a of ['SHA-256', 'SHA-1', 'SHA-384', 'SHA-512']) { h[a] = [...new Uint8Array(await crypto.subtle.digest(a, b))].map((v) => v.toString(16).padStart(2, '0')).join(''); const r = copyRow(h[a]); r.querySelector('span')!.prepend(Object.assign(document.createElement('b'), { textContent: a + ' ' })); $('fh-out').append(r); } info = msg('file', { f: f.name, kb: kb(f.size) }); cmp(); } catch { note('fh-note', msg('fail'), true); } });
+  $('fh-x').oninput = cmp;
+</script>

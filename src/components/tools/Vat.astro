@@ -1,0 +1,31 @@
+---
+// Your Europe (European Union), page last checked by the EU on 13 July 2026
+const R = 'AT Austria 20 10 13|BE Belgium 21 6 12|BG Bulgaria 20 9|HR Croatia 25 5 13|CY Cyprus 19 3 5 9|CZ Czechia 21 12|DK Denmark 25|EE Estonia 24 9|FI Finland 25.5 10 13.5|FR France 20 2.1 5.5 10|DE Germany 19 7|EL Greece 24 4 6 13 17|HU Hungary 27 5 18|IE Ireland 23 9 13.5|IT Italy 22 4 5 10|LV Latvia 21 5 12|LT Lithuania 21 5 12|LU Luxembourg 17 3 8|MT Malta 18 5 7|NL Netherlands 21 9|PL Poland 23 5 8|PT Portugal 23 6 13|RO Romania 21 11|SK Slovakia 23 5 19|SI Slovenia 22 5 9.5|ES Spain 21 4 10|SE Sweden 25 6 12'.split('|').map((l) => { const [code, name, ...r] = l.split(' '); return { code, name, r }; });
+---
+<div id="va">
+  <div class="lgrid solo"><div><label for="va-c">Country</label><select id="va-c">{R.map((c) => <option value={c.r.join(',')} selected={c.code === 'DE'}>{c.name}</option>)}<option value="">Another country</option></select></div>
+    <div><label for="va-r">VAT rate (%)</label><select id="va-r"></select><input id="va-own" inputmode="decimal" placeholder="for example 20" aria-label="Own VAT rate" hidden /></div></div>
+  <div class="lgrid solo"><div><label for="va-m">What do you have?</label><select id="va-m"><option value="net">Price without VAT</option><option value="gross">Price with VAT</option><option value="vat">Only the VAT amount</option></select></div><div><label for="va-a">Amount</label><input id="va-a" inputmode="decimal" value="100" /></div></div>
+  <div class="fstats" aria-live="polite"><div><b id="va-n"></b><span>Without VAT</span></div><div><b id="va-v"></b><span>VAT</span></div><div><b id="va-g"></b><span>With VAT</span></div></div>
+  <button type="button" id="va-copy">Copy the three numbers</button>
+  <p id="va-note" class="fnote" role="status"></p>
+  <h3>VAT rates in the European Union</h3>
+  <div style="overflow-x:auto"><table class="emi-t"><thead><tr><th>Country</th><th>Standard</th><th>Reduced</th></tr></thead><tbody>{R.map((c) => <tr><td>{c.name}</td><td>{c.r[0]}%</td><td>{c.r.slice(1).map((x) => x + '%').join(', ') || '–'}</td></tr>)}</tbody></table></div>
+  <p data-m="std" hidden>standard</p><p data-m="red" hidden>reduced</p><p data-m="own" hidden>Own rate</p><p data-m="bad" hidden>Please type a number, for example 1250.50</p><p data-m="copied" hidden>Copied.</p>
+</div>
+<script>
+  import { $, val, msg, note, el } from '../../lib/filetool';
+  // "1.234,56", "1,234.56" and "1234.5" are all read correctly. A single comma or point with exactly three digits after it is a thousands mark only when another mark follows it.
+  const num = (s: string) => { let t = s.replace(/[\s'’]/g, ''); const c = t.lastIndexOf(','), p = t.lastIndexOf('.'); if (c >= 0 && p >= 0) t = c > p ? t.replace(/\./g, '').replace(',', '.') : t.replace(/,/g, ''); else if ((t.match(/,/g) || []).length > 1) t = t.replace(/,/g, ''); else if ((t.match(/\./g) || []).length > 1) t = t.replace(/\./g, ''); else t = t.replace(',', '.'); return /^\d+(\.\d*)?$|^\.\d+$/.test(t) ? +t : NaN; };
+  const cents = (x: number) => Math.round((x + Number.EPSILON * x) * 100) / 100;
+  const rates = () => { const r = val('va-c') ? val('va-c').split(',') : []; $('va-r').replaceChildren(...r.map((x, i) => el('option', { value: x, textContent: `${x}% (${msg(i ? 'red' : 'std')})` })), el('option', { value: 'own', textContent: msg('own') })); run(); };
+  let last = '';
+  const run = () => {
+    const own = val('va-r') === 'own'; $('va-own').hidden = !own; const r = own ? num(val('va-own') || '0') : +val('va-r'), a = num(val('va-a')), m = val('va-m');
+    if (isNaN(a) || isNaN(r) || r > 100 || a > 1e12) { for (const i of ['va-n', 'va-v', 'va-g']) $(i).textContent = '–'; last = ''; return note('va-note', msg('bad'), true); }
+    note('va-note', ''); let n: number, v: number, g: number; if (m === 'net') { n = cents(a); v = cents((n * r) / 100); g = cents(n + v); } else if (m === 'gross') { g = cents(a); n = cents((g * 100) / (100 + r)); v = cents(g - n); } else { v = cents(a); n = r ? cents((v * 100) / r) : 0; g = cents(n + v); }
+    const f = (x: number) => x.toLocaleString(document.documentElement.lang || 'en', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); $('va-n').textContent = f(n); $('va-v').textContent = f(v); $('va-g').textContent = f(g); last = [n, v, g].map((x) => x.toFixed(2)).join('\t');
+  };
+  $('va-c').onchange = rates; $('va-r').onchange = $('va-m').onchange = run; $('va-a').oninput = $('va-own').oninput = run;
+  $('va-copy').onclick = async () => { if (!last) return; await navigator.clipboard.writeText(last); note('va-note', msg('copied')); }; rates();
+</script>

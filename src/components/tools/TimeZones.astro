@@ -1,0 +1,54 @@
+<div id="tz">
+  <div class="lgrid three"><div><label for="tz-d">Date</label><input id="tz-d" type="date" /></div><div><label for="tz-t">Time</label><input id="tz-t" type="time" /></div><div><label for="tz-b">in this city</label><select id="tz-b" data-no-t></select></div></div>
+  <div class="out" id="tz-out" data-no-t></div>
+  <div class="lgrid solo"><div><label for="tz-q">Add a city or time zone</label><input id="tz-q" list="tz-l" placeholder="Berlin, Tokyo, Sao Paulo" autocomplete="off" /><datalist id="tz-l"></datalist></div><div><label>&nbsp;</label><button type="button" id="tz-add" style="margin:0">Add</button></div></div>
+  <h3>Find a time that suits everyone</h3>
+  <p class="tip"><i class="tzk w"></i> 9 to 17, office hours &nbsp; <i class="tzk e"></i> 7 to 9 and 17 to 22 &nbsp; <i class="tzk n"></i> night. Press an hour to choose it.</p>
+  <div class="tzscroll"><div id="tz-g" data-no-t></div></div>
+  <button type="button" id="tz-copy">Copy for an invitation</button>
+  <p id="tz-note" class="fnote" role="status"></p>
+  <p data-m="none" hidden>No time zone with that name. Try a bigger city nearby.</p><p data-m="dup" hidden>That one is already in the list.</p><p data-m="max" hidden>Eight cities are the limit.</p><p data-m="copied" hidden>Copied.</p><p data-m="gap" hidden>The clocks move forward that night, so this time does not exist there. The next real time is used.</p>
+</div>
+<script>
+  import { $, val, msg, note, el } from '../../lib/filetool';
+  const KEY = 'ib-tz', here = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC', all: string[] = (Intl as any).supportedValuesOf?.('timeZone') || ['Europe/London', 'America/New_York', 'Asia/Dhaka', 'Europe/Berlin', 'Asia/Tokyo', 'Australia/Sydney'];
+  const extra: Record<string, string> = { Mumbai: 'Asia/Kolkata', Delhi: 'Asia/Kolkata', Kolkata: 'Asia/Kolkata', Beijing: 'Asia/Shanghai', Munich: 'Europe/Berlin', Frankfurt: 'Europe/Berlin', Hamburg: 'Europe/Berlin', Barcelona: 'Europe/Madrid', Milan: 'Europe/Rome', Geneva: 'Europe/Zurich', Washington: 'America/New_York', Boston: 'America/New_York', Miami: 'America/New_York', Seattle: 'America/Los_Angeles', 'San Francisco': 'America/Los_Angeles', Houston: 'America/Chicago', Dallas: 'America/Chicago', Chattogram: 'Asia/Dhaka', Sylhet: 'Asia/Dhaka', Kyiv: 'Europe/Kiev', 'Abu Dhabi': 'Asia/Dubai', Jeddah: 'Asia/Riyadh', Osaka: 'Asia/Tokyo', Islamabad: 'Asia/Karachi', Edinburgh: 'Europe/London', Manchester: 'Europe/London', UTC: 'UTC' };
+  const city = (z: string) => (z === 'Asia/Calcutta' ? 'Kolkata' : z.split('/').pop()!.replace(/_/g, ' ')), lang = () => document.documentElement.lang || 'en';
+  let zones = [...new Set([here, 'Europe/London', 'America/New_York', 'Asia/Dhaka'])];
+  try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (Array.isArray(s) && s.length) zones = s.filter((z) => { try { new Intl.DateTimeFormat('en', { timeZone: z }); return true; } catch { return false; } }).slice(0, 8); } catch { /* nothing saved */ }
+  if (!zones.length) zones = [here]; let base = zones[0], moved = false;
+  const cache = new Map<string, Intl.DateTimeFormat>();
+  const parts = (t: number, z: string) => { if (!cache.has(z)) cache.set(z, new Intl.DateTimeFormat('en-GB', { timeZone: z, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })); const p = Object.fromEntries(cache.get(z)!.formatToParts(t).map((x) => [x.type, x.value])); return { day: `${p.year}-${p.month}-${p.day}`, h: +p.hour, m: +p.minute, wall: Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute) }; };
+  const offset = (t: number, z: string) => (parts(t, z).wall - Math.floor(t / 6e4) * 6e4) / 6e4;
+  // Clock time in a zone to a real moment. Two tries are needed around the days when the clocks change.
+  const moment = (wall: number, z: string) => { const a = wall - offset(wall, z) * 6e4, b = wall - offset(a, z) * 6e4; return parts(b, z).wall === wall ? b : parts(a, z).wall === wall ? a : Math.max(a, b); };
+  const gmt = (o: number) => `UTC${o < 0 ? '−' : '+'}${Math.floor(Math.abs(o) / 60)}${o % 60 ? ':' + String(Math.abs(o) % 60).padStart(2, '0') : ''}`;
+  const show = (t: number, z: string) => new Intl.DateTimeFormat(lang() === 'en' ? 'en-GB' : lang(), { timeZone: z, hourCycle: 'h23', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(t);
+  const now = () => { const w = Date.parse(`${val('tz-d')}T${val('tz-t') || '12:00'}:00Z`); return isNaN(w) ? null : w; };
+  const draw = () => {
+    $('tz-b').replaceChildren(...zones.map((z) => el('option', { value: z, textContent: city(z), selected: z === base })));
+    const w = now(); if (w === null) return; const t = moment(w, base); note('tz-note', parts(t, base).wall !== w ? msg('gap') : '');
+    $('tz-out').replaceChildren(...zones.map((z) => { const x = el('button', { type: 'button', className: 'alt', textContent: '✕', disabled: zones.length < 2, onclick: () => { zones = zones.filter((q) => q !== z); if (base === z) { const p = parts(t, zones[0]); base = zones[0]; put(p); } keep(); draw(); } }); x.setAttribute('aria-label', `Remove ${city(z)}`); return el('div', { className: 'item glass' }, el('span', {}, el('b', { textContent: city(z) }), ` ${gmt(offset(t, z))}`), el('span', { textContent: show(t, z) }), x); }));
+    const day = Date.parse(val('tz-d') + 'T00:00:00Z'), pick = Math.floor((w - day) / 36e5);
+    $('tz-g').replaceChildren(...zones.map((z) => el('div', { className: 'tzrow' }, el('span', { textContent: city(z) }), ...Array.from({ length: 24 }, (_, i) => { const p = parts(moment(day + i * 36e5, base), z), c = p.h >= 9 && p.h < 17 ? 'w' : p.h >= 7 && p.h < 22 ? 'e' : 'n', b = el('button', { type: 'button', className: c + (i === pick ? ' on' : ''), textContent: `${p.h}${p.m ? ':' + String(p.m).padStart(2, '0') : ''}`, onclick: () => { $<HTMLInputElement>('tz-t').value = `${String(i).padStart(2, '0')}:00`; moved = true; draw(); } }); b.setAttribute('aria-label', `${city(z)} ${p.h}:${String(p.m).padStart(2, '0')}`); return b; }))));
+    const on = $('tz-g').querySelector<HTMLElement>('.on'), sc = $('tz-g').parentElement!; if (on && !moved) sc.scrollLeft = Math.max(0, on.offsetLeft - sc.offsetLeft - sc.clientWidth / 2 - 30); moved = false;
+  };
+  const put = (p: { day: string; h: number; m: number }) => { $<HTMLInputElement>('tz-d').value = p.day; $<HTMLInputElement>('tz-t').value = `${String(p.h).padStart(2, '0')}:${String(p.m).padStart(2, '0')}`; };
+  const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(zones)); } catch { /* private window */ } };
+  $('tz-l').replaceChildren(...[...Object.keys(extra), ...all.filter((z) => z.includes('/')).map(city)].sort().map((c) => el('option', { value: c })));
+  $('tz-add').onclick = () => {
+    const q = val('tz-q').trim().toLowerCase(); if (!q) return; const f = (s: string) => s.toLowerCase(), z = Object.entries(extra).find(([c]) => f(c) === q)?.[1] || all.find((x) => f(city(x)) === q || f(x) === q) || all.find((x) => f(city(x)).startsWith(q));
+    if (!z) return note('tz-note', msg('none'), true); if (zones.includes(z)) return note('tz-note', msg('dup'), true); if (zones.length > 7) return note('tz-note', msg('max'), true);
+    zones.push(z); $<HTMLInputElement>('tz-q').value = ''; keep(); draw();
+  };
+  $('tz-q').onkeydown = (e) => { if (e.key === 'Enter') $('tz-add').click(); };
+  $('tz-b').onchange = () => { const w = now(); const old = base; base = val('tz-b'); if (w !== null) put(parts(moment(w, old), base)); draw(); };
+  $('tz-d').onchange = $('tz-t').onchange = draw;
+  $('tz-copy').onclick = async () => { const w = now(); if (w === null) return; const t = moment(w, base); await navigator.clipboard.writeText(zones.map((z) => `${city(z)}: ${show(t, z)} (${gmt(offset(t, z))})`).join('\n')); note('tz-note', msg('copied')); };
+  put(parts(Math.ceil(Date.now() / 36e5) * 36e5, base)); draw();
+</script>
+<style is:global>
+  .tzk{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;border:1px solid var(--line)}.tzk.w,.app .tzrow button.w{background:#BFF0CF}.tzk.e,.app .tzrow button.e{background:#FFE9A8}.tzk.n,.app .tzrow button.n{background:#C9C7E6}
+  .tzscroll{overflow-x:auto;margin:10px 0;padding:4px 2px}.tzrow{display:grid;grid-template-columns:104px repeat(24,34px);gap:3px;margin-bottom:4px;align-items:center;width:max-content}.tzrow span{position:sticky;left:0;background:#F4F3FA;font-size:13px;font-weight:600;padding:6px;border-radius:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .app .tzrow button{margin:0;padding:8px 0;font-size:12px;color:var(--ink);border-radius:7px;overflow:hidden}.app .tzrow button.on{outline:3px solid var(--ink);outline-offset:-1px}
+</style>
