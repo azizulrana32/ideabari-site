@@ -2,7 +2,8 @@
 // Small cartoon pictures for the tool boxes: what goes in → what comes out. All drawn here, 48 × 48 each.
 const I = '#17153B', R = '#FF6B6B', B = '#5AA9FF', G = '#5DD39E', Y = '#FFD166', L = '#C6F432', V = '#9B8CFF', S = '#FFD9B8', W = '#fff', P = '#EDEBFF';
 const face = (x: number, y: number, s = 1) => `<g fill="${I}" stroke="none"><circle cx="${x - 4 * s}" cy="${y}" r="${1.5 * s}"/><circle cx="${x + 4 * s}" cy="${y}" r="${1.5 * s}"/></g><path d="M${x - 2.6 * s} ${y + 3 * s}q${2.6 * s} ${2.8 * s} ${5.2 * s} 0" fill="none" stroke-width="1.6"/>`;
-const t = (s: string, x: number, y: number, z = 11, c = I) => `<text x="${x}" y="${y}" font-size="${z}" fill="${c}" stroke="none" text-anchor="middle" font-weight="800">${s}</text>`;
+// Bangla words here change with the visitor's language: data-a is the word (src/i18n/art.ts), data-w the room it has
+const t = (s: string, x: number, y: number, z = 11, c = I, w = 25) => `<text${/[\u0980-\u09f2]/.test(s) ? ` data-a="${s}" data-w="${w}"` : ''} x="${x}" y="${y}" font-size="${z}" fill="${c}" stroke="none" text-anchor="middle" font-weight="800">${s}</text>`;
 const box = (x: number, y: number, w: number, h: number, f = W, r = 3) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`;
 const lines = (x: number, y: number, w: number, n: number, gap = 5) => Array.from({ length: n }, (_, i) => `<path d="M${x} ${y + i * gap}h${i === n - 1 ? w * 0.6 : w}" stroke-width="1.8"/>`).join('');
 const view = (x: number, y: number, w: number, h: number) => `${box(x, y, w, h, B)}<circle cx="${x + w * 0.74}" cy="${y + h * 0.28}" r="${h * 0.12}" fill="${Y}" stroke="none"/><path d="M${x + 1} ${y + h - 1}l${w * 0.32} ${-h * 0.5} ${w * 0.22} ${h * 0.28} ${w * 0.16} ${-h * 0.16} ${w * 0.26} ${h * 0.38}z" fill="${G}" stroke-width="1.6"/>`;
@@ -27,7 +28,7 @@ const g: Record<string, string> = {
   man: `${box(8, 4, 32, 40, P)}${man(24, 21, 0.9)}`, men: `${box(8, 4, 32, 41)}${mini}`,
   form: `${box(7, 3, 34, 42)}${box(11, 8, 12, 14, P, 1)}${man(17, 14, 0.32)}${lines(27, 11, 10, 3)}<path d="M12 36c4-7 6 5 9-1s4 3 7 0" fill="none" stroke="#3B5BDB"/>`,
   avg: `${sheet(P)}${t('Avg', 23, 30, 13)}`, ami: `${sheet(L)}${t('আমি', 24.5, 30, 10.5)}`,
-  num: `${box(4, 12, 40, 24, W, 6)}${t('১২৫', 24, 30, 16)}`, kothay: `${sheet()}${t('এক শত', 24.5, 25, 7)}${t('পঁচিশ', 24.5, 35, 7)}`,
+  num: `${box(4, 12, 40, 24, W, 6)}${t('১২৫', 24, 30, 16, I, 36)}`, kothay: `${sheet()}${t('এক শত', 24.5, 25, 7.5)}${t('পঁচিশ', 24.5, 35, 7)}`,
   aa: `${sheet()}${t('Aa', 24, 24, 14)}${lines(15, 31, 18, 2)}`, count: `${box(4, 12, 40, 24, L, 6)}${t('280', 24, 30, 16)}`,
   cal: cal('23'), week: cal('W52'), bcal: cal('৮'), clock: `<circle cx="24" cy="24" r="19" fill="${W}"/><path d="M24 12v12l8 5" fill="none"/>`,
   cake: `<path d="M24 5v8"/><path d="M24 2c3 4 0 5 0 5s-3-1 0-5z" fill="${R}"/>${box(8, 25, 32, 17, V)}<path d="M8 27v-8a6 6 0 0 1 6-6h20a6 6 0 0 1 6 6v8c-4 5-7-2-11 2-3 3-7 3-10 0-4-4-7 3-11-2z" fill="${W}"/>${face(24, 34)}`,
@@ -55,7 +56,7 @@ const g: Record<string, string> = {
   list: `${sheet()}${[17, 26, 35].map((y, i) => `<circle cx="17" cy="${y}" r="2.6" fill="${[R, B, Y][i]}"/><path d="M23 ${y}h10" stroke="#9B96C9"/>`).join('')}`,
   wheel: `<circle cx="24" cy="26" r="19" fill="${Y}"/><path d="M24 26V7a19 19 0 0 1 16.5 28.5z" fill="${R}"/><path d="M24 26l16.5 9.5a19 19 0 0 1-33 0z" fill="${B}"/><circle cx="24" cy="26" r="4" fill="${W}"/><path d="M19 1h10l-5 9z" fill="${I}"/>`,
   file: `${sheet()}<path d="M24 17v13m-6-6l6 7 6-7M16 37h16" fill="none" stroke-width="3"/>`, shield: `<path d="M24 4l17 6v13c0 11-8 18-17 21C15 41 7 34 7 23V10z" fill="${G}"/><path d="M16 24l6 6 11-12" fill="none" stroke-width="4"/>`,
-  roman: `${box(3, 11, 42, 26, W, 6)}${t('ami', 24, 29, 15)}`, bangla: `${box(3, 11, 42, 26, L, 6)}${t('আমি', 24, 30, 15)}`, ka: `${sheet()}${t('ক খ', 24, 24, 12)}${lines(15, 31, 18, 2)}`, bnnum: `${box(4, 12, 40, 24, L, 6)}${t('২৫০', 24, 30, 16)}`,
+  roman: `${box(3, 11, 42, 26, W, 6)}${t('ami', 24, 29, 15)}`, bangla: `${box(3, 11, 42, 26, L, 6)}${t('আমি ', 24, 30, 15, I, 37)}`, ka: `${sheet()}${t('ক খ', 24, 24, 12)}${lines(15, 31, 18, 2)}`, bnnum: `${box(4, 12, 40, 24, L, 6)}${t('২৫০', 24, 30, 16, I, 36)}`,
   bigpdf: `<g transform="translate(3 -2) scale(.86)">${pdf()}</g>${t("MB", 23, 47, 11)}`, smallpdf: `<g transform="translate(12 10) scale(.6)">${pdf()}</g>${t('KB', 24, 47, 10)}`,
   signed: `${sheet()}${lines(15, 17, 18, 2)}<path d="M14 35c4-9 6 5 9-2s4 3 9-1" fill="none" stroke="#3B5BDB" stroke-width="2.4"/><path d="M33 34L44 17l3 2-11 17-4 2z" fill="${Y}"/>`,
   logopic: `${view(3, 9, 42, 30)}<circle cx="36" cy="31" r="6.5" fill="${L}"/><path d="M36 27l1.3 2.7 3 .4-2.2 2 .6 3-2.7-1.5-2.7 1.5.6-3-2.2-2 3-.4z" fill="${I}" stroke="none"/>`,

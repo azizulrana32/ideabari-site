@@ -6,7 +6,8 @@ import ui from '../../src/i18n/ui.json';
 const MODEL = '@cf/google/gemma-4-26b-a4b-it';
 const bnRe = /[ঀ-৿]/g;
 const isBn = (s) => (s.match(bnRe) || []).length > (s.match(/[A-Za-z]/g) || []).length;
-const digits = (s) => s.replace(/[\u09E6-\u09EF]/g, (d) => d.charCodeAt(0) - 0x09E6);
+// Bangla digits, and the letters that name a side in a drawing (ক, খ, গ → A, B, C), before the model sees them
+const digits = (s) => s.replace(/[\u09E6-\u09EF]/g, (d) => d.charCodeAt(0) - 0x09E6).replace(/(?<![\p{L}\p{M}\d])[ক-ঙ](?![\p{L}\p{M}])/gu, (c) => 'ABCDE'['কখগঘঙ'.indexOf(c)]);
 // Bangla left inside another language's text (the Bangla brand name is fine)
 // (the taka sign is in the Bangla block too, but belongs in every language)
 const hasBn = (s) => /[\u0980-\u09F2\u09F4-\u09FF]/.test(s);

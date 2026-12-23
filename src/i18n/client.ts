@@ -1,3 +1,5 @@
+import { drawWords } from './art';
+
 type Lang = { flag: string; name: string; cc: string; note: string; orig: string; busy: string; fail: string };
 
 const bot = /bot|crawl|spider|slurp|lighthouse|headless|preview|facebookexternalhit/i;
@@ -51,6 +53,8 @@ export function startI18n(langs: Record<string, Lang>) {
   const header = document.querySelector('header.top')!;
   const menu = document.getElementById('menu')!;
   const blocks = [...document.querySelectorAll('[data-t]')].map((el) => ({ el, i: el.getAttribute('data-t')!, html: el.innerHTML, cur: el.innerHTML }));
+  // sample text in empty fields
+  const hints = [...document.querySelectorAll<HTMLInputElement>('[data-tp]')].map((el) => ({ el, i: el.getAttribute('data-tp')!, was: el.placeholder }));
   const title = document.title;
   const pageLang = document.documentElement.lang;
   let run = 0;
@@ -73,6 +77,8 @@ export function startI18n(langs: Record<string, Lang>) {
 
   const reset = () => {
     for (const b of blocks) if (b.el.innerHTML === b.cur && b.cur !== b.html) { b.el.innerHTML = b.html; b.cur = b.el.innerHTML; }
+    for (const h of hints) h.el.placeholder = h.was;
+    drawWords('');
     document.title = title;
     document.documentElement.lang = pageLang;
     document.body.dir = 'ltr';
@@ -106,7 +112,9 @@ export function startI18n(langs: Record<string, Lang>) {
           fill(b.el, b.html, tr); b.cur = b.el.innerHTML;
           if (b.el.closest('main')) changed = true;
         }
-        if (!byId.has(i)) document.title = tr;
+        const hint = hints.filter((h) => h.i === i);
+        for (const h of hint) h.el.placeholder = tr.replace(/<\/?\d+\/?>/g, '');
+        if (!byId.has(i) && !hint.length) document.title = tr;
       }
       fit();
     };
@@ -123,6 +131,7 @@ export function startI18n(langs: Record<string, Lang>) {
       }
       if (!r.ok || !r.body) return end(L.fail);
       document.documentElement.lang = lang;
+      drawWords(lang);
       document.body.dir = lang === 'ar' ? 'rtl' : 'ltr';
       const rd = r.body.pipeThrough(new TextDecoderStream()).getReader();
       let buf = '', failed = 0;

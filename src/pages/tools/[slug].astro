@@ -189,7 +189,7 @@ const schema = {
               </div>
 
               <div data-for="quad" hidden>
-                <svg viewBox="-10 0 275 150" class="lsvg" aria-hidden="true"><polygon points="40,25 205,15 220,125 25,135" /><line x1="40" y1="25" x2="220" y2="125" class="dg" /><text x="122" y="12">ক (উত্তর)</text><text x="240" y="72">খ (পূর্ব)</text><text x="122" y="148">গ (দক্ষিণ)</text><text x="14" y="82">ঘ</text><text x="118" y="68" class="dt">ঙ কোণাকুণি</text></svg>
+                <svg viewBox="-10 0 275 150" class="lsvg" aria-hidden="true"><polygon points="40,25 205,15 220,125 25,135" /><line x1="40" y1="25" x2="220" y2="125" class="dg" /><text x="122" y="12">ক (উত্তর)</text><text x="240" y="72">খ (পূর্ব)</text><text x="122" y="148">গ (দক্ষিণ)</text><text data-a="ঘ" x="14" y="82">ঘ</text><text x="118" y="68" class="dt">ঙ কোণাকুণি</text></svg>
                 <p class="tip"><b>কীভাবে মাপবেন:</b> এক কোণা থেকে পাশের কোণা পর্যন্ত আইল বরাবর মাপুন। এভাবে চার দিকের চারটা মাপ নিন (ক, খ, গ, ঘ)। তারপর ক আর ঘ যেখানে মিলেছে সেই কোণা থেকে জমির ভেতর দিয়ে আড়াআড়ি উল্টো দিকের কোণা (খ আর গ যেখানে মিলেছে) পর্যন্ত মাপুন। এটাই কোণাকুণি (ঙ), ছবিতে ফোঁটা ফোঁটা দাগ। দিক না জানলে যেকোনো পাশকে ক ধরে ঘড়ির কাঁটার দিকে ঘুরুন।</p>
                 <div class="lgrid">
                   <div><label for="qd-a">ক: উত্তরের বাহু</label><input id="qd-a" type="number" min="0" step="any" inputmode="decimal" /></div>
@@ -201,7 +201,7 @@ const schema = {
               </div>
 
               <div data-for="tri" hidden>
-                <svg viewBox="0 0 240 140" class="lsvg" aria-hidden="true"><polygon points="30,120 210,120 80,20" /><text x="120" y="136">ক</text><text x="152" y="66">খ</text><text x="38" y="66">গ</text></svg>
+                <svg viewBox="0 0 240 140" class="lsvg" aria-hidden="true"><polygon points="30,120 210,120 80,20" /><text data-a="ক" x="120" y="136">ক</text><text data-a="খ" x="152" y="66">খ</text><text data-a="গ" x="38" y="66">গ</text></svg>
                 <p class="tip"><b>কীভাবে মাপবেন:</b> জায়গাটার তিনটা কোণা খুঁজুন। প্রথম কোণা থেকে দ্বিতীয় কোণা (ক), দ্বিতীয় থেকে তৃতীয় (খ), আর তৃতীয় থেকে আবার প্রথম কোণা (গ) পর্যন্ত সোজা মাপুন। উচ্চতা বা লম্ব লাগবে না।</p>
                 <div class="lgrid">
                   <div><label for="t-a">ক: প্রথম বাহু</label><input id="t-a" type="number" min="0" step="any" inputmode="decimal" /></div>

@@ -6,11 +6,14 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse, renderSync, ELEMENT_NODE, TEXT_NODE } from 'ultrahtml';
 
-const SKIP = new Set(['script', 'style', 'svg', 'iframe', 'pre', 'textarea', 'select', 'noscript', 'head', 'template']);
+const SKIP = new Set(['script', 'style', 'iframe', 'pre', 'textarea', 'noscript', 'head', 'template']);
 const INLINE = new Set(['a', 'b', 'strong', 'em', 'i', 'small', 'br', 'span', 'mark', 'u', 'sup', 'sub', 'code']);
 const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", nbsp: ' ' };
 const decode = (s) => s.replace(/&(#x[0-9a-f]+|#\d+|\w+);/gi, (m, e) => ENT[e] ?? (e[0] === '#' ? String.fromCodePoint(e[1] === 'x' ? parseInt(e.slice(2), 16) : +e.slice(1)) : m));
-const hasWords = (s) => /\p{L}{2}/u.test(s);
+// Bangla vowel signs are marks, not letters, and stand between the letters: "গ্রেড", "কোন"
+const hasWords = (s) => /\p{L}\p{M}*\p{L}/u.test(s);
+// Codes, links and sample numbers in menus and empty fields stay as they are: "USD", "DE89 3704"
+const prose = (s) => hasWords(s) && /[\p{Ll}\p{Lo}]/u.test(s) && !/https?:|www\.|@/.test(s);
 const simple = (n) => n.children.every((c) => c.type !== ELEMENT_NODE || (INLINE.has(c.name) && !('id' in c.attributes) && simple(c)));
 
 function flat(node, st) {
@@ -31,7 +34,10 @@ export function extract(html) {
   const walk = (n) => {
     if (n.type === ELEMENT_NODE) {
       if (n.name === 'title' && hasWords(flat(n, { n: 0 }))) return;
+      const ph = n.attributes.placeholder;
+      if (ph && prose(decode(ph)) && !('data-no-t' in n.attributes || 'translate' in n.attributes)) n.attributes['data-tp'] = add(decode(ph).replace(/\s+/g, ' ').trim());
       if (SKIP.has(n.name) || 'data-no-t' in n.attributes || 'translate' in n.attributes) return;
+      if (n.name === 'option' && !prose(flat(n, { n: 0 }))) return;
       const own = n.children.some((c) => c.type === TEXT_NODE && hasWords(decode(c.value)));
       if (own && simple(n) && !('id' in n.attributes && n.children.length === 0)) { n.attributes['data-t'] = add(flat(n, { n: 0 }).trim()); return; }
       if (own) {
