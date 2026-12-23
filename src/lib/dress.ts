@@ -3,7 +3,7 @@ import { canvasOf } from './filetool';
 import type { Face, P } from './face';
 import { wear, type Wear } from './suits';
 const cache = new Map<string, Promise<HTMLImageElement[]>>();
-const svgs = (w: Wear) => { const k = JSON.stringify(w); if (!cache.has(k)) { const g = wear(w); cache.set(k, Promise.all([g.back, g.front].map(async (s) => { const i = new Image(); i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s); await i.decode(); return i; }))); } return cache.get(k)!; };
+const svgs = (w: Wear, fit = 160) => { const k = JSON.stringify(w) + fit; if (!cache.has(k)) { const g = wear(w, fit); cache.set(k, Promise.all([g.back, g.front].map(async (s) => { const i = new Image(); i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s); await i.decode(); return i; }))); } return cache.get(k)!; };
 export const thumb = (w: Wear) => svgs(w);
 const lum = (r: number, g: number, b: number) => 0.3 * r + 0.59 * g + 0.11 * b;
 // Blur by making it small and large again: Safari has no canvas filter
@@ -27,13 +27,13 @@ export function draped(s: Stage) {
   return (side(3, -1) + side(13, 1)) / 2;
 }
 export async function dress(s: Stage, w: Wear, up = 0, size = 1) {
-  const [back, front] = await svgs(w), { width: W, height: H } = s.c, p = s.p, F = s.w, cx = (p[8][0] * 2 + p[27][0]) / 3, chin = p[8][1], src = s.c.getContext('2d')!.getImageData(0, 0, W, H), d = src.data;
+  const p = s.p, F = s.w, half = Math.min(0.375, Math.max(0.33, (p[12][0] - p[4][0]) / 2 / F - 0.02)), [back, front] = await svgs(w, Math.round(((half + 0.035) * 400) / 1.02 / 4) * 4), { width: W, height: H } = s.c, cx = (p[8][0] * 2 + p[27][0]) / 3, chin = p[8][1], src = s.c.getContext('2d')!.getImageData(0, 0, W, H), d = src.data;
   const at = (x: number, y: number) => (Math.min(H - 1, Math.max(0, Math.round(y))) * W + Math.min(W - 1, Math.max(0, Math.round(x)))) * 4;
   // Skin colour from both cheeks, middle value of many samples
   const pick = (pts: P[], r: number) => { const v: number[][] = []; for (const [x, y] of pts) for (let j = -r; j <= r; j += 2) for (let i = -r; i <= r; i += 2) { const q = at(x + i, y + j); if (d[q + 3] > 250) v.push([d[q], d[q + 1], d[q + 2]]); } v.sort((a, b) => lum(a[0], a[1], a[2]) - lum(b[0], b[1], b[2])); return v; };
   const R = Math.round(F * 0.05), cheeks = pick([[(p[1][0] + p[31][0]) / 2, p[30][1]], [(p[15][0] + p[35][0]) / 2, p[30][1]]], R), skin = cheeks.length ? cheeks[cheeks.length >> 1] : [190, 145, 115], sl = lum(skin[0], skin[1], skin[2]);
   // Hair is dark and nearly grey; skin in shadow is dark too, but keeps its colour
-  const sat = (r: number, b: number) => (r - b) / (r || 1), ss = sat(skin[0], skin[2]), hairy = (o: number) => { const l = lum(d[o], d[o + 1], d[o + 2]); return d[o + 3] > 90 && (l < sl * 0.34 || (l < sl * 0.62 && sat(d[o], d[o + 2]) < ss * 0.75)); };
+  const sat = (r: number, b: number) => (r - b) / (r || 1), ss = sat(skin[0], skin[2]), hairy = (o: number) => { const l = lum(d[o], d[o + 1], d[o + 2]); return d[o + 3] > 200 && (l < sl * 0.34 || (l < sl * 0.62 && sat(d[o], d[o + 2]) < ss * 0.75)); };
   let dark = 0, seenPix = 0, br = 0, bg = 0, bb = 0; for (let y = chin - F * 0.06; y < chin + F * 0.12; y += 2) for (let x = cx - F * 0.18; x < cx + F * 0.18; x += 2) { const o = at(x, y); seenPix++; if (hairy(o)) { dark++; br += d[o]; bg += d[o + 1]; bb += d[o + 2]; } }
   const beard = dark > seenPix * 0.35 ? [br / dark, bg / dark, bb / dark] : null;
   // Beard: dark points joined to the jaw, not far below it. Its thin ends stay see-through
@@ -51,13 +51,14 @@ export async function dress(s: Stage, w: Wear, up = 0, size = 1) {
   top.x.putImageData(tm, 0, 0);
   // Head: everything above the jaw line
   const jaw = canvasOf(W, H); jaw.x.beginPath(); jaw.x.moveTo(0, 0); jaw.x.lineTo(0, (p[3][1] + p[4][1]) / 2); jaw.x.lineTo(p[3][0], (p[3][1] + p[4][1]) / 2); for (let i = 3; i <= 13; i++) jaw.x.lineTo(p[i][0], p[i][1]); jaw.x.lineTo(p[13][0], (p[13][1] + p[12][1]) / 2); jaw.x.lineTo(W, (p[13][1] + p[12][1]) / 2); jaw.x.lineTo(W, 0); jaw.x.fill();
+  for (const [i, dir] of [[4, -1], [12, 1]]) { const lowY = (p[i][1] + p[i + dir * -1][1]) / 2, y0 = (p[3][1] + p[4][1]) / 2 - F * 0.03; jaw.x.fillRect(dir < 0 ? p[i][0] - F * 0.13 : p[i][0] - F * 0.02, y0, F * 0.15, lowY - y0); }
   const edge = Math.max(1, F * 0.006); const head = cutBy(s.c, soft(jaw.c, edge)); const hx = head.getContext('2d')!; hx.globalCompositeOperation = 'source-over'; hx.drawImage(top.c, 0, 0);
   // Neck: the photo's own skin where there is skin, otherwise the cheek colour with the shadow of the chin
   const nk = canvasOf(W, H), keep = canvasOf(W, H), im = keep.x.createImageData(W, H), y1 = Math.round(p[5][1] - F * 0.1), y2 = Math.min(H, Math.round(chin + F * 0.75));
   for (let y = y1; y < y2; y++) for (let x = Math.round(cx - F * 0.45); x < cx + F * 0.45; x++) { const o = at(x, y), l = lum(d[o], d[o + 1], d[o + 2]) || 1, e = Math.abs(d[o] / l - skin[0] / sl) + Math.abs(d[o + 2] / l - skin[2] / sl); if (d[o + 3] > 200 && l > sl * 0.42 && l < sl * 1.25 && e < 0.2) im.data[o + 3] = 255; }
   keep.x.putImageData(im, 0, 0);
   const tone = (k: number) => `rgb(${skin.map((v, i) => Math.round(v * k * (i ? 0.97 : 1))).join(',')})`, g = nk.x.createLinearGradient(0, y1, 0, y2); g.addColorStop(0, tone(0.6)); g.addColorStop(0.45, tone(0.7)); g.addColorStop(1, tone(0.86)); nk.x.fillStyle = g;
-  const hw = Math.min(0.41 * F, (p[12][0] - p[4][0]) / 2 + F * 0.01); nk.x.beginPath(); nk.x.moveTo(cx - hw, y1); nk.x.quadraticCurveTo(cx - hw * 0.93, chin + F * 0.1, cx - hw * 1.08, y2); nk.x.lineTo(cx + hw * 1.08, y2); nk.x.quadraticCurveTo(cx + hw * 0.93, chin + F * 0.1, cx + hw, y1); nk.x.fill();
+  const hw = half * F; nk.x.beginPath(); nk.x.moveTo(cx - hw, y1); nk.x.quadraticCurveTo(cx - hw * 0.93, chin + F * 0.1, cx - hw * 1.08, y2); nk.x.lineTo(cx + hw * 1.08, y2); nk.x.quadraticCurveTo(cx + hw * 0.93, chin + F * 0.1, cx + hw, y1); nk.x.fill();
   nk.x.globalCompositeOperation = 'source-atop'; const side = nk.x.createLinearGradient(cx - hw, 0, cx + hw, 0); side.addColorStop(0, 'rgba(40,18,10,.4)'); side.addColorStop(0.3, 'rgba(40,18,10,0)'); side.addColorStop(0.7, 'rgba(40,18,10,0)'); side.addColorStop(1, 'rgba(40,18,10,.4)'); nk.x.fillStyle = side; nk.x.fillRect(0, y1, W, y2 - y1);
   nk.x.drawImage(cutBy(s.c, soft(keep.c, F * 0.02)), 0, 0);
   const out = canvasOf(W, H), z = (F / 400) * 1.02 * size, gx = cx - 800 * z, gy = chin + F * (0.27 - up) - 404 * z, dw = 1600 * z, dh = 1500 * z; out.x.imageSmoothingQuality = 'high';

@@ -52,3 +52,15 @@ export function hints(c: HTMLCanvasElement, f: Face) {
   const m = Math.max(4, s / (d.length / 4)), bx = Math.max(0, Math.round(f.p[27][0] - 1.25 * f.w)), by = Math.max(0, Math.round(f.p[27][1] - 1.4 * f.w)), look: [number, number, number, number] = [bx, by, Math.min(c.width - bx, Math.round(2.5 * f.w)), Math.min(c.height - by, Math.round(2.9 * f.w))];
   return { gain: m < 105 ? Math.min(4, 120 / m) : 1, look: [look] };
 }
+/** A white cap (or grey hair) before a white wall: the model misses it, the small difference in colour shows it */
+export function keepCap(cut: HTMLCanvasElement, photo: HTMLCanvasElement, f: Face) {
+  const F = f.w, cx = f.p[27][0], y1 = Math.min(cut.height, Math.round(f.p[27][1] - F * 0.12)), x0 = Math.max(0, Math.round(cx - F)), y0 = Math.max(0, Math.round(y1 - 1.25 * F)), w = Math.min(cut.width, Math.round(cx + F)) - x0, h = y1 - y0; if (w < 20 || h < 20) return cut;
+  const g = cut.getContext('2d')!, a = g.getImageData(x0, y0, w, h), b = photo.getContext('2d')!.getImageData(x0, y0, w, h).data, inn = (x: number, y: number) => { const u = (x + x0 - cx) / (F * 0.6), v = (h - y) / (F * 0.98); return u * u + v * v < 1; };
+  // The wall: its colour and how even it is
+  let n = 0; const m = [0, 0, 0], q = [0, 0, 0]; for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) { const o = (y * w + x) * 4; if (a.data[o + 3] > 5 || inn(x, y)) continue; n++; for (let k = 0; k < 3; k++) { m[k] += b[o + k]; q[k] += b[o + k] ** 2; } }
+  if (n < 60) return cut; for (let k = 0; k < 3; k++) { m[k] /= n; q[k] = Math.sqrt(Math.max(0, q[k] / n - m[k] ** 2)); } const sd = Math.max(...q); if (sd > 9 || Math.min(...m) < 200) return cut;
+  const lim = Math.max(4, sd * 2.5), hit = canvasOf(w, h), hi = hit.x.createImageData(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const o = (y * w + x) * 4; if (inn(x, y) && (a.data[o + 3] > 200 || Math.max(Math.abs(b[o] - m[0]), Math.abs(b[o + 1] - m[1]), Math.abs(b[o + 2] - m[2])) > lim)) hi.data[o + 3] = 255; }
+  hit.x.putImageData(hi, 0, 0); const near = (c: HTMLCanvasElement, r: number) => { const s = scaled(c, Math.max(2, w / r), Math.max(2, h / r)), t = canvasOf(w, h); t.x.imageSmoothingQuality = 'high'; t.x.drawImage(s, 0, 0, w, h); return t; };
+  const d = near(hit.c, Math.max(2, F * 0.045)).x.getImageData(0, 0, w, h).data, full = canvasOf(w, h); let rows = 0; for (let y = 0; y < h; y++) { let l = 0, r = w - 1; while (l < w && d[(y * w + l) * 4 + 3] < 95) l++; while (r > l && d[(y * w + r) * 4 + 3] < 95) r--; if (r - l > F * 0.12) { full.x.fillRect(l, y, r - l, 1); rows++; } } if (rows < 4) return cut;
+  const e = near(full.c, Math.max(1.5, F * 0.02)).x.getImageData(0, 0, w, h).data; for (let i = 0; i < a.data.length; i += 4) { const v = Math.max(0, Math.min(255, (e[i + 3] - 90) * 2.2)); if (v > a.data[i + 3]) { a.data[i] = b[i]; a.data[i + 1] = b[i + 1]; a.data[i + 2] = b[i + 2]; a.data[i + 3] = v; } } g.putImageData(a, x0, y0); return cut;
+}

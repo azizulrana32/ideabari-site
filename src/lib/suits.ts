@@ -11,25 +11,32 @@ const defs = `<filter id="b4" filterUnits="userSpaceOnUse" x="0" y="0" width="16
 <filter id="wave" filterUnits="userSpaceOnUse" x="0" y="0" width="1600" height="1500" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".004 .011" numOctaves="2" seed="21" result="n"/><feColorMatrix in="n" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 .02  1.5 0 0 0 -.6"/><feComposite in2="SourceGraphic" operator="in"/></filter>`;
 const BODY = 'M800 404 L762 402 C690 368 634 290 622 206 L604 230 C560 300 452 350 330 396 C190 446 96 520 62 660 C30 800 14 1150 8 1500 L800 1500Z';
 const SHIRT = 'M800 404 L762 402 C690 368 634 290 622 206 L606 232 C600 300 470 352 360 392 C200 446 110 520 76 660 C44 800 30 1150 24 1500 L800 1500Z';
-const cloth = (path: string, c: string, kind: 'wool' | 'cot', depth = 0.3) => `<path d="${path}" fill="${c}"/><path d="${path}" fill="#000" filter="url(#wave)" opacity="${depth}"/><path d="${path}" fill="#000" filter="url(#${kind})" opacity="${kind === 'wool' ? 0.3 : 0.2}"/>`;
+const cloth = (path: string, c: string, kind: 'wool' | 'cot', depth = 0.14) => `<path d="${path}" fill="${c}"/><path d="${path}" fill="#000" filter="url(#wave)" opacity="${depth}"/><path d="${path}" fill="#000" filter="url(#${kind})" opacity="${kind === 'wool' ? 0.3 : 0.2}"/>`;
 
+// The shapes are bent to natural proportions: the collar stays low and close to the neck (fit = half its width, 178 as drawn)
+const bend = (svg: string, fit: number) => {
+  const X = (x: number, y: number) => { const d = x - 800, a = Math.abs(d), n = a < 210 ? 1 : a > 520 ? 0 : (520 - a) / 310, v = y < 620 ? 1 : y > 1000 ? 0 : (1000 - y) / 380; return 800 + d * (1 + (fit / 178 - 1) * n * v); };
+  const Y = (y: number) => (y < 404 ? 404 - (404 - y) * 0.6 : y < 700 ? 404 + (y - 404) * 0.86 : y - 41), f = (v: number) => +v.toFixed(1);
+  return svg.replace(/ d="([^"]+)"/g, (_, d: string) => { let cx = 0, cy = 0; return ' d="' + d.replace(/([MLCQVHZ])([^MLCQVHZ]*)/g, (_m, c: string, t: string) => { const n = (t.match(/-?\d*\.?\d+/g) || []).map(Number); if (c === 'Z') return 'Z'; if (c === 'V') { cy = n[0]; return `L${f(X(cx, cy))} ${f(Y(cy))}`; } if (c === 'H') { cx = n[0]; return `L${f(X(cx, cy))} ${f(Y(cy))}`; } const o: number[] = []; for (let i = 0; i < n.length; i += 2) { cx = n[i]; cy = n[i + 1]; o.push(f(X(cx, cy)), f(Y(cy))); } return c + o.join(' '); }) + '"'; }).replace(/ cy="([\d.]+)"/g, (_, y) => ` cy="${f(Y(+y))}"`);
+};
 /** back goes behind the neck, front goes over it */
-export function wear({ coat, shirt, tie, band }: Wear) {
-  const wrap = (s: string) => `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1500" viewBox="0 0 1600 1500"><defs>${defs}</defs>${s}</svg>`;
+const step = (c: string, k: number) => light(c, parseInt(c.slice(3, 5), 16) < 110 ? k * 0.3 : k);
+export function wear({ coat, shirt, tie, band }: Wear, fit = 160) {
+  const wrap = (s: string) => `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1500" viewBox="0 0 1600 1500"><defs>${defs}</defs>${bend(s, fit)}</svg>`;
   const sh = dark(shirt, 0.34), sh2 = dark(shirt, 0.16);
-  const back = `${coat ? both(`<path d="M800 140 C700 140 624 166 592 240 L640 330 L800 330Z" fill="${dark(coat, 0.35)}"/>`) : ''}${both(`<path d="M800 152 C712 152 646 170 612 220 L640 400 L800 420Z" fill="${dark(shirt, 0.13)}"/><path d="M800 190 C730 190 672 208 640 262 L660 400 L800 420Z" fill="${dark(shirt, 0.45)}" filter="url(#b10)"/>`)}`;
+  const back = `${coat ? both(`<path d="M800 186 C712 186 644 200 600 246 L640 330 L800 330Z" fill="${dark(coat, 0.35)}"/>`) : ''}${both(`<path d="M800 152 C712 152 646 170 612 220 L640 400 L800 420Z" fill="${dark(shirt, 0.13)}"/><path d="M800 190 C730 190 672 208 640 262 L660 400 L800 420Z" fill="${dark(shirt, 0.45)}" filter="url(#b10)"/>`)}`;
   if (band) {
     // Panjabi: standing band collar, placket and buttons
-    const f = `${both(cloth(SHIRT, shirt, 'cot', 0.12))}
-      ${both(`<path d="M330 396 C300 560 300 800 316 1100" fill="none" stroke="${sh}" stroke-width="26" filter="url(#b26)" opacity=".8"/><path d="M610 330 C560 420 470 520 350 610" fill="none" stroke="${sh}" stroke-width="20" filter="url(#b26)" opacity=".7"/>`)}
-      <path d="M752 404 L752 1500 L848 1500 L848 404Z" fill="${light(shirt, 0.2)}"/><path d="M752 420V1500M848 420V1500" stroke="${sh}" stroke-width="5" filter="url(#b4)"/><path d="M764 420V1500M836 420V1500" stroke="${sh}" stroke-width="1.6" stroke-dasharray="7 5" opacity=".7"/>
+    const f = `${both(cloth(SHIRT, shirt, 'cot', 0.05))}
+      ${both(`<path d="M330 396 C300 560 300 800 316 1100" fill="none" stroke="${sh}" stroke-width="22" filter="url(#b26)" opacity=".35"/><path d="M610 330 C560 420 470 520 350 610" fill="none" stroke="${sh}" stroke-width="20" filter="url(#b26)" opacity=".3"/>`)}
+      <path d="M752 404 L752 1500 L848 1500 L848 404Z" fill="${step(shirt, 0.2)}"/><path d="M752 420V1500M848 420V1500" stroke="${sh}" stroke-width="5" filter="url(#b4)"/><path d="M764 420V1500M836 420V1500" stroke="${sh}" stroke-width="1.6" stroke-dasharray="7 5" opacity=".7"/>
       ${[520, 720, 920, 1120].map((y) => `<circle cx="800" cy="${y + 3}" r="13" fill="${sh}" filter="url(#b4)"/><circle cx="800" cy="${y}" r="11.5" fill="${light(shirt, 0.5)}" stroke="${sh}" stroke-width="2"/><circle cx="797" cy="${y}" r="1.8" fill="${sh}"/><circle cx="803" cy="${y}" r="1.8" fill="${sh}"/>`).join('')}
-      ${both(`<path d="M622 238 C640 330 712 398 806 416 L806 492 C690 474 606 392 588 268Z" fill="${sh}" filter="url(#b10)" opacity=".8" transform="translate(0 12)"/><path d="M626 206 C644 306 716 382 803 402 L803 474 C690 458 606 376 590 262Z" fill="${light(shirt, 0.25)}"/><path d="M590 262 C606 376 690 458 803 474" fill="none" stroke="${sh}" stroke-width="4"/><path d="M598 262 C616 366 694 444 803 461M630 220 C650 312 720 382 803 412" fill="none" stroke="${sh}" stroke-width="1.6" stroke-dasharray="7 5" opacity=".7"/>`)}
+      ${both(`<path d="M622 238 C640 330 712 398 806 416 L806 492 C690 474 606 392 588 268Z" fill="${sh}" filter="url(#b10)" opacity=".8" transform="translate(0 12)"/><path d="M626 206 C644 306 716 382 803 402 L803 474 C690 458 606 376 590 262Z" fill="${step(shirt, 0.25)}"/><path d="M590 262 C606 376 690 458 803 474" fill="none" stroke="${sh}" stroke-width="4"/><path d="M598 262 C616 366 694 444 803 461M630 220 C650 312 720 382 803 412" fill="none" stroke="${sh}" stroke-width="1.6" stroke-dasharray="7 5" opacity=".7"/>`)}
       <path d="M803 402V474" stroke="${sh}" stroke-width="4"/>`;
     return { back: wrap(back), front: wrap(f) };
   }
-  let f = both(cloth(SHIRT, shirt, 'cot', 0.12));
-  if (!coat) f += both(`<path d="M330 396 C300 560 300 800 316 1100" fill="none" stroke="${sh}" stroke-width="26" filter="url(#b26)" opacity=".85"/><path d="M590 360 C540 450 450 540 340 620" fill="none" stroke="${sh}" stroke-width="18" filter="url(#b26)" opacity=".7"/><path d="M560 300 C470 372 380 404 250 446" fill="none" stroke="${sh}" stroke-width="3" opacity=".45"/>`);
+  let f = both(cloth(SHIRT, shirt, 'cot', 0.05));
+  if (!coat) f += both(`<path d="M330 396 C300 560 300 800 316 1100" fill="none" stroke="${sh}" stroke-width="22" filter="url(#b26)" opacity=".35"/><path d="M590 360 C540 450 450 540 340 620" fill="none" stroke="${sh}" stroke-width="18" filter="url(#b26)" opacity=".3"/><path d="M560 300 C470 372 380 404 250 446" fill="none" stroke="${sh}" stroke-width="3" opacity=".45"/>`);
   // Button front of the shirt
   f += `<path d="M764 470V1500M836 470V1500" stroke="${sh}" stroke-width="4" filter="url(#b4)" opacity=".8"/><path d="M773 470V1500M827 470V1500" stroke="${sh}" stroke-width="1.4" stroke-dasharray="7 5" opacity=".6"/>${tie ? '' : [560, 770, 980, 1190].map((y) => `<circle cx="800" cy="${y + 3}" r="12" fill="${sh}" filter="url(#b4)"/><circle cx="800" cy="${y}" r="10.5" fill="${light(shirt, 0.6)}" stroke="${sh}" stroke-width="2"/>`).join('')}`;
   if (tie) {
@@ -48,12 +55,12 @@ export function wear({ coat, shirt, tie, band }: Wear) {
     const front = 'M604 230 C566 300 452 350 330 396 C190 446 96 520 62 660 C30 800 14 1150 8 1500 L800 1500 L800 1230 C740 1050 640 760 596 520 C578 420 580 320 604 230Z';
     const lapel = 'M604 230 C580 320 578 420 596 520 C640 760 740 1050 800 1230 L770 1240 C640 1080 470 860 396 690 L372 610 L452 596 L470 520 C500 400 552 300 604 230Z';
     const collar = 'M604 230 C580 320 578 400 590 480 L560 508 L470 520 L440 500 C470 390 530 296 604 230Z';
-    f += both(`<path d="${front}" fill="#0a0e18" opacity=".55" filter="url(#b10)" transform="translate(12 6)"/>${cloth(front, coat, 'wool', 0.3)}<clipPath id="fr"><path d="${front}"/></clipPath><g clip-path="url(#fr)">
+    f += both(`<path d="${front}" fill="#0a0e18" opacity=".55" filter="url(#b10)" transform="translate(12 6)"/>${cloth(front, coat, 'wool', 0.12)}<clipPath id="fr"><path d="${front}"/></clipPath><g clip-path="url(#fr)">
       <path d="M330 396 C292 520 286 700 318 960" fill="none" stroke="${cd}" stroke-width="7" filter="url(#b4)"/><path d="M344 400 C306 520 302 700 334 960" fill="none" stroke="${cl}" stroke-width="18" filter="url(#b10)" opacity=".7"/>
-      <path d="M330 420 C200 470 120 560 90 760" fill="none" stroke="${cl}" stroke-width="40" filter="url(#b26)" opacity=".8"/><path d="M540 316 C470 356 420 378 350 404" fill="none" stroke="${cl}" stroke-width="22" filter="url(#b10)" opacity=".8"/><path d="M300 760 C330 900 330 1100 300 1400" fill="none" stroke="${cd}" stroke-width="60" filter="url(#b26)" opacity=".9"/>
-      <path d="${lapel}" fill="#04060c" opacity=".75" filter="url(#b10)" transform="translate(-8 10)"/>${cloth(lapel, light(coat, 0.05), 'wool', 0.2)}
-      <path d="M596 520 C640 760 740 1050 800 1230" fill="none" stroke="${cl}" stroke-width="20" filter="url(#b10)"/><path d="M770 1240 C640 1080 470 860 396 690 L372 610 L452 596" fill="none" stroke="${cd}" stroke-width="3.5"/>
-      ${cloth(collar, light(coat, 0.07), 'wool', 0.15)}<path d="M440 500 L470 520 L560 508 L590 480" fill="none" stroke="${cd}" stroke-width="5"/><path d="M440 500 C470 390 530 296 604 230" fill="none" stroke="${cd}" stroke-width="4"/><path d="M604 236 C580 320 578 400 592 486" fill="none" stroke="${cl}" stroke-width="16" filter="url(#b10)"/></g>`);
+      <path d="M330 420 C200 470 120 560 90 760" fill="none" stroke="${cl}" stroke-width="40" filter="url(#b26)" opacity=".8"/><path d="M540 316 C470 356 420 378 350 404" fill="none" stroke="${cl}" stroke-width="22" filter="url(#b10)" opacity=".8"/><path d="M300 760 C330 900 330 1100 300 1400" fill="none" stroke="${cd}" stroke-width="60" filter="url(#b26)" opacity=".45"/>
+      <path d="${lapel}" fill="#04060c" opacity=".75" filter="url(#b10)" transform="translate(-8 10)"/>${cloth(lapel, light(coat, 0.05), 'wool', 0.08)}
+      <path d="M596 520 C640 760 740 1050 800 1230" fill="none" stroke="${cl}" stroke-width="20" filter="url(#b10)"/><path d="M770 1240 C640 1080 470 860 396 690 L372 610 L452 596" fill="none" stroke="${cd}" stroke-width="2.2"/>
+      ${cloth(collar, light(coat, 0.07), 'wool', 0.06)}<path d="M440 500 L470 520 L560 508 L590 480" fill="none" stroke="${cd}" stroke-width="3"/><path d="M440 500 C470 390 530 296 604 230" fill="none" stroke="${cd}" stroke-width="2.4"/><path d="M604 236 C580 320 578 400 592 486" fill="none" stroke="${cl}" stroke-width="16" filter="url(#b10)"/></g>`);
   }
   // Light comes from the upper left
   f += `<linearGradient id="lg" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#fff" stop-opacity=".05"/><stop offset=".35" stop-color="#000" stop-opacity=".02"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient><path d="${coat ? BODY : SHIRT}" fill="url(#lg)"/><path d="${coat ? BODY : SHIRT}" fill="url(#lg)" transform="matrix(-1 0 0 1 1600 0)"/>`;
