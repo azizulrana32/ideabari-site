@@ -1,0 +1,53 @@
+<div id="cc">
+  <label for="cc-t">Type or paste your text</label>
+  <textarea id="cc-t" rows="8" placeholder="Paste a post, an essay or a form answer here"></textarea>
+  <div class="fstats" aria-live="polite">
+    <div><b id="cc-c">0</b><span>Characters</span></div>
+    <div><b id="cc-n">0</b><span>Without spaces</span></div>
+    <div><b id="cc-w">0</b><span>Words</span></div>
+    <div><b id="cc-s">0</b><span>Sentences</span></div>
+    <div><b id="cc-l">0</b><span>Lines</span></div>
+    <div><b id="cc-r">0</b><span>Minutes to read</span></div>
+  </div>
+  <label for="cc-lim">Check against a limit</label>
+  <select id="cc-lim">
+    <option value="160">SMS, one part: 160</option><option value="100">YouTube title: 100</option><option value="2200">Instagram caption: 2,200</option>
+    <option value="3000">LinkedIn post: 3,000</option><option value="5000">YouTube description: 5,000</option><option value="own">My own limit</option>
+  </select>
+  <input id="cc-own" type="number" min="1" value="500" aria-label="My own limit" inputmode="numeric" hidden />
+  <div class="fmeter"><i id="cc-bar"></i></div>
+  <p id="cc-left" class="fnote"></p>
+  <h3>Google result preview</h3>
+  <label for="cc-title">Page title</label><input id="cc-title" placeholder="Your page title" />
+  <label for="cc-desc">Meta description</label><textarea id="cc-desc" rows="3" placeholder="Your page description"></textarea>
+  <div class="serp" data-no-t><small>https://example.com</small><b id="cc-pt"></b><span id="cc-pd"></span></div>
+  <p id="cc-px" class="fnote"></p>
+  <p data-m="left" hidden>[n] characters left</p>
+  <p data-m="over" hidden>[n] characters too many</p>
+  <p data-m="px" hidden>Title: [t] of about 580 pixels, [tc] characters. Description: [dc] characters, about 155 is safe.</p>
+  <p data-m="cut" hidden>The title is too wide and will probably be cut.</p>
+</div>
+<script>
+  import { $, val, msg, note } from '../../lib/filetool';
+  const seg = (by: 'grapheme' | 'word' | 'sentence') => ('Segmenter' in Intl ? new Intl.Segmenter(undefined, { granularity: by }) : null);
+  const G = seg('grapheme'), W = seg('word'), S = seg('sentence');
+  const chars = (t: string) => (G ? [...G.segment(t)].length : [...t].length); // an emoji or a Bangla conjunct counts as one
+  const words = (t: string) => (W ? [...W.segment(t)].filter((x) => x.isWordLike).length : t.split(/\s+/).filter(Boolean).length);
+  const sents = (t: string) => (S ? [...S.segment(t)].filter((x) => x.segment.trim()).length : t.split(/[.!?।]+/).filter((x) => x.trim()).length);
+  const set = (id: string, v: number) => { $(id).textContent = v.toLocaleString('en'); };
+  const count = () => {
+    const t = val('cc-t'), n = chars(t), w = words(t), lim = val('cc-lim') === 'own' ? Math.max(1, +val('cc-own') || 1) : +val('cc-lim');
+    set('cc-c', n); set('cc-n', chars(t.replace(/\s/g, ''))); set('cc-w', w); set('cc-s', sents(t)); set('cc-l', t ? t.split('\n').length : 0); set('cc-r', w ? Math.max(1, Math.round(w / 230)) : 0);
+    $('cc-bar').style.width = `${Math.min(100, (n / lim) * 100)}%`; $('cc-bar').classList.toggle('bad', n > lim);
+    note('cc-left', msg(n > lim ? 'over' : 'left', { n: Math.abs(lim - n).toLocaleString('en') }), n > lim);
+  };
+  const x = document.createElement('canvas').getContext('2d')!; x.font = '20px Arial';
+  const cut = (t: string, max: number) => { if (x.measureText(t).width <= max) return t; while (t && x.measureText(t + ' ...').width > max) t = t.slice(0, -1); return t.trimEnd() + ' ...'; };
+  const serp = () => {
+    const t = val('cc-title').trim(), d = val('cc-desc').trim(), px = Math.round(x.measureText(t).width);
+    $('cc-pt').textContent = cut(t || 'Your page title', 580); $('cc-pd').textContent = [...(d || 'Your page description')].slice(0, 158).join('') + ([...d].length > 158 ? ' ...' : '');
+    note('cc-px', msg('px', { t: px, tc: chars(t), dc: chars(d) }) + (px > 580 ? ' ' + msg('cut') : ''), px > 580);
+  };
+  $('cc-t').oninput = $('cc-own').oninput = count; $('cc-lim').onchange = () => { $('cc-own').hidden = val('cc-lim') !== 'own'; count(); };
+  $('cc-title').oninput = $('cc-desc').oninput = serp; count(); serp();
+</script>

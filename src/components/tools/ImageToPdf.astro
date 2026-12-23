@@ -1,0 +1,47 @@
+<div id="ip" class="bn">
+  <label class="fdrop"><input id="ip-file" type="file" accept="image/*" multiple /><b>ছবি বেছে নিন (অনেকগুলো একসাথে)</b><span>যে ক্রমে সাজাবেন, PDF-এর পাতাও সেই ক্রমে হবে</span></label>
+  <div class="out" id="ip-list"></div>
+  <div class="lgrid">
+    <div><label for="ip-size">পাতার মাপ</label><select id="ip-size"><option value="a4">A4 (অফিস ও প্রিন্টের জন্য)</option><option value="fit">ছবির সমান</option></select></div>
+    <div><label for="ip-margin">চারপাশে ফাঁকা</label><select id="ip-margin"><option value="24">অল্প</option><option value="0">নেই</option><option value="48">বেশি</option></select></div>
+  </div>
+  <button type="button" id="ip-go">PDF বানান</button>
+  <p id="ip-note" class="fnote" role="status"></p>
+  <p data-m="none" hidden>আগে অন্তত একটা ছবি দিন।</p>
+  <p data-m="bad" hidden>এই ফাইলগুলো ছবি হিসেবে খোলা গেল না: [f]</p>
+  <p data-m="work" hidden>কাজ চলছে: [i] / [n]</p>
+  <p data-m="done" hidden>তৈরি: [n] পাতার PDF, [kb]। ডাউনলোড শুরু হয়েছে।</p>
+</div>
+<script>
+  import { $, val, msg, kb, save, loadImage, encode, drop, note, orderList, onWhite, scaled } from '../../lib/filetool';
+  type Pic = { name: string; info: string; thumb: string; jpg: Blob; w: number; h: number };
+  const pics: Pic[] = [], draw = () => orderList($('ip-list'), pics, draw);
+  drop('ip-file', async (fs) => {
+    const bad: string[] = [];
+    for (const [i, f] of fs.entries()) try {
+      note('ip-note', msg('work', { i: i + 1, n: fs.length }));
+      const c = onWhite(await loadImage(f, 2400)), t = Math.min(1, 160 / Math.max(c.width, c.height));
+      pics.push({ name: f.name, info: `${c.width} × ${c.height}`, thumb: scaled(c, c.width * t, c.height * t).toDataURL('image/jpeg', 0.7), jpg: await encode(c, 'image/jpeg', 0.86), w: c.width, h: c.height }); draw();
+    } catch { bad.push(f.name); }
+    note('ip-note', bad.length ? msg('bad', { f: bad.join(', ') }) : '', bad.length > 0);
+  });
+  $('ip-go').onclick = async () => {
+    if (!pics.length) return note('ip-note', msg('none'), true);
+    const btn = $<HTMLButtonElement>('ip-go'); btn.disabled = true;
+    try {
+      const { PDFDocument } = await import('pdf-lib'), doc = await PDFDocument.create(), m = +val('ip-margin');
+      doc.setProducer('ideabari.com'); doc.setCreator('ideabari.com');
+      for (const [i, p] of pics.entries()) {
+        note('ip-note', msg('work', { i: i + 1, n: pics.length }));
+        const img = await doc.embedJpg(await p.jpg.arrayBuffer());
+        let W = 595.28, H = 841.89;
+        if (p.w > p.h) [W, H] = [H, W];
+        if (val('ip-size') === 'fit') { W = p.w * 0.5 + 2 * m; H = p.h * 0.5 + 2 * m; }
+        const s = Math.min((W - 2 * m) / p.w, (H - 2 * m) / p.h), w = p.w * s, h = p.h * s;
+        doc.addPage([W, H]).drawImage(img, { x: (W - w) / 2, y: (H - h) / 2, width: w, height: h });
+      }
+      const b = new Blob([(await doc.save()) as BlobPart], { type: 'application/pdf' });
+      save(b, 'images-ideabari.pdf'); note('ip-note', msg('done', { n: pics.length, kb: kb(b.size) }));
+    } finally { btn.disabled = false; }
+  };
+</script>

@@ -2,6 +2,16 @@
 import { getCollection, render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import PageHero from '../../components/PageHero.astro';
+import PhotoSign from '../../components/tools/PhotoSign.astro';
+import ImageCompress from '../../components/tools/ImageCompress.astro';
+import ImageToPdf from '../../components/tools/ImageToPdf.astro';
+import PdfMerge from '../../components/tools/PdfMerge.astro';
+import CardPrint from '../../components/tools/CardPrint.astro';
+import WeekNumber from '../../components/tools/WeekNumber.astro';
+import CharCounter from '../../components/tools/CharCounter.astro';
+import Password from '../../components/tools/Password.astro';
+import IbanCheck from '../../components/tools/IbanCheck.astro';
+import DeviceTest from '../../components/tools/DeviceTest.astro';
 import { abs, faqOf, langOf, org } from '../../lib/seo';
 
 export async function getStaticPaths() {
@@ -38,6 +48,17 @@ const schema = {
     <div class="wrap">
       <div class="app glass">
         {!long && <div class="prose" style="font-size:16px;color:var(--muted)"><Content /></div>}
+
+        {d.app === 'photosign' && <PhotoSign />}
+        {d.app === 'imgcompress' && <ImageCompress />}
+        {d.app === 'img2pdf' && <ImageToPdf />}
+        {d.app === 'pdfmerge' && <PdfMerge />}
+        {d.app === 'cardprint' && <CardPrint />}
+        {d.app === 'week' && <WeekNumber />}
+        {d.app === 'chars' && <CharCounter />}
+        {d.app === 'password' && <Password />}
+        {d.app === 'iban' && <IbanCheck />}
+        {d.app === 'devices' && <DeviceTest />}
 
         {d.app === 'titles' && (
           <div id="titles">
@@ -544,5 +565,36 @@ const schema = {
     .emi-t{width:100%;border-collapse:collapse;font-size:14px}
     .emi-t th,.emi-t td{padding:8px;text-align:right;border-bottom:1px solid var(--line)}
     .emi-t th:first-child,.emi-t td:first-child{text-align:left}
+    /* file tools */
+    .app [hidden]{display:none!important}
+    .fdrop{display:flex!important;flex-direction:column;gap:4px;align-items:center;text-align:center;padding:26px 16px;margin:16px 0!important;border:2px dashed var(--violet);border-radius:16px;cursor:pointer;background:rgba(255,255,255,.5)}
+    .fdrop.over{background:rgba(198,244,50,.25)}
+    .fdrop:focus-within{outline:3px solid var(--violet);outline-offset:2px}
+    .fdrop b{font-size:18px}.fdrop span{font-weight:400;font-size:14px;color:var(--muted)}
+    .fdrop input{position:absolute;width:1px!important;height:1px;padding:0!important;opacity:0}
+    .fcanvas{display:block;width:100%;max-width:600px;margin:12px auto;border-radius:12px;border:1px solid var(--line);touch-action:none;cursor:grab;background:#fff}
+    video.fcanvas{cursor:default}
+    .fbar{display:flex;gap:10px;flex-wrap:wrap}
+    .app button.alt{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+    .app button:disabled{opacity:.45;cursor:default}
+    .fnote{margin-top:12px;min-height:1.5em;font-weight:600}
+    .fnote.bad,.app small.bad{color:#B3261E}
+    .frow img{width:56px;height:56px;object-fit:contain;border-radius:8px;background:#fff;flex:none}
+    .fname{flex:1;min-width:0;overflow-wrap:anywhere}.fname small{display:block;color:var(--muted)}
+    .fbtn{display:flex;gap:4px;flex:none}.fbtn button{min-width:36px;padding:8px!important}
+    .fnum{font-weight:700;width:28px;text-align:center;flex:none}
+    .fres{max-width:100%;height:auto;border:1px solid var(--line);background:#fff;justify-self:start}
+    .lgrid.three{grid-template-columns:repeat(3,1fr)}
+    .app .fcheck{display:flex;gap:10px;align-items:center;font-weight:400}.app .fcheck input{width:20px;height:20px;flex:none}
+    .app input[type=range]{padding:0;accent-color:var(--violet)}
+    .fbig{display:flex;flex-direction:column;align-items:center;gap:4px;margin:6px 0 18px;text-align:center}.fbig b{font-size:clamp(44px,10vw,76px);line-height:1.1}
+    .ftable{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:0 20px;margin-top:10px;font-size:14px}.ftable div{display:flex;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}.ftable b{width:26px}
+    .fstats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}.fstats div{padding:12px;border-radius:12px;background:rgba(255,255,255,.6);text-align:center}.fstats b{display:block;font-size:26px}.fstats span{font-size:13px;color:var(--muted)}
+    .fmeter{height:12px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:12px}.fmeter i{display:block;height:100%;width:0;background:#3E9B4F}.fmeter i.bad{background:#B3261E}
+    .serp{margin-top:14px;padding:16px;border-radius:12px;background:#fff;font-family:Arial,sans-serif;overflow-wrap:anywhere}.serp small,.serp b,.serp span{display:block}.serp b{font-weight:400;font-size:20px;color:#1a0dab;margin:4px 0}.serp span{font-size:14px;color:#4d5156}
+    .fmono{font-family:ui-monospace,Consolas,monospace!important;overflow-wrap:anywhere}
+    .fkeys{min-height:90px;padding:12px;border-radius:12px;border:2px dashed var(--violet);display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}.fkeys:focus{outline:3px solid var(--violet)}.fkeys kbd{padding:6px 10px;border-radius:8px;background:var(--ink);color:var(--lime);font:600 13px ui-monospace,monospace;height:max-content}
+    .app h3{margin:26px 0 8px}
+    @media (max-width:640px){.lgrid.three{grid-template-columns:1fr}.lgrid:has(.fdrop){grid-template-columns:1fr}}
   </style>
 </Layout>

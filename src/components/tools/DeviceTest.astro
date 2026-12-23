@@ -1,0 +1,76 @@
+<div id="dt">
+  <h3>Microphone</h3>
+  <p>Press start, allow the microphone, and speak. The bar should jump with your voice.</p>
+  <div class="fmeter"><i id="dt-mbar"></i></div>
+  <div class="fbar"><button type="button" id="dt-mic">Start microphone test</button><button type="button" id="dt-rec" class="alt" hidden>Record 5 seconds and play it back</button></div>
+  <p id="dt-mnote" class="fnote" role="status"></p>
+  <audio id="dt-play" controls hidden></audio>
+  <h3>Camera</h3>
+  <video id="dt-vid" class="fcanvas" autoplay muted playsinline hidden></video>
+  <button type="button" id="dt-cam">Start camera test</button>
+  <p id="dt-cnote" class="fnote" role="status"></p>
+  <h3>Speakers</h3>
+  <p>You should hear a short tone on the side you press.</p>
+  <div class="fbar"><button type="button" id="dt-left" class="alt">Left</button><button type="button" id="dt-both" class="alt">Both</button><button type="button" id="dt-right" class="alt">Right</button></div>
+  <h3>Keyboard</h3>
+  <p>Click the box and press every key. Keys that work show up below. Press Tab or click outside to leave.</p>
+  <div id="dt-kb" class="fkeys" tabindex="0" role="textbox" aria-label="Keyboard test box" data-no-t></div>
+  <p id="dt-knote" class="fnote"></p>
+  <p data-m="stop" hidden>Stop</p>
+  <p data-m="startm" hidden>Start microphone test</p>
+  <p data-m="startc" hidden>Start camera test</p>
+  <p data-m="on" hidden>Working: [d]</p>
+  <p data-m="quiet" hidden>The microphone is on, but there is no sound yet. Check that it is not muted.</p>
+  <p data-m="deny" hidden>The browser did not get permission. Click the lock icon next to the address and allow it.</p>
+  <p data-m="nodev" hidden>No device was found. Check the cable or Bluetooth.</p>
+  <p data-m="busy" hidden>The device could not start. Another program may be using it.</p>
+  <p data-m="rec" hidden>Recording...</p>
+  <p data-m="keys" hidden>[n] different keys work. Last key: [k]</p>
+</div>
+<script>
+  import { $, msg, note, el } from '../../lib/filetool';
+  const why = (e: any) => msg(/NotAllowed|Security/.test(e?.name) ? 'deny' : /NotFound|Overconstrained/.test(e?.name) || !navigator.mediaDevices ? 'nodev' : 'busy');
+  const off = (s: MediaStream | null) => s?.getTracks().forEach((t) => t.stop());
+  let mic: MediaStream | null = null, cam: MediaStream | null = null, ac: AudioContext | null = null;
+  const micOff = () => { off(mic); mic = null; ac?.close(); ac = null; $('dt-mbar').style.width = '0'; $('dt-mic').textContent = msg('startm'); $('dt-rec').hidden = true; };
+  $('dt-mic').onclick = async () => {
+    if (mic) { micOff(); return note('dt-mnote', ''); }
+    try {
+      mic = await navigator.mediaDevices.getUserMedia({ audio: true }); const ctx = (ac = new AudioContext()), an = ctx.createAnalyser(), buf = new Float32Array(1024);
+      an.fftSize = 1024; ctx.createMediaStreamSource(mic).connect(an); await ctx.resume();
+      $('dt-mic').textContent = msg('stop'); $('dt-rec').hidden = !('MediaRecorder' in window); note('dt-mnote', msg('quiet')); let heard = false; const name = mic.getAudioTracks()[0].label || 'OK';
+      const tick = () => {
+        if (ac !== ctx) return; an.getFloatTimeDomainData(buf); const rms = Math.sqrt(buf.reduce((a, b) => a + b * b, 0) / buf.length);
+        $('dt-mbar').style.width = `${Math.min(100, Math.max(0, 100 + (20 * Math.log10(rms + 1e-6) + 10) * 2))}%`;
+        if (!heard && rms > 0.01) { heard = true; note('dt-mnote', '✓ ' + msg('on', { d: name })); } requestAnimationFrame(tick);
+      }; tick();
+    } catch (e) { micOff(); note('dt-mnote', why(e), true); }
+  };
+  $('dt-rec').onclick = () => {
+    if (!mic) return; const r = new MediaRecorder(mic), parts: Blob[] = [], b = $<HTMLButtonElement>('dt-rec'), a = $<HTMLAudioElement>('dt-play'); b.disabled = true; note('dt-mnote', msg('rec'));
+    r.ondataavailable = (e) => parts.push(e.data);
+    r.onstop = () => { b.disabled = false; note('dt-mnote', ''); a.src = URL.createObjectURL(new Blob(parts, { type: r.mimeType })); a.hidden = false; a.play().catch(() => {}); };
+    r.start(); setTimeout(() => r.state !== 'inactive' && r.stop(), 5000);
+  };
+  const camOff = () => { off(cam); cam = null; $('dt-vid').hidden = true; $('dt-cam').textContent = msg('startc'); };
+  $('dt-cam').onclick = async () => {
+    if (cam) { camOff(); return note('dt-cnote', ''); }
+    try {
+      cam = await navigator.mediaDevices.getUserMedia({ video: true }); const v = $<HTMLVideoElement>('dt-vid'), t = cam.getVideoTracks()[0]; v.srcObject = cam; v.hidden = false; $('dt-cam').textContent = msg('stop');
+      const s = t.getSettings(); note('dt-cnote', '✓ ' + msg('on', { d: `${t.label || 'OK'} (${s.width} × ${s.height})` }));
+    } catch (e) { camOff(); note('dt-cnote', why(e), true); }
+  };
+  const tone = (pan: number) => () => {
+    const c = new AudioContext(), o = c.createOscillator(), g = c.createGain(), p = c.createStereoPanner(); p.pan.value = pan; o.frequency.value = 440;
+    g.gain.setValueAtTime(0, c.currentTime); g.gain.linearRampToValueAtTime(0.2, c.currentTime + 0.05); g.gain.setValueAtTime(0.2, c.currentTime + 0.8); g.gain.linearRampToValueAtTime(0, c.currentTime + 1);
+    o.connect(g).connect(p).connect(c.destination); o.start(); o.stop(c.currentTime + 1); o.onended = () => c.close();
+  };
+  $('dt-left').onclick = tone(-1); $('dt-both').onclick = tone(0); $('dt-right').onclick = tone(1);
+  const seen = new Set<string>();
+  $('dt-kb').onkeydown = (e) => {
+    if (e.code === 'Tab') return; e.preventDefault(); const k = e.code || e.key;
+    if (!seen.has(k)) { seen.add(k); $('dt-kb').append(el('kbd', { textContent: k.replace(/^(Key|Digit)/, '') })); }
+    note('dt-knote', msg('keys', { n: seen.size, k: e.key === ' ' ? 'Space' : e.key }));
+  };
+  addEventListener('pagehide', () => { off(mic); off(cam); });
+</script>

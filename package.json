@@ -11,6 +11,7 @@
     "@astrojs/sitemap": "^3.7.6",
     "astro": "^5.0.0",
     "marked": "^15.0.0",
+    "pdf-lib": "^1.17.1",
     "qrcode-generator": "^1.4.4",
     "ultrahtml": "^1.7.0"
   }

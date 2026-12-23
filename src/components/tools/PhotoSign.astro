@@ -1,0 +1,76 @@
+<div id="ps" class="bn">
+  <label for="ps-type">কী বানাবেন</label>
+  <select id="ps-type">
+    <option value="300,300,100">চাকরির ছবি: 300 × 300 পিক্সেল, 100 KB-এর মধ্যে</option>
+    <option value="300,80,60">চাকরির সিগনেচার: 300 × 80 পিক্সেল, 60 KB-এর মধ্যে</option>
+    <option value="custom">নিজের মাপ দেব</option>
+  </select>
+  <div id="ps-custom" class="lgrid three" hidden>
+    <div><label for="ps-w">চওড়া (পিক্সেল)</label><input id="ps-w" type="number" min="10" max="4000" value="300" inputmode="numeric" /></div>
+    <div><label for="ps-h">লম্বা (পিক্সেল)</label><input id="ps-h" type="number" min="10" max="4000" value="300" inputmode="numeric" /></div>
+    <div><label for="ps-kb">সর্বোচ্চ KB</label><input id="ps-kb" type="number" min="3" max="5000" value="100" inputmode="numeric" /></div>
+  </div>
+  <label class="fdrop"><input id="ps-file" type="file" accept="image/*" /><b>ছবি বেছে নিন</b><span>অথবা টেনে এনে এখানে ছাড়ুন (JPG, PNG, WebP)</span></label>
+  <div id="ps-edit" hidden>
+    <p class="tip">ছবি আঙুল বা মাউস দিয়ে টেনে ঠিক জায়গায় বসান। নিচের দাগ টেনে বড়-ছোট করুন।</p>
+    <canvas id="ps-cv" class="fcanvas"></canvas>
+    <label for="ps-zoom">বড়-ছোট</label>
+    <input id="ps-zoom" type="range" min="0.3" max="5" step="0.01" value="1" />
+    <label class="fcheck"><input id="ps-clean" type="checkbox" /><span>কাগজের ছায়া মুছে সাদা করুন (সিগনেচারের জন্য)</span></label>
+    <div class="fbar"><button type="button" id="ps-rot" class="alt">ঘোরান ↻</button><button type="button" id="ps-go">ছবি তৈরি করুন</button></div>
+  </div>
+  <p id="ps-note" class="fnote" role="status"></p>
+  <div class="out" id="ps-out"></div>
+  <p data-m="bad" hidden>এই ফাইলটা ছবি হিসেবে খোলা গেল না। JPG বা PNG ছবি দিন।</p>
+  <p data-m="size" hidden>মাপ বা KB ঠিক নেই। 10 থেকে 4000 পিক্সেলের মধ্যে দিন।</p>
+  <p data-m="big" hidden>এই মাপে এত কম KB-তে নামানো গেল না। KB একটু বাড়ান বা মাপ কমান।</p>
+  <p data-m="ok" hidden>তৈরি: [w] × [h] পিক্সেল, [kb]</p>
+  <p data-m="dl" hidden>JPG ডাউনলোড করুন</p>
+</div>
+<script>
+  import { $, val, msg, kb, save, canvasOf, loadImage, fitBytes, drop, el, note, scaled, turned } from '../../lib/filetool';
+  const SIGN = '300,80,60';
+  const cv = $<HTMLCanvasElement>('ps-cv'), ctx = cv.getContext('2d', { willReadFrequently: true })!;
+  let src: HTMLCanvasElement | null = null, z = 1, ox = 0, oy = 0;
+  const size = () => { const t = val('ps-type'); return (t === 'custom' ? [val('ps-w'), val('ps-h'), val('ps-kb')] : t.split(',')).map(Number); };
+  const valid = () => { const [w, h, k] = size(); return Number.isInteger(w) && Number.isInteger(h) && w >= 10 && h >= 10 && w <= 4000 && h <= 4000 && k >= 3; };
+  // Signature on paper: find how bright the paper is, push it to pure white and darken the ink
+  function whiten(x: CanvasRenderingContext2D, W: number, H: number) {
+    const im = x.getImageData(0, 0, W, H), d = im.data, hist = new Uint32Array(256), n = W * H;
+    const lum = (i: number) => (d[i] * 77 + d[i + 1] * 150 + d[i + 2] * 29) >> 8;
+    for (let i = 0; i < d.length; i += 4) { const l = lum(i); if (l < 254) hist[l]++; }
+    const real = hist.reduce((a, b) => a + b, 0) || n;
+    let paper = 254; for (let sum = 0; paper > 1 && (sum += hist[paper]) < real * 0.4; paper--);
+    const hi = paper * 0.8, lo = paper * 0.35;
+    for (let i = 0; i < d.length; i += 4) { const k = Math.min(1, Math.max(0, (lum(i) - lo) / (hi - lo))); for (let j = 0; j < 3; j++) d[i + j] = d[i + j] * 0.7 * (1 - k) + 255 * k; }
+    x.putImageData(im, 0, 0);
+  }
+  // zoom 1 = the photo just covers the frame; ox/oy = shift of the photo centre as a share of the frame
+  const paint = (x: CanvasRenderingContext2D, W: number, H: number) => {
+    x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); if (!src) return;
+    const s = Math.max(W / src.width, H / src.height) * z, w = src.width * s, h = src.height * s;
+    x.imageSmoothingQuality = 'high'; x.drawImage(s < 0.5 ? scaled(src, w, h) : src, W / 2 + ox * W - w / 2, H / 2 + oy * H - h / 2, w, h);
+    if ($<HTMLInputElement>('ps-clean').checked) whiten(x, W, H);
+  };
+  const view = () => { if (!src || !valid()) return; const [w, h] = size(), k = Math.min(600 / w, 600 / h); cv.width = Math.round(w * k); cv.height = Math.round(h * k); paint(ctx, cv.width, cv.height); };
+  const fresh = () => { z = 1; ox = oy = 0; $<HTMLInputElement>('ps-zoom').value = '1'; $('ps-out').replaceChildren(); note('ps-note', ''); view(); };
+  $('ps-type').onchange = () => { $('ps-custom').hidden = val('ps-type') !== 'custom'; $<HTMLInputElement>('ps-clean').checked = val('ps-type') === SIGN; fresh(); };
+  for (const i of ['ps-w', 'ps-h', 'ps-kb', 'ps-clean']) $(i).addEventListener('change', view);
+  drop('ps-file', async ([f]) => { try { src = await loadImage(f, 3000); $('ps-edit').hidden = false; fresh(); } catch { note('ps-note', msg('bad'), true); } });
+  $('ps-zoom').oninput = () => { z = +val('ps-zoom'); view(); };
+  $('ps-rot').onclick = () => { if (src) { src = turned(src); view(); } };
+  let p: PointerEvent | null = null;
+  cv.onpointerdown = (e) => { p = e; cv.setPointerCapture(e.pointerId); };
+  cv.onpointermove = (e) => { if (!p) return; const r = cv.getBoundingClientRect(); ox += (e.clientX - p.clientX) / r.width; oy += (e.clientY - p.clientY) / r.height; p = e; view(); };
+  cv.onpointerup = cv.onpointercancel = () => { p = null; };
+  $('ps-go').onclick = async () => {
+    if (!src) return;
+    if (!valid()) return note('ps-note', msg('size'), true);
+    const [w, h, k] = size(), { c, x } = canvasOf(w, h, '#fff'); paint(x, w, h);
+    const b = await fitBytes(c, 'image/jpeg', k * 1000); // 1000, not 1024: safe under both ways of counting a KB
+    if (!b) { $('ps-out').replaceChildren(); return note('ps-note', msg('big'), true); }
+    note('ps-note', msg('ok', { w, h, kb: kb(b.size) }));
+    const name = val('ps-type') === SIGN ? 'signature-300x80.jpg' : `photo-${w}x${h}.jpg`;
+    $('ps-out').replaceChildren(el('img', { src: URL.createObjectURL(b), alt: '', className: 'fres', width: w, height: h }), el('button', { type: 'button', textContent: msg('dl'), onclick: () => save(b, name) }));
+  };
+</script>

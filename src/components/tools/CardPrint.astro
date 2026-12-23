@@ -1,0 +1,78 @@
+<div id="cp" class="bn">
+  <div class="lgrid">
+    {[['f', 'কার্ডের সামনের দিক'], ['b', 'কার্ডের পেছনের দিক (থাকলে)']].map(([k, t]) => (
+      <div>
+        <label class="fdrop"><input id={`cp-${k}`} type="file" accept="image/*" /><b>{t}</b><span>ফোনে তোলা ছবি বা স্ক্যান</span></label>
+        <canvas id={`cp-${k}c`} class="fcanvas" hidden></canvas>
+        <button type="button" id={`cp-${k}r`} class="alt" hidden>ঘোরান ↻</button>
+      </div>
+    ))}
+  </div>
+  <p class="tip">ছবিতে চারটা গোল দাগ আসবে। প্রতিটা দাগ টেনে কার্ডের চার কোণায় বসান। বাঁকা ছবিও সোজা হয়ে যাবে।</p>
+  <div class="lgrid">
+    <div><label for="cp-n">এক পাতায় কয় কপি</label><select id="cp-n"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+    <div><label for="cp-col">রং</label><select id="cp-col"><option value="c">রঙিন</option><option value="g">সাদাকালো</option></select></div>
+  </div>
+  <button type="button" id="cp-go">A4 PDF বানান</button>
+  <p id="cp-note" class="fnote" role="status"></p>
+  <p data-m="none" hidden>আগে কার্ডের সামনের দিকের ছবি দিন।</p>
+  <p data-m="bad" hidden>এই ফাইলটা ছবি হিসেবে খোলা গেল না।</p>
+  <p data-m="done" hidden>তৈরি, ডাউনলোড শুরু হয়েছে। প্রিন্টের সময় স্কেল 100% (Actual size) রাখুন, তাহলেই কার্ডের আসল মাপ আসবে।</p>
+</div>
+<script>
+  import { $, val, msg, save, loadImage, encode, drop, note, canvasOf, turned } from '../../lib/filetool';
+  type Side = { src: HTMLCanvasElement; pts: number[][] };
+  const sides: Record<string, Side | undefined> = {};
+  const MM = 72 / 25.4, CW = 85.6, CH = 53.98, PX = 1011, PY = 638; // ID-1 card, 300 dpi
+  const draw = (k: string) => {
+    const s = sides[k]!, c = $<HTMLCanvasElement>(`cp-${k}c`), x = c.getContext('2d')!;
+    c.width = 700; c.height = Math.round((s.src.height * 700) / s.src.width);
+    x.drawImage(s.src, 0, 0, c.width, c.height);
+    const P = s.pts.map(([a, b]) => [a * c.width, b * c.height]);
+    x.beginPath(); P.forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b))); x.closePath(); x.lineWidth = 4; x.strokeStyle = '#C6F432'; x.stroke();
+    for (const [a, b] of P) { x.beginPath(); x.arc(a, b, 22, 0, 7); x.fillStyle = 'rgba(23,21,59,.45)'; x.fill(); x.stroke(); }
+  };
+  const start = (k: string, src: HTMLCanvasElement) => { sides[k] = { src, pts: [[0.06, 0.06], [0.94, 0.06], [0.94, 0.94], [0.06, 0.94]] }; $(`cp-${k}c`).hidden = $(`cp-${k}r`).hidden = false; draw(k); };
+  for (const k of ['f', 'b']) {
+    drop(`cp-${k}`, async ([f]) => { try { start(k, await loadImage(f, 3000)); note('cp-note', ''); } catch { note('cp-note', msg('bad'), true); } });
+    $(`cp-${k}r`).onclick = () => start(k, turned(sides[k]!.src));
+    const c = $<HTMLCanvasElement>(`cp-${k}c`); let i = -1;
+    const at = (e: PointerEvent) => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
+    c.onpointerdown = (e) => {
+      const [a, b] = at(e), r = c.getBoundingClientRect(), d = sides[k]!.pts.map(([p, q]) => Math.hypot((p - a) * r.width, (q - b) * r.height));
+      i = d.indexOf(Math.min(...d)); if (d[i] > 60) i = -1; else c.setPointerCapture(e.pointerId);
+    };
+    c.onpointermove = (e) => { if (i < 0) return; sides[k]!.pts[i] = at(e).map((v) => Math.min(1, Math.max(0, v))); draw(k); };
+    c.onpointerup = c.onpointercancel = () => { i = -1; };
+  }
+  // Projective map from the flat card to the four corners in the photo, then bilinear sampling
+  function straighten({ src, pts }: Side, gray: boolean) {
+    const w = src.width, H = src.height, [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = pts.map(([a, b]) => [a * (w - 1), b * (H - 1)]);
+    const dx1 = x1 - x2, dx2 = x3 - x2, sx = x0 - x1 + x2 - x3, dy1 = y1 - y2, dy2 = y3 - y2, sy = y0 - y1 + y2 - y3, den = dx1 * dy2 - dx2 * dy1 || 1e-9;
+    const g = (sx * dy2 - dx2 * sy) / den, h = (dx1 * sy - sx * dy1) / den;
+    const a = x1 - x0 + g * x1, b = x3 - x0 + h * x3, d = y1 - y0 + g * y1, e = y3 - y0 + h * y3;
+    const S = src.getContext('2d')!.getImageData(0, 0, w, H).data, { c, x } = canvasOf(PX, PY), O = x.createImageData(PX, PY), D = O.data;
+    for (let j = 0; j < PY; j++) for (let i = 0; i < PX; i++) {
+      const u = (i + 0.5) / PX, v = (j + 0.5) / PY, q = g * u + h * v + 1;
+      const X = Math.min(w - 1.001, Math.max(0, (a * u + b * v + x0) / q)), Y = Math.min(H - 1.001, Math.max(0, (d * u + e * v + y0) / q));
+      const xi = X | 0, yi = Y | 0, fx = X - xi, fy = Y - yi, p = (yi * w + xi) * 4, r = p + w * 4, o = (j * PX + i) * 4;
+      for (let n = 0; n < 3; n++) D[o + n] = (S[p + n] * (1 - fx) + S[p + 4 + n] * fx) * (1 - fy) + (S[r + n] * (1 - fx) + S[r + 4 + n] * fx) * fy;
+      if (gray) D[o] = D[o + 1] = D[o + 2] = D[o] * 0.3 + D[o + 1] * 0.59 + D[o + 2] * 0.11;
+      D[o + 3] = 255;
+    }
+    x.putImageData(O, 0, 0); return c;
+  }
+  $('cp-go').onclick = async () => {
+    if (!sides.f) return note('cp-note', msg('none'), true);
+    const { PDFDocument, rgb } = await import('pdf-lib'), doc = await PDFDocument.create(), page = doc.addPage([210 * MM, 297 * MM]), n = +val('cp-n'), gray = val('cp-col') === 'g';
+    doc.setProducer('ideabari.com'); doc.setCreator('ideabari.com');
+    const imgs = [];
+    for (const k of ['f', 'b']) if (sides[k]) imgs.push(await doc.embedJpg(await (await encode(straighten(sides[k]!, gray), 'image/jpeg', 0.93)).arrayBuffer()));
+    const gap = 4, left = (210 - imgs.length * CW - (imgs.length - 1) * gap) / 2;
+    for (let r = 0; r < n; r++) imgs.forEach((im, i) => {
+      const o = { x: (left + i * (CW + gap)) * MM, y: (297 - 5.5 - CH - r * (CH + gap)) * MM, width: CW * MM, height: CH * MM };
+      page.drawImage(im, o); page.drawRectangle({ ...o, borderColor: rgb(0.7, 0.7, 0.7), borderWidth: 0.4 });
+    });
+    save(new Blob([(await doc.save()) as BlobPart], { type: 'application/pdf' }), 'card-print-a4.pdf'); note('cp-note', msg('done'));
+  };
+</script>

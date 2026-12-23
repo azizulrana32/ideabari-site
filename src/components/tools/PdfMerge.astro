@@ -1,0 +1,37 @@
+<div id="pm" class="bn">
+  <label class="fdrop"><input id="pm-file" type="file" accept="application/pdf,.pdf" multiple /><b>PDF ফাইলগুলো বেছে নিন</b><span>অথবা টেনে এনে এখানে ছাড়ুন, পরে আরও যোগ করা যাবে</span></label>
+  <div class="out" id="pm-list"></div>
+  <button type="button" id="pm-go">জোড়া লাগিয়ে নামান</button>
+  <p id="pm-note" class="fnote" role="status"></p>
+  <p data-m="two" hidden>জোড়া লাগাতে অন্তত ২টা PDF দিন।</p>
+  <p data-m="pages" hidden>[n] পাতা</p>
+  <p data-m="lock" hidden>এই PDF-এ পাসওয়ার্ড দেওয়া আছে, তাই নেওয়া গেল না: [f]</p>
+  <p data-m="bad" hidden>এই ফাইলটা ঠিক PDF নয় বা নষ্ট: [f]</p>
+  <p data-m="work" hidden>কাজ চলছে...</p>
+  <p data-m="done" hidden>তৈরি: [n] পাতা, [kb]। ডাউনলোড শুরু হয়েছে।</p>
+</div>
+<script>
+  import { $, msg, kb, save, drop, note, orderList } from '../../lib/filetool';
+  import type { PDFDocument as Doc } from 'pdf-lib';
+  const list: { name: string; info: string; doc: Doc }[] = [], draw = () => orderList($('pm-list'), list, draw);
+  drop('pm-file', async (fs) => {
+    note('pm-note', msg('work'));
+    const { PDFDocument } = await import('pdf-lib'), bad: string[] = [];
+    for (const f of fs) try {
+      const doc = await PDFDocument.load(await f.arrayBuffer(), { updateMetadata: false }), n = doc.getPageCount();
+      list.push({ name: f.name, info: `${msg('pages', { n })} · ${kb(f.size)}`, doc }); draw();
+    } catch (e) { bad.push(msg(/encrypt/i.test(String(e)) ? 'lock' : 'bad', { f: f.name })); }
+    note('pm-note', bad.join(' '), bad.length > 0);
+  });
+  $('pm-go').onclick = async () => {
+    if (list.length < 2) return note('pm-note', msg('two'), true);
+    const btn = $<HTMLButtonElement>('pm-go'); btn.disabled = true; note('pm-note', msg('work'));
+    try {
+      const { PDFDocument } = await import('pdf-lib'), out = await PDFDocument.create();
+      out.setProducer('ideabari.com'); out.setCreator('ideabari.com');
+      for (const f of list) for (const p of await out.copyPages(f.doc, f.doc.getPageIndices())) out.addPage(p);
+      const b = new Blob([(await out.save()) as BlobPart], { type: 'application/pdf' });
+      save(b, 'merged-ideabari.pdf'); note('pm-note', msg('done', { n: out.getPageCount(), kb: kb(b.size) }));
+    } catch { note('pm-note', msg('bad', { f: list.map((l) => l.name).join(', ') }), true); } finally { btn.disabled = false; }
+  };
+</script>

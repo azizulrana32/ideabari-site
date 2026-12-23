@@ -1,0 +1,28 @@
+<div id="ib">
+  <label for="ib-in">IBAN</label>
+  <input id="ib-in" class="fmono" placeholder="DE89 3704 0044 0532 0130 00" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+  <p id="ib-note" class="fnote" role="status"></p>
+  <div class="out" id="ib-out"></div>
+  <p data-m="ok" hidden>The number is well formed: country, length and check digits all fit.</p>
+  <p data-m="chars" hidden>An IBAN starts with two letters and two digits, then only letters and digits.</p>
+  <p data-m="country" hidden>[cc] is not a country code that uses IBAN.</p>
+  <p data-m="length" hidden>Wrong length: [cc] needs [want] characters, this has [got].</p>
+  <p data-m="check" hidden>The check digits do not fit. At least one character is wrong or swapped.</p>
+  <p data-m="copy" hidden>Copy</p>
+  <p data-m="copied" hidden>Copied.</p>
+</div>
+<script>
+  import { $, val, msg, note, el } from '../../lib/filetool';
+  import { checkIban, clean } from '../../lib/iban';
+  const run = () => {
+    const r = checkIban(val('ib-in')); $('ib-out').replaceChildren();
+    if (r.why === 'empty') return note('ib-note', '');
+    if (!r.ok) return note('ib-note', msg(r.why!, { cc: r.cc, want: r.want ?? '', got: r.got }), true);
+    note('ib-note', '✓ ' + msg('ok'));
+    let land = r.cc; try { land = new Intl.DisplayNames([document.documentElement.lang || 'en'], { type: 'region' }).of(r.cc) || r.cc; } catch {}
+    const s = clean(val('ib-in')), nice = s.replace(/(.{4})(?=.)/g, '$1 ');
+    const row = (t: string, v: string) => el('div', { className: 'item glass' }, el('span', { className: 'fmono', textContent: t }), el('button', { type: 'button', textContent: msg('copy'), onclick: async () => { try { await navigator.clipboard.writeText(v); note('ib-note', msg('copied')); } catch {} } }));
+    $('ib-out').replaceChildren(el('p', { textContent: land }), row(nice, nice), row(s, s));
+  };
+  $('ib-in').oninput = run;
+</script>

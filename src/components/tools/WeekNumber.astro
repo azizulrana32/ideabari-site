@@ -1,0 +1,39 @@
+<div id="wk">
+  <p class="fbig" id="wk-now" aria-live="polite" data-no-t></p>
+  <label for="wk-d">Pick any date</label>
+  <input id="wk-d" type="date" />
+  <div class="out" id="wk-one"></div>
+  <div class="lgrid">
+    <div><label for="wk-w">Week number</label><input id="wk-w" type="number" min="1" max="53" inputmode="numeric" /></div>
+    <div><label for="wk-y">Year</label><input id="wk-y" type="number" min="1900" max="2200" inputmode="numeric" /></div>
+  </div>
+  <div class="out" id="wk-two"></div>
+  <details class="lhelp"><summary>All weeks of this year</summary><div id="wk-all" class="ftable"></div></details>
+  <p data-m="week" hidden>Week</p>
+  <p data-m="day" hidden>Day [n] of the year, [left] days left</p>
+  <p data-m="none" hidden>That year has only 52 weeks.</p>
+</div>
+<script>
+  import { $, val, msg, el } from '../../lib/filetool';
+  import { isoWeek, weekStart, weeksIn } from '../../lib/isoweek';
+  const DAY = 864e5, lang = () => document.documentElement.lang || 'en';
+  const f = (d: Date, o: Intl.DateTimeFormatOptions = { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) => new Intl.DateTimeFormat(lang(), { ...o, timeZone: 'UTC' }).format(d);
+  const range = (y: number, w: number) => { const s = weekStart(y, w); return `${f(s)} – ${f(new Date(+s + 6 * DAY))}`; };
+  const t = new Date(), today = new Date(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate())); // the visitor's own calendar day
+  const row = (a: string, b: string) => el('div', { className: 'item glass' }, el('b', { textContent: a }), el('span', { textContent: b }));
+  const one = () => {
+    const d = new Date(val('wk-d') + 'T00:00:00Z'); if (isNaN(+d)) return $('wk-one').replaceChildren();
+    const [y, w] = isoWeek(d), Y = d.getUTCFullYear(), n = (+d - Date.UTC(Y, 0, 1)) / DAY + 1, all = (Date.UTC(Y + 1, 0, 1) - Date.UTC(Y, 0, 1)) / DAY;
+    $('wk-one').replaceChildren(row(`${msg('week')} ${w}, ${y}`, range(y, w)), row(f(d, { weekday: 'long' }), msg('day', { n, left: all - n })));
+  };
+  const two = () => {
+    const y = +val('wk-y'), w = +val('wk-w'); if (!(y >= 1900 && y <= 2200 && w >= 1 && w <= 53)) return $('wk-two').replaceChildren();
+    $('wk-two').replaceChildren(w > weeksIn(y) ? el('p', { textContent: msg('none') }) : row(`${msg('week')} ${w}, ${y}`, range(y, w)));
+    $('wk-all').replaceChildren(...Array.from({ length: weeksIn(y) }, (_, i) => el('div', {}, el('b', { textContent: String(i + 1) }), el('span', { textContent: range(y, i + 1) }))));
+  };
+  const [y, w] = isoWeek(today);
+  const top = () => { $('wk-now').replaceChildren(el('b', { textContent: `${msg('week')} ${w}` }), el('span', { textContent: `${f(today, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}` })); one(); two(); };
+  $<HTMLInputElement>('wk-d').value = today.toISOString().slice(0, 10); $<HTMLInputElement>('wk-w').value = String(w); $<HTMLInputElement>('wk-y').value = String(y);
+  $('wk-d').oninput = one; $('wk-w').oninput = $('wk-y').oninput = two; top();
+  new MutationObserver(top).observe(document.documentElement, { attributeFilter: ['lang'] }); // dates follow the chosen site language
+</script>
