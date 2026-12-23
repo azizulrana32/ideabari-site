@@ -4,7 +4,7 @@ description: "প্লাস্টিকের বোতল থেকে পল
 date: 2026-12-23
 tag: Business
 image: /uploads/plastic-botol-theke-jama-byabsa.jpg
-youtube: "fqIY4TZa95I"
+youtube: "0-IOKjBEVx8"
 featured: false
 popular: false
 ---
@@ -50,6 +50,8 @@ popular: false
 
 ---
 
-ভিডিও ফুটেজ: Pexels ([Pexels License](https://www.pexels.com/license/))। ফুটেজ সম্পাদিত।
+ভিডিও ফুটেজ: Pexels ([Pexels License](https://www.pexels.com/license/)): [1](https://www.pexels.com/video/2865244/), [2](https://www.pexels.com/video/32268487/), [3](https://www.pexels.com/video/18983696/), [4](https://www.pexels.com/video/3196563/), [5](https://www.pexels.com/video/26569045/), [6](https://www.pexels.com/video/6618031/), [7](https://www.pexels.com/video/31371171/), [8](https://www.pexels.com/video/25754166/), [9](https://www.pexels.com/video/3585306/), [10](https://www.pexels.com/video/3196343/)।
+
+ছবি ও ফুটেজ সম্পাদিত। ভিডিওর কণ্ঠ AI দিয়ে তৈরি, গ্রাফিক্স আর অ্যানিমেশন আইডিয়া বাড়ির নিজের বানানো।
 
 *লেখক: Md Azizul Islam, Idea Bari (আইডিয়া বাড়ি)।*
