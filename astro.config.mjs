@@ -10,4 +10,5 @@ put('tesseract.js/dist/worker.min.js', 'ocr/worker.min.js');
 for (const k of ['', '-simd', '-relaxedsimd']) put(`tesseract.js-core/tesseract-core${k}-lstm.wasm.js`, `ocr/tesseract-core${k}-lstm.wasm.js`);
 put('@tesseract.js-data/ben/4.0.0/ben.traineddata.gz', 'ocr/ben.traineddata.gz'); put('@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz', 'ocr/eng.traineddata.gz');
 put('sts-rmbg-modnet/models/Xenova/modnet/onnx/model_quantized.onnx', 'matte/modnet.onnx');
+for (const m of ['tiny_face_detector', 'face_landmark_68', 'age_gender']) for (const e of ['-weights_manifest.json', '.bin']) put(`@vladmandic/face-api/model/${m}_model${e}`, `face/${m}_model${e}`);
 export default defineConfig({ site: 'https://ideabari.com', trailingSlash: 'ignore', integrations: [sitemap(), i18n()] });

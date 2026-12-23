@@ -2,7 +2,8 @@
   <div class="lgrid">
     <div><label for="pa-size">ছবির মাপ</label>
       <select id="pa-size">
-        <option value="35,45,32,36">পাসপোর্ট সাইজ / শেঙেন ভিসা: 35 × 45 মিমি</option>
+        <option value="35,45,25,28">সাধারণ পাসপোর্ট সাইজ (চাকরি, ফরম): 35 × 45 মিমি</option>
+        <option value="35,45,32,36">শেঙেন ভিসা: 35 × 45 মিমি</option>
         <option value="35,45,29,34">যুক্তরাজ্য (UK): 35 × 45 মিমি</option>
         <option value="51,51,25,35">আমেরিকার ভিসা: 2 × 2 ইঞ্চি (51 × 51 মিমি)</option>
         <option value="50,70,31,36">কানাডা পাসপোর্ট: 50 × 70 মিমি</option>
@@ -17,12 +18,25 @@
     <div><label for="pa-w">চওড়া (মিমি)</label><input id="pa-w" type="number" min="10" max="200" value="40" inputmode="decimal" /></div>
     <div><label for="pa-h">লম্বা (মিমি)</label><input id="pa-h" type="number" min="10" max="200" value="50" inputmode="decimal" /></div>
   </div>
-  <label class="fdrop"><input id="pa-file" type="file" accept="image/*" /><b>ছবি বেছে নিন</b><span>অথবা টেনে এনে এখানে ছাড়ুন। সোজা তাকানো, পরিষ্কার আলোর ছবি নিন</span></label>
+  <label class="fdrop"><input id="pa-file" type="file" accept="image/*" /><b>ছবি বেছে নিন</b><span>যেকোনো ছবি দিন। মাথা সোজা করা, পেছন বদলানো, মাপে কাটা নিজে থেকেই হবে</span></label>
+  <p id="pa-auto" class="fnote" role="status"></p>
   <div id="pa-edit" hidden>
-    <p class="tip">ছবি টেনে আর নিচের দাগ দিয়ে বড়-ছোট করে মাথাটা ডিম্বাকার দাগের মধ্যে বসান। দাগটা শুধু মাপার জন্য, ছবিতে থাকবে না।</p>
     <canvas id="pa-cv" class="fcanvas" style="max-width:360px"></canvas>
+    <p class="tip">ছবিটা আঙুল দিয়ে টেনে সরানো যায়। ডিম্বাকার দাগটা শুধু মাপার জন্য, ছবিতে থাকবে না।</p>
+    <div id="pa-look">
+      <label>পেছনের রং</label>
+      <div class="fbar pabg" id="pa-bg"><button type="button" data-c="#ffffff">সাদা</button><button type="button" data-c="#cfe3f7" class="on">হালকা নীল</button><button type="button" data-c="#e3e4e6">হালকা ধূসর</button><button type="button" data-c="">আগের মতোই</button></div>
+      <div id="pa-wear"><label>জামা</label>
+        <div class="pawear" id="pa-w8"><button type="button" data-w="-1"><b>নিজের জামা</b></button></div>
+        <div class="lgrid" id="pa-fine"><div><label for="pa-up">কলার ওপরে-নিচে</label><input id="pa-up" type="range" min="-0.25" max="0.25" step="0.01" value="0" /></div><div><label for="pa-big">জামা বড়-ছোট</label><input id="pa-big" type="range" min="0.8" max="1.25" step="0.01" value="1" /></div></div>
+        <p class="tip">চাকরির আবেদন বা আইডি কার্ডে এই জামা মানায়। পাসপোর্ট আর ভিসা অফিস অনেক সময় এডিট করা ছবি নেয় না, তখন "নিজের জামা" রাখুন।</p></div>
+    </div>
+    <div id="pa-fix"><label>পেছন কাটতে গিয়ে ভুল হলে</label>
+      <div class="fbar pabg" id="pa-br"><button type="button" data-b="" class="on">ছবি সরান</button><button type="button" data-b="keep">কাটা পড়া অংশ ফেরান</button><button type="button" data-b="wipe">বাড়তি অংশ মুছুন</button></div>
+      <p class="tip" id="pa-brt" hidden>এবার ছবির ওপর আঙুল বা মাউস ঘষুন। ছোট জায়গা ঠিক করতে আগে ছবি বড় করে নিন।</p></div>
+    <div id="pa-lit"><label for="pa-light">ছবির আলো কম-বেশি</label><input id="pa-light" type="range" min="0.7" max="2.2" step="0.02" value="1" /></div>
     <label for="pa-zoom">বড়-ছোট</label>
-    <input id="pa-zoom" type="range" min="1" max="5" step="0.01" value="1" />
+    <input id="pa-zoom" type="range" min="0.6" max="3" step="0.01" value="1" />
     <div class="lgrid">
       <div><label for="pa-tilt">মাথা সোজা করুন</label><input id="pa-tilt" type="range" min="-15" max="15" step="0.5" value="0" /></div>
       <div><label for="pa-n">কয় কপি</label><input id="pa-n" type="number" min="1" value="8" inputmode="numeric" /></div>
@@ -37,6 +51,7 @@
   </div>
   <p id="pa-note" class="fnote" role="status"></p>
   <p data-m="bad" hidden>এই ফাইলটা ছবি হিসেবে খোলা গেল না। JPG বা PNG ছবি দিন।</p>
+  <p data-m="find" hidden>মুখ খোঁজা হচ্ছে...</p><p data-m="load" hidden>প্রথমবার দরকারি জিনিস নামছে: [p]%। পরেরবার আর লাগবে না।</p><p data-m="work" hidden>পেছনটা বাদ দেওয়া হচ্ছে...</p><p data-m="done" hidden>তৈরি। মাথা সোজা করে মাপমতো বসানো হয়েছে। পছন্দ না হলে নিচে থেকে বদলান।</p><p data-m="noface" hidden>ছবিতে মুখ খুঁজে পাওয়া গেল না। সোজা তাকানো ছবি দিন, বা নিচের দাগ দিয়ে নিজে বসান।</p><p data-m="nobg" hidden>পেছন বাদ দেওয়ার জিনিস নামানো গেল না, তাই আগের পেছনটাই আছে। ইন্টারনেট দেখে ছবিটা আবার দিন।</p><p data-m="long" hidden>তৈরি। চুল বা ওড়না কাঁধে নেমেছে, আঁকা জামায় সেটা কেটে যেত, তাই নিজের জামাই রাখা হয়েছে।</p><p data-m="weak" hidden>এই ছবিতে মানুষ আর পেছনটা ঠিকমতো আলাদা করা গেল না, তাই আগের পেছনটাই রাখা হয়েছে। আরও আলোতে তোলা ছবি দিলে ভালো হবে।</p><p data-m="w0" hidden>নীল কোট, লাল টাই</p><p data-m="w1" hidden>কালচে কোট, নীল টাই</p><p data-m="w2" hidden>কালচে কোট, টাই ছাড়া</p><p data-m="w3" hidden>সাদা শার্ট, নীল টাই</p><p data-m="w4" hidden>হালকা নীল শার্ট</p><p data-m="w5" hidden>সাদা পাঞ্জাবি</p><p data-m="visa" hidden>তৈরি। পাসপোর্ট আর ভিসার জন্য এডিট করা ছবি অনেক দেশ নেয় না, তাই শুধু মাথা সোজা করে মাপে কাটা হয়েছে। চাইলে নিচে থেকে পেছন বা জামা বদলাতে পারেন।</p><p data-m="dim" hidden>তৈরি, তবে ছবিটা অন্ধকার। নিচের আলোর দাগ ডানে টানুন, বা জানালার আলোতে তোলা ছবি দিন।</p><p data-m="young" hidden>কম বয়সীদের ছবিতে জামা বদলানো যায় না, তাই নিজের জামাই থাকছে।</p>
   <p data-m="size" hidden>মাপ ঠিক নেই। 10 থেকে 200 মিমির মধ্যে দিন।</p>
   <p data-m="fit" hidden>এই কাগজে সবচেয়ে বেশি [n] কপি ধরে।</p>
   <p data-m="nofit" hidden>এই মাপের ছবি এই কাগজে ধরে না। বড় কাগজ বাছুন।</p>
@@ -46,14 +61,59 @@
 </div>
 <script>
   import { preview } from '../../lib/preview';
-  import { $, val, msg, kb, canvasOf, loadImage, encode, drop, note, scaled, turned, dragging, at300dpi, px300, MM_PT } from '../../lib/filetool';
-  let src: HTMLCanvasElement | null = null, z = 1, ox = 0, oy = 0, tilt = 0;
+  import { findFace, level, bust, keepFace, hints, missed, type Face } from '../../lib/face';
+  import { loadMatte, cutOut, brighter } from '../../lib/matte';
+  import { stage, crown, dress, draped, thumb, type Stage } from '../../lib/dress';
+  import type { Wear } from '../../lib/suits';
+  import { $, val, msg, kb, canvasOf, loadImage, encode, drop, el, note, scaled, turned, dragging, at300dpi, px300, MM_PT } from '../../lib/filetool';
+  const WEAR: Wear[] = [{ coat: '#1d2742', shirt: '#f4f6fb', tie: '#7a1f2e' }, { coat: '#26282e', shirt: '#dfe9f8', tie: '#27406f' }, { coat: '#26282e', shirt: '#f6f7fa' }, { shirt: '#f4f6fb', tie: '#1f3563' }, { shirt: '#cfe0f5' }, { shirt: '#f3f1ea', band: true }];
+  // src: the photo, level when a face was found. cut: the same without its background. head: where the head is, in the pixels of what is drawn
+  let src: HTMLCanvasElement | null = null, cut: HTMLCanvasElement | null = null, face: Face | null = null, near: Face | null = null, st: Stage | null = null, art: HTMLCanvasElement | null = null, head: { x: number; top: number; chin: number } | null = null;
+  let z = 1, ox = 0, oy = 0, tilt = 0, bg = '#cfe3f7', worn = 0, free = -1, weak = false, turn = 0, job = 0;
   const mm = () => (val('pa-size') === 'custom' ? [val('pa-w'), val('pa-h')] : val('pa-size').split(',')).map(Number);
   const ok = () => { const [w, h] = mm(); return w >= 10 && h >= 10 && w <= 200 && h <= 200; };
-  const cover = (W: number, H: number) => { const a = (Math.abs(tilt) * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a); return Math.max((W * c + H * s) / src!.width, (W * s + H * c) / src!.height) * z; };
+  // Head height in mm: from the rules of the size, otherwise 60% of the photo
+  const headMm = () => { const [w, h, lo, hi] = mm(), m = lo ? (lo + hi) / 2 : Math.min(h * 0.6, w * 0.78); return { m, top: (h - m) * (lo && lo < 30 && h < 50 ? 0.24 : 0.35) }; };
+  // Passport and visa sizes with an office behind them: the photo stays as taken, only level and cut
+  const office = () => { const [, , lo] = mm(); return !!lo && val('pa-size') !== '35,45,25,28'; };
+  const start = () => { if (!cut) return; const o = office(); worn = o ? -1 : free; bg = o || weak ? '' : '#cfe3f7'; marks(); };
+  const cover = (W: number, H: number, p: HTMLCanvasElement) => { const a = (Math.abs(tilt) * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a); return Math.max((W * c + H * s) / p.width, (W * s + H * c) / p.height); };
+  // Scale and middle of the picture inside a frame of W × H pixels
+  const place = (W: number, H: number) => {
+    const p = art!, bare = p === src, full = cover(W, H, p); if (!head) return { s: full * Math.max(1, z), x: W / 2 + ox * W, y: H / 2 + oy * H };
+    const { m, top } = headMm(), u = H / mm()[1]; let s = ((m * u) / (head.chin - head.top)) * z; if (bare) s = Math.max(s, full);
+    const hy = (head.top + head.chin) / 2; let x = W / 2 + ox * W + (p.width / 2 - head.x) * s, y = (top + m / 2) * u + oy * H + (p.height / 2 - hy) * s;
+    // The photo must reach the lower edge, and with its own background every edge: never an empty strip
+    if (worn < 0 || bare) { const hh = (p.height * s) / 2, hw = (p.width * s) / 2; if (bare) { y = Math.min(hh, Math.max(H - hh, y)); x = Math.min(hw, Math.max(W - hw, x)); } else if (low) { const d = H - (y + (low - p.height / 2) * s); if (d > 0) y += d; } }
+    return { s, x, y };
+  };
+  let low = 0; // last row of the person when the own clothes stay on
   const paint = (x: CanvasRenderingContext2D, W: number, H: number) => {
-    x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); const s = cover(W, H), w = src!.width * s, h = src!.height * s;
-    x.save(); x.imageSmoothingQuality = 'high'; x.translate(W / 2 + ox * W, H / 2 + oy * H); x.rotate((tilt * Math.PI) / 180); x.drawImage(s < 0.5 ? scaled(src!, w, h) : src!, -w / 2, -h / 2, w, h); x.restore();
+    x.fillStyle = bg || '#fff'; x.fillRect(0, 0, W, H); const p = art!, q = place(W, H), w = p.width * q.s, h = p.height * q.s;
+    x.save(); x.imageSmoothingQuality = 'high'; x.translate(q.x, q.y); x.rotate((tilt * Math.PI) / 180); x.drawImage(q.s < 0.5 ? scaled(p, w, h) : p, -w / 2, -h / 2, w, h); x.restore();
+  };
+  // Put together what is drawn: background gone or not, own clothes or drawn ones
+  const build = async () => {
+    const me = ++job; let a = src!, h: typeof head = null; low = 0;
+    if (face && near && cut && st) {
+      const t = crown(st), own = { x: near.p[8][0] * 0.5 + near.p[27][0] * 0.5, top: (t + st.ay) / st.k, chin: near.p[8][1] }, off = near.p[8].map((v, i) => face!.p[8][i] - v);
+      if (worn >= 0 && bg) { a = await dress(st, WEAR[worn], +val('pa-up'), +val('pa-big')); h = { x: st.p[8][0] * 0.5 + st.p[27][0] * 0.5, top: t, chin: st.p[8][1] }; }
+      else if (bg) { h = own; a = cut; low = bottom; } else h = { x: own.x + off[0], top: own.top + off[1], chin: own.chin + off[1] };
+    } else if (face) h = { x: face.p[27][0], top: face.p[27][1] - face.w * 0.75, chin: face.p[8][1] };
+    if (me !== job) return; art = a; head = h; view();
+  };
+  // Light: only the person, never the clothes that are drawn
+  let raw: HTMLCanvasElement | null = null, pic: HTMLCanvasElement | null = null; const shine = () => { cut = brighter(raw!, +val('pa-light')); st = stage(cut, near!); };
+  let bottom = 0;
+  const lowest = (c: HTMLCanvasElement) => { const d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data; for (let y = c.height - 1; y > 0; y--) { let n = 0; for (let x = 0; x < c.width; x += 3) if (d[(y * c.width + x) * 4 + 3] > 200) n++; if (n > c.width / 15) return y; } return 0; };
+  const auto = async (photo: HTMLCanvasElement) => {
+    const me = ++turn, say = (k: string, v = {}, bad = false) => { if (me === turn) note('pa-auto', msg(k, v), bad); }; src = art = photo; cut = face = near = st = head = null; $('pa-edit').hidden = true; say('find');
+    try { const f = await findFace(photo); if (me !== turn) return; if (f) { const l = level(photo, f); face = l.f; src = l.c; } } catch (e) { console.warn(e); }
+    $('pa-look').hidden = !face; if (!face) { bg = '#ffffff'; $('pa-lit').hidden = $('pa-fix').hidden = true; brush(''); $('pa-edit').hidden = false; fresh(); await build(); return say('noface', {}, true); }
+    let bad = '', dim = false; try { say('load', { p: 0 }); await loadMatte((p) => say('load', { p: Math.round(p * 100) })); if (me !== turn) return; say('work'); await new Promise((r) => setTimeout(r, 40)); const b = bust(src!, face), h = hints(b.c, b.f), c = (await cutOut(b.c, h)).c; dim = h.gain > 1.8; if (me !== turn) return; near = b.f; pic = b.c; if (missed(c, near) > 0.4) bad = 'weak'; raw = keepFace(c, b.c, near); bottom = lowest(raw); $<HTMLInputElement>('pa-light').value = '1'; shine(); } catch (e) { console.warn(e); bad = 'nobg'; }
+    // Nobody who may be a child gets other clothes
+    const young = face.age < 20; $('pa-wear').hidden = young || !cut; const side = st ? draped(st) : 0, long = side > 0.4;  free = worn = young || !cut || long || bad ? -1 : 0; weak = !!bad; if (!cut) { bg = ''; $('pa-look').hidden = true; } else start();
+    brush(''); marks(); $('pa-edit').hidden = false; fresh(); await build(); if (bad) say(bad, {}, true); else say(office() ? 'visa' : young ? 'young' : long ? 'long' : dim ? 'dim' : 'done');
   };
   // How many photos fit: try the paper upright and lying, 3 mm edge and 2 mm between the photos
   const plan = () => {
@@ -62,23 +122,42 @@
   };
   const spots = () => { const p = plan(), [w, h] = mm(), max = p.c * p.r, n = Math.min(max, Math.max(1, Math.floor(+val('pa-n')) || 1)), L = (p.W - p.c * w - (p.c - 1) * 2) / 2, T = (p.H - p.r * h - (p.r - 1) * 2) / 2; return { ...p, w, h, list: Array.from({ length: max ? n : 0 }, (_, i) => [L + (i % p.c) * (w + 2), T + Math.floor(i / p.c) * (h + 2)]) }; };
   const view = () => {
-    if (!src || !ok()) return; const [w, h, lo, hi] = mm(), cv = $<HTMLCanvasElement>('pa-cv'), k = 10; cv.width = w * k; cv.height = h * k;
+    if (!art || !ok()) return; const [w, h, lo] = mm(), cv = $<HTMLCanvasElement>('pa-cv'), k = 10; cv.width = w * k; cv.height = h * k;
     const x = cv.getContext('2d')!; paint(x, cv.width, cv.height);
-    if (lo) { const m = (lo + hi) / 2, top = (h - m) * 0.35; x.lineWidth = 3; x.setLineDash([12, 8]); for (const [c, o] of [['#17153B', 0], ['#C6F432', 10]] as const) { x.strokeStyle = c; x.lineDashOffset = o; x.beginPath(); x.ellipse((w / 2) * k, (top + m / 2) * k, m * 0.37 * k, (m / 2) * k, 0, 0, 7); x.stroke(); } }
-    const p = plan(), n = p.c * p.r; $('pa-fit').textContent = [n ? msg('fit', { n }) : msg('nofit'), cover(px300(w), px300(h)) > 1.6 ? msg('low') : ''].join(' ');
+    if (lo) { const { m, top } = headMm(); x.lineWidth = 3; x.setLineDash([12, 8]); for (const [c, o] of [['#17153B', 0], ['#C6F432', 10]] as const) { x.strokeStyle = c; x.lineDashOffset = o; x.beginPath(); x.ellipse((w / 2) * k, (top + m / 2) * k, m * 0.37 * k, (m / 2) * k, 0, 0, 7); x.stroke(); } }
+    const p = plan(), n = p.c * p.r; $('pa-fit').textContent = [n ? msg('fit', { n }) : msg('nofit'), place(px300(w), px300(h)).s * (art === src || art === cut ? 1 : st!.k) > 1.6 ? msg('low') : ''].join(' ');
     for (const b of ['pa-pdf', 'pa-jpg']) $<HTMLButtonElement>(b).disabled = !n;
   };
   const max = () => { const p = plan(); $<HTMLInputElement>('pa-n').value = String(Math.max(1, p.c * p.r)); };
   const fresh = () => { z = 1; ox = oy = tilt = 0; $<HTMLInputElement>('pa-zoom').value = '1'; $<HTMLInputElement>('pa-tilt').value = '0'; note('pa-note', ''); view(); };
-  const change = () => { $('pa-custom').hidden = val('pa-size') !== 'custom'; if (!ok()) return note('pa-note', msg('size'), true); note('pa-note', ''); max(); view(); };
+  let was = false; const change = () => { $('pa-custom').hidden = val('pa-size') !== 'custom'; if (!ok()) return note('pa-note', msg('size'), true); note('pa-note', ''); max(); const o = office(); if (o !== was) { was = o; if (cut && !weak) { start(); build(); note('pa-auto', msg(o ? 'visa' : 'done')); } } view(); };
   for (const i of ['pa-size', 'pa-paper', 'pa-w', 'pa-h']) $(i).addEventListener('change', change); change();
-  drop('pa-file', async ([f]) => { try { src = await loadImage(f, 4000); $('pa-edit').hidden = false; fresh(); } catch { note('pa-note', msg('bad'), true); } });
+  drop('pa-file', async ([f]) => { let c: HTMLCanvasElement; try { c = await loadImage(f, 2600); note('pa-note', ''); } catch { return note('pa-note', msg('bad'), true); } await auto(c); });
+  // Choices for background and clothes
+  let tool = ''; const brush = (t: string) => { tool = t; $('pa-brt').hidden = !t; $('pa-br').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.b === t)); };
+  const marks = () => { $('pa-bg').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.c === bg)); $('pa-w8').querySelectorAll('button').forEach((b) => b.classList.toggle('on', +b.dataset.w! === (bg ? worn : -1))); $('pa-fine').hidden = worn < 0 || !bg; $('pa-lit').hidden = $('pa-fix').hidden = !bg || !cut; if (!bg || !cut) brush(''); };
+  $('pa-bg').querySelectorAll('button').forEach((b) => { b.onclick = () => { bg = b.dataset.c!; if (!bg) worn = -1; marks(); build(); }; });
+  const choose = (i: number) => { worn = i; if (i >= 0 && !bg) bg = '#ffffff'; marks(); build(); };
+  $('pa-w8').querySelector('button')!.onclick = () => choose(-1);
+  let shown = false; const thumbs = async () => { if (shown) return; shown = true; for (const [i, w] of WEAR.entries()) { const c = el('canvas', { width: 180, height: 130 }) as HTMLCanvasElement, b = el('button', { type: 'button', onclick: () => choose(i) }, c); b.dataset.w = String(i); b.setAttribute('aria-label', msg('w' + i)); b.title = msg('w' + i); $('pa-w8').append(b); const x = c.getContext('2d')!; for (const im of await thumb(w)) x.drawImage(im, 360, 120, 880, 636, 0, 0, 180, 130); } marks(); };
+  $('pa-file').addEventListener('change', thumbs); $('pa-light').oninput = () => { clearTimeout(wait); wait = window.setTimeout(() => { if (raw) { shine(); build(); } }, 90); }; for (const i of ['pa-up', 'pa-big']) $(i).oninput = () => { clearTimeout(wait); wait = window.setTimeout(build, 90); }; let wait = 0;
   $('pa-zoom').oninput = () => { z = +val('pa-zoom'); view(); };
   $('pa-tilt').oninput = () => { tilt = +val('pa-tilt'); view(); };
-  $('pa-rot').onclick = () => { if (src) { src = turned(src); view(); } };
-  dragging($('pa-cv'), (dx, dy) => { ox += dx; oy += dy; view(); });
+  $('pa-rot').onclick = () => { if (src) auto(turned(src)); };
+  dragging($('pa-cv'), (dx, dy) => { if (tool) return; ox += dx; oy += dy; view(); });
+  // Repair brush: a finger on the preview gives back or wipes the same place of the cut-out
+  let last: [number, number] | null = null, soon = 0;
+  const rub = (e: PointerEvent) => {
+    if (!tool || !raw || !pic || !art || !near) return; const cv = $<HTMLCanvasElement>('pa-cv'), r = cv.getBoundingClientRect(), W = cv.width, H = cv.height, q = place(W, H), a = (-tilt * Math.PI) / 180, u = ((e.clientX - r.left) / r.width) * W - q.x, v = ((e.clientY - r.top) / r.height) * H - q.y;
+    let x = (u * Math.cos(a) - v * Math.sin(a)) / q.s + art.width / 2, y = (u * Math.sin(a) + v * Math.cos(a)) / q.s + art.height / 2, size = (W * 0.035) / q.s; if (worn >= 0 && st) { x = (x + st.ax) / st.k; y = (y + st.ay) / st.k; size /= st.k; }
+    const g = raw.getContext('2d')!, from = last || [x, y], n = Math.max(1, Math.ceil(Math.hypot(x - from[0], y - from[1]) / (size * 0.4))); g.save(); g.beginPath(); for (let i = 0; i <= n; i++) { const cx = from[0] + ((x - from[0]) * i) / n, cy = from[1] + ((y - from[1]) * i) / n; g.moveTo(cx + size, cy); g.arc(cx, cy, size, 0, 7); }
+    if (tool === 'wipe') { g.globalCompositeOperation = 'destination-out'; g.fill(); } else { g.clip(); g.drawImage(pic, 0, 0); } g.restore(); last = [x, y];
+    if (!soon) soon = window.setTimeout(async () => { bottom = lowest(raw!); const top = head; shine(); await build(); soon = 0; if (last && top) { head = top; view(); } }, 60);
+  };
+  $('pa-cv').addEventListener('pointerdown', (e) => { last = null; rub(e); }); $('pa-cv').addEventListener('pointermove', (e) => { if (last) rub(e); }); for (const n of ['pointerup', 'pointercancel'] as const) $('pa-cv').addEventListener(n, () => { if (last) { last = null; build(); } });
+  $('pa-br').querySelectorAll('button').forEach((b) => { b.onclick = () => brush(b.dataset.b!); });
   const photo = () => { const [w, h] = mm(), { c, x } = canvasOf(px300(w), px300(h), '#fff'); paint(x, c.width, c.height); return c; };
-  const ready = () => { if (!src) return false; if (!ok()) { note('pa-note', msg('size'), true); return false; } return true; };
+  const ready = () => { if (!art) return false; if (!ok()) { note('pa-note', msg('size'), true); return false; } return true; };
   $('pa-one').onclick = async () => { if (!ready()) return; const c = photo(), b = await at300dpi(await encode(c, 'image/jpeg', 0.95)); const t = msg('one', { w: c.width, h: c.height, kb: kb(b.size) }); note('pa-note', t); await preview([{ blob: b, name: `photo-${mm().slice(0, 2).join('x')}mm.jpg` }], t); };
   const show = (blob: Blob, name: string, n: number) => { note('pa-note', msg('sheet', { n })); return preview([{ blob, name }], msg('sheet', { n })); };
   $('pa-jpg').onclick = async () => {
@@ -93,3 +172,4 @@
     await show(new Blob([(await doc.save()) as BlobPart], { type: 'application/pdf' }), 'photo-sheet.pdf', s.list.length);
   };
 </script>
+<style is:global>.pawear{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:8px}.app .pawear button{margin:0;padding:4px;background:#fff;color:var(--ink);border:2px solid var(--line);border-radius:12px;min-height:72px;font-size:13px;line-height:1.3}.app .pawear button.on,.app .pabg button.on{border-color:var(--violet);background:#EEEBFF}.pawear canvas{display:block;width:100%;border-radius:8px;background:#e9edf5}.app .pabg button{background:#fff;color:var(--ink);border:1.5px solid var(--line)}</style>
