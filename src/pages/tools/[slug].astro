@@ -29,6 +29,15 @@ import Diff from '../../components/tools/Diff.astro';
 import Colours from '../../components/tools/Colours.astro';
 import Picker from '../../components/tools/Picker.astro';
 import FileHash from '../../components/tools/FileHash.astro';
+import BanglaType from '../../components/tools/BanglaType.astro';
+import BanglaCount from '../../components/tools/BanglaCount.astro';
+import PdfCompress from '../../components/tools/PdfCompress.astro';
+import PdfStamp from '../../components/tools/PdfStamp.astro';
+import PicLogo from '../../components/tools/PicLogo.astro';
+import Ocr from '../../components/tools/Ocr.astro';
+import BgRemove from '../../components/tools/BgRemove.astro';
+import Video from '../../components/tools/Video.astro';
+import Heic from '../../components/tools/Heic.astro';
 import Words from '../../components/tools/Words.astro';
 import { abs, faqOf, langOf, org } from '../../lib/seo';
 
@@ -83,7 +92,7 @@ const schema = {
         {d.app === 'screenrec' && <ScreenRecorder />}
         {d.app === 'invoice' && <Invoice />}
         {d.app === 'passport' && <PassportPhoto />}
-        {['cardprint', 'passport', 'img2pdf', 'pdfmerge', 'pdfpages', 'invoice', 'imgcompress', 'pdf2img', 'photodata'].includes(d.app) && <Preview en={lang === 'en'} />}
+        {['cardprint', 'passport', 'img2pdf', 'pdfmerge', 'pdfpages', 'invoice', 'imgcompress', 'pdf2img', 'photodata', 'pdfcompress', 'pdfstamp', 'piclogo', 'bgremove', 'heic'].includes(d.app) && <Preview en={lang === 'en'} />}
         {d.app === 'bijoy' && <Bijoy />}
         {d.app === 'datecalc' && <DateCalc />}
         {d.app === 'tz' && <TimeZones />}
@@ -94,6 +103,15 @@ const schema = {
         {d.app === 'colours' && <Colours />}
         {d.app === 'picker' && <Picker />}
         {d.app === 'filehash' && <FileHash />}
+        {d.app === 'type' && <BanglaType />}
+        {d.app === 'bncount' && <BanglaCount />}
+        {d.app === 'pdfcompress' && <PdfCompress />}
+        {d.app === 'pdfstamp' && <PdfStamp />}
+        {d.app === 'piclogo' && <PicLogo />}
+        {d.app === 'ocr' && <Ocr />}
+        {d.app === 'bgremove' && <BgRemove />}
+        {d.app === 'video' && <Video />}
+        {d.app === 'heic' && <Heic />}
         {d.app === 'words' && <Words />}
 
         {d.app === 'titles' && (
@@ -538,6 +556,7 @@ const schema = {
   </script>
   <style is:global>
     .tip{margin-top:14px;font-size:14px;color:var(--muted)}
+  .stnav{display:flex;align-items:center;justify-content:center;gap:14px;margin:18px 0 10px}.app .stnav button{margin:0}
     .ltabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px}
     .ltabs button{margin:0;padding:10px 8px;line-height:1.3;background:transparent;color:var(--ink);border:1.5px solid var(--line);font-size:15px}
     .ltabs button small{font-weight:400;font-size:12px;opacity:.75}

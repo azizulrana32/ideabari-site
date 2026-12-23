@@ -24,7 +24,7 @@ Many social networks remove this data from the public picture. Files sent as a d
 
 Most tools open the photo and save it again, and each time a little sharpness is lost. This one cuts out only the hidden notes. The picture data is not touched, so the quality is exactly the same. The colour profile and the mark that says which way is up are kept, or the photo could look dull or lie on its side.
 
-It works with JPG, PNG and WebP. iPhone HEIC files can be read here but not cleaned.
+It works with JPG, PNG and WebP. iPhone HEIC files can be read here but not cleaned: turn them into JPG with the [HEIC to JPG converter](/tools/heic-to-jpg/), which leaves the hidden data out.
 
 ## Turn it off at the source
 

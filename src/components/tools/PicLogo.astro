@@ -1,0 +1,36 @@
+<div id="pl" class="bn">
+  <label class="fdrop"><input id="pl-file" type="file" accept="image/*" multiple /><b>এক বা অনেক ছবি বেছে নিন</b><span>অথবা টেনে এনে এখানে ছাড়ুন</span></label>
+  <div class="lgrid solo"><div><label class="fdrop" style="padding:18px"><input id="pl-logo" type="file" accept="image/*" /><b>লোগো দিন</b><span id="pl-ln">PNG হলে সবচেয়ে ভালো</span></label></div><div><label for="pl-t">বা লেখা দিন</label><input id="pl-t" maxlength="60" placeholder="আপনার পেজ বা দোকানের নাম" /></div></div>
+  <div class="lgrid solo"><div><label for="pl-p">কোথায় বসবে</label><select id="pl-p"><option value="br">নিচে ডানে</option><option value="bl">নিচে বাঁয়ে</option><option value="bc">নিচে মাঝে</option><option value="tr">ওপরে ডানে</option><option value="tl">ওপরে বাঁয়ে</option><option value="cc">একদম মাঝে</option><option value="tile">পুরো ছবিতে বারবার</option></select></div><div><label for="pl-c">লেখার রং</label><select id="pl-c"><option value="#ffffff">সাদা</option><option value="#111111">কালো</option><option value="#ffd60a">হলুদ</option><option value="#d62828">লাল</option></select></div></div>
+  <div class="lgrid"><div><label for="pl-s">মাপ</label><input id="pl-s" type="range" min="5" max="80" value="22" /></div><div><label for="pl-o">কতটা গাঢ়</label><input id="pl-o" type="range" min="10" max="100" value="80" /></div></div>
+  <canvas id="pl-v" class="fcanvas" style="touch-action:auto" hidden></canvas>
+  <div class="stnav" id="pl-nav" hidden><button type="button" id="pl-prev" class="alt" aria-label="আগের ছবি">←</button><span id="pl-at"></span><button type="button" id="pl-next" class="alt" aria-label="পরের ছবি">→</button></div>
+  <div class="fbar"><button type="button" id="pl-one">এই ছবিটা দেখুন ও নামান</button><button type="button" id="pl-zip" class="alt" hidden>সবগুলো একসাথে নামান (ZIP)</button></div>
+  <p id="pl-note" class="fnote" role="status"></p>
+  <p data-m="none" hidden>আগে ছবি বেছে নিন।</p><p data-m="mark" hidden>একটা লোগো দিন বা লেখা লিখুন।</p><p data-m="bad" hidden>খোলা গেল না: [f]</p><p data-m="work" hidden>কাজ চলছে: [i] / [n]</p><p data-m="done" hidden>শেষ। [n]টা ছবি তৈরি।</p><p data-m="at" hidden>ছবি [i] / [n]</p>
+</div>
+<script>
+  import { preview } from '../../lib/preview';
+  import { $, val, msg, drop, note, save, encode, loadImage, zip, onWhite } from '../../lib/filetool';
+  import { textPic, FONT } from '../../lib/ink';
+  let files: File[] = [], at = 0, logo: HTMLCanvasElement | null = null, now: HTMLCanvasElement | null = null, turn = 0; const V = $<HTMLCanvasElement>('pl-v');
+  const mark = () => (val('pl-t').trim() ? textPic(val('pl-t').trim(), 160, val('pl-c')) : logo);
+  const stamp = (c: HTMLCanvasElement, m: HTMLCanvasElement) => {
+    const x = c.getContext('2d')!, W = c.width, H = c.height, p = val('pl-p'), side = Math.min(W, H * 1.6), s = +val('pl-s') / 100, isT = !!val('pl-t').trim(); let w = side * s, h = (w * m.height) / m.width; if (h > H * 0.8) { h = H * 0.8; w = (h * m.width) / m.height; } if (w > W * 0.94) { h *= (W * 0.94) / w; w = W * 0.94; }
+    x.save(); x.globalAlpha = +val('pl-o') / 100; x.imageSmoothingQuality = 'high'; if (isT) { x.shadowColor = val('pl-c') === '#111111' ? 'rgba(255,255,255,.7)' : 'rgba(0,0,0,.65)'; x.shadowBlur = h * 0.12; }
+    if (p === 'tile') { x.translate(W / 2, H / 2); x.rotate(-Math.PI / 6); const R = Math.hypot(W, H) / 2, dx = w * 1.5, dy = Math.max(h * 2.4, w * 0.6); for (let j = 0, y = -Math.ceil(R / dy) * dy; y < R; y += dy, j++) for (let q = -Math.ceil(R / dx) * dx - (j % 2 ? dx / 2 : 0); q < R; q += dx) x.drawImage(m, q, y, w, h); }
+    else { const g = Math.min(W, H) * 0.03; x.drawImage(m, p[1] === 'r' ? W - w - g : p[1] === 'l' ? g : (W - w) / 2, p[0] === 'b' ? H - h - g : p[0] === 't' ? g : (H - h) / 2, w, h); }
+    x.restore(); return c;
+  };
+  const copy = (c: HTMLCanvasElement) => { const n = document.createElement('canvas'); n.width = c.width; n.height = c.height; n.getContext('2d')!.drawImage(c, 0, 0); return n; };
+  const draw = () => { if (!now) return; const m = mark(), c = m ? stamp(copy(now), m) : now; V.width = c.width; V.height = c.height; V.getContext('2d')!.drawImage(c, 0, 0); V.hidden = false; $('pl-nav').hidden = $('pl-zip').hidden = files.length < 2; $('pl-at').textContent = msg('at', { i: at + 1, n: files.length }); };
+  const show = async () => { const me = ++turn; try { const c = await loadImage(files[at], 1400); if (me !== turn) return; now = c; note('pl-note', ''); draw(); } catch { if (me !== turn) return; note('pl-note', msg('bad', { f: files[at].name }), true); files.splice(at, 1); at = 0; now = null; V.hidden = true; if (files.length) { const t = $('pl-note').textContent!; await show(); note('pl-note', t, true); } } };
+  drop('pl-file', (f) => { files = f; at = 0; show(); });
+  drop('pl-logo', async ([f]) => { try { logo = await loadImage(f, 1600); $('pl-ln').textContent = f.name; $<HTMLInputElement>('pl-t').value = ''; draw(); note('pl-note', ''); } catch { note('pl-note', msg('bad', { f: f.name }), true); } });
+  for (const i of ['pl-t', 'pl-p', 'pl-c', 'pl-s', 'pl-o']) $(i).addEventListener('input', draw); $('pl-prev').onclick = () => { at = (at + files.length - 1) % files.length; show(); }; $('pl-next').onclick = () => { at = (at + 1) % files.length; show(); };
+  const make = async (f: File) => { const png = f.type === 'image/png', c = stamp(await loadImage(f, 6000), mark()!), blob = await encode(png ? c : onWhite(c), png ? 'image/png' : 'image/jpeg', 0.93); return { blob, name: f.name.replace(/\.[^.]+$/, '') + (png ? '-logo.png' : '-logo.jpg') }; };
+  const ready = () => { if (!files.length) { note('pl-note', msg('none'), true); return false; } if (!mark()) { note('pl-note', msg('mark'), true); return false; } return true; };
+  $('pl-one').onclick = async () => { if (!ready()) return; note('pl-note', msg('work', { i: 1, n: 1 })); try { const f = await make(files[at]); note('pl-note', ''); await preview([f]); } catch { note('pl-note', msg('bad', { f: files[at].name }), true); } };
+  $('pl-zip').onclick = async () => { if (!ready()) return; const o: { blob: Blob; name: string }[] = [], bad: string[] = []; for (const [i, f] of files.entries()) { note('pl-note', msg('work', { i: i + 1, n: files.length })); try { const r = await make(f); while (o.some((q) => q.name === r.name)) r.name = r.name.replace(/(\.\w+)$/, '-2$1'); o.push(r); } catch { bad.push(f.name); } } if (o.length) save(await zip(o), 'photos-with-logo.zip'); note('pl-note', msg('done', { n: o.length }) + (bad.length ? ' ' + msg('bad', { f: bad.join(', ') }) : ''), !!bad.length); };
+  document.fonts?.load(`700 40px ${FONT}`).then(draw).catch(() => {});
+</script>

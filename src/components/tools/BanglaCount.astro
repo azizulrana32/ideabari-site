@@ -1,0 +1,28 @@
+<div id="bw" class="bn">
+  <label for="bw-t">লেখাটা এখানে পেস্ট করুন</label>
+  <textarea id="bw-t" rows="9" placeholder="আপনার আবেদন, রচনা বা পোস্ট"></textarea>
+  <div class="fstats" aria-live="polite" data-no-n><div><b id="bw-w"></b><span>শব্দ</span></div><div><b id="bw-g"></b><span>অক্ষর (যুক্তবর্ণ একটা ধরে)</span></div><div><b id="bw-s"></b><span>বাক্য</span></div><div><b id="bw-c"></b><span>ক্যারেক্টার (ফরমের হিসাব)</span></div><div><b id="bw-n"></b><span>ক্যারেক্টার, স্পেস ছাড়া</span></div><div><b id="bw-p"></b><span>অনুচ্ছেদ</span></div></div>
+  <div class="lgrid solo"><div><label for="bw-k">সীমা মেলান</label><select id="bw-k"><option value="w">শব্দ</option><option value="c">ক্যারেক্টার</option></select></div><div><label for="bw-l">সর্বোচ্চ কত</label><input id="bw-l" inputmode="numeric" placeholder="যেমন 250" /></div></div>
+  <p id="bw-note" class="fnote" role="status"></p>
+  <div class="out" id="bw-more"></div>
+  <div id="bw-top" hidden><h3>যে শব্দগুলো বেশি এসেছে</h3><div class="ftable" id="bw-list" data-no-t></div></div>
+  <p data-m="left" hidden>আরও [n]টা বাকি আছে।</p><p data-m="over" hidden>সীমার চেয়ে [n]টা বেশি হয়েছে।</p><p data-m="full" hidden>ঠিক সীমায় আছে।</p>
+  <p data-m="read" hidden>মনে মনে পড়তে প্রায় [a], জোরে পড়তে প্রায় [b]।</p><p data-m="time" hidden>[m] মিনিট [s] সেকেন্ড</p><p data-m="sms" hidden>SMS হিসেবে পাঠালে [n]টা SMS লাগবে (বাংলায় একটায় ৭০ ক্যারেক্টার)।</p>
+</div>
+<script>
+  import { $, val, msg, note, el } from '../../lib/filetool';
+  const num = (n: number) => n.toLocaleString(document.documentElement.lang === 'bn' || !document.documentElement.lang ? 'bn-BD' : document.documentElement.lang);
+  const seg = 'Segmenter' in Intl ? new Intl.Segmenter('bn', { granularity: 'grapheme' }) : null;
+  // Older browsers cut a conjunct after the hasanta, so pieces that end with it are joined to the next one
+  const letters = (t: string) => { let n = 0, open = false; for (const s of seg ? [...seg.segment(t)].map((x) => x.segment) : [...t]) { const kar = /^[\u0981-\u0983\u09bc-\u09cd\u09d7\u200c\u200d]/.test(s); if (!open && !kar && /[\p{L}\p{N}]/u.test(s)) n++; open = /\u09cd\u200d?$/.test(s); } return n; };
+  const words = (t: string) => t.match(/[\p{L}\p{N}\p{M}\u200c\u200d]+(?:[-'’.:/][\p{L}\p{N}\p{M}\u200c\u200d]+)*/gu) || [];
+  const run = () => {
+    const t = val('bw-t').normalize('NFC'), w = words(t), chars = t.length, set = (i: string, n: number) => { $(i).textContent = num(n); };
+    set('bw-w', w.length); set('bw-g', letters(t)); set('bw-c', chars); set('bw-n', t.replace(/\s/g, '').length); set('bw-s', t.split(/[।!?॥\n]+|\.(?=\s|$)/).filter((x) => /[\p{L}\p{N}]/u.test(x)).length); set('bw-p', t.split(/\n+/).filter((x) => x.trim()).length);
+    const lim = Math.floor(+val('bw-l').replace(/[০-৯]/g, (c) => String('০১২৩৪৫৬৭৮৯'.indexOf(c)))), have = val('bw-k') === 'w' ? w.length : chars; note('bw-note', lim > 0 ? (have === lim ? msg('full') : msg(have > lim ? 'over' : 'left', { n: num(Math.abs(lim - have)) })) : '', lim > 0 && have > lim);
+    const time = (n: number) => { const s = Math.max(5, Math.round(((w.length / n) * 60) / 5) * 5); return msg('time', { m: num(Math.floor(s / 60)), s: num(s % 60) }); };
+    $('bw-more').replaceChildren(...(w.length ? [msg('read', { a: time(200), b: time(120) }), msg('sms', { n: num(chars <= 70 ? 1 : Math.ceil(chars / 67)) })] : []).map((x) => el('div', { className: 'item glass' }, el('span', { textContent: x }))));
+    const m = new Map<string, number>(); for (const x of w) if ([...x].length > 2) m.set(x, (m.get(x) || 0) + 1); const top = [...m].filter((x) => x[1] > 1).sort((a, b) => b[1] - a[1]).slice(0, 10); $('bw-top').hidden = !top.length; $('bw-list').replaceChildren(...top.map(([x, n]) => el('div', { style: 'justify-content:space-between' }, el('span', { textContent: x }), el('b', { textContent: num(n) }))));
+  };
+  $('bw-t').oninput = $('bw-l').oninput = run; $('bw-k').onchange = run; run();
+</script>

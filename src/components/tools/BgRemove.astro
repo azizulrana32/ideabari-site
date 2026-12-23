@@ -1,0 +1,47 @@
+<div id="bg" class="bn">
+  <label class="fdrop"><input id="bg-file" type="file" accept="image/*" /><b>মানুষের একটা ছবি বেছে নিন</b><span>অথবা টেনে এনে এখানে ছাড়ুন। ছবি আপলোড হয় না</span></label>
+  <p id="bg-note" class="fnote" role="status"></p>
+  <div id="bg-edit" hidden>
+    <canvas id="bg-v" class="fcanvas bgv" style="touch-action:auto"></canvas>
+    <div class="fbar bgc" id="bg-b"><button type="button" data-b="keep">ফিরিয়ে আনার ব্রাশ</button><button type="button" data-b="wipe">মোছার ব্রাশ</button><button type="button" id="bg-undo" disabled>এক ধাপ পেছনে</button></div>
+    <div id="bg-sz" hidden><label for="bg-r">ব্রাশের মাপ</label><input id="bg-r" type="range" min="2" max="20" value="7" /></div>
+    <p class="tip">জামা বা টুপির কোনো অংশ মুছে গেলে "ফিরিয়ে আনার ব্রাশ" চেপে ছবির ওপর আঙুল ঘষুন।</p>
+    <label>পেছনে কী থাকবে</label>
+    <div class="fbar bgc" id="bg-c"><button type="button" data-c="#ffffff" class="on">সাদা</button><button type="button" data-c="#dbeafe">হালকা নীল</button><button type="button" data-c="">কিছু না (PNG)</button><label class="stcol">নিজের রং <input id="bg-own" type="color" value="#e8f0e8" /></label></div>
+    <label class="fcheck"><input id="bg-cmp" type="checkbox" /> আসল ছবি দেখুন</label>
+    <button type="button" id="bg-go">প্রিভিউ দেখুন ও নামান</button>
+  </div>
+  <p data-m="load" hidden>প্রথমবার দরকারি জিনিস নামছে: [p]%। পরেরবার আর লাগবে না।</p><p data-m="work" hidden>মানুষটা আলাদা করা হচ্ছে, কয়েক সেকেন্ড লাগবে...</p><p data-m="done" hidden>হয়ে গেছে। চুল, কাঁধ আর জামার কিনারা দেখে নিন। কোথাও ভুল হলে নিচের ব্রাশ দিয়ে ঠিক করুন।</p><p data-m="who" hidden>ছবিতে মানুষ স্পষ্ট পাওয়া গেল না। এই টুল শুধু মানুষের ছবির জন্য।</p><p data-m="bad" hidden>এই ফাইলটা ছবি হিসেবে খোলা গেল না।</p><p data-m="fail" hidden>কাজটা করা গেল না। ইন্টারনেট দেখে আবার চেষ্টা করুন, বা একটু নতুন ব্রাউজার ব্যবহার করুন।</p>
+</div>
+<script>
+  import { preview } from '../../lib/preview';
+  import { $, val, msg, note, drop, loadImage, canvasOf, encode } from '../../lib/filetool';
+  import { loadMatte, cutOut } from '../../lib/matte';
+  let src: HTMLCanvasElement | null = null, cut: HTMLCanvasElement | null = null, color = '#ffffff', name = '', turn = 0;
+  const flat = () => { const o = canvasOf(cut!.width, cut!.height, color); o.x.drawImage(cut!, 0, 0); return o.c; };
+  const draw = () => { if (!cut) return; const v = $<HTMLCanvasElement>('bg-v'), c = $<HTMLInputElement>('bg-cmp').checked ? src! : flat(); v.width = c.width; v.height = c.height; v.getContext('2d')!.drawImage(c, 0, 0); };
+  drop('bg-file', async ([f]) => {
+    const me = ++turn; $('bg-edit').hidden = true; try { src = await loadImage(f, 3000); } catch { return note('bg-note', msg('bad'), true); } name = f.name.replace(/\.[^.]+$/, '');
+    try { note('bg-note', msg('load', { p: 0 })); await loadMatte((p) => { if (me === turn) note('bg-note', msg('load', { p: Math.round(p * 100) })); }); if (me !== turn) return; note('bg-note', msg('work')); await new Promise((r) => setTimeout(r, 60)); const r = await cutOut(src); if (me !== turn) return; cut = r.c; undo = []; mark(); setTool(''); $('bg-edit').hidden = false; draw(); note('bg-note', msg(r.share < 0.03 ? 'who' : 'done'), r.share < 0.03); } catch { note('bg-note', msg('fail'), true); }
+  });
+  const pick = (c: string, b?: HTMLElement) => { color = c; $('bg-c').querySelectorAll('button').forEach((q) => q.classList.toggle('on', q === b)); draw(); };
+  // Brush: bring back a part that was lost, or wipe a leftover
+  let tool = '', undo: HTMLCanvasElement[] = [], last: number[] | null = null; const V = $<HTMLCanvasElement>('bg-v');
+  const setTool = (t: string) => { tool = t; $('bg-b').querySelectorAll<HTMLElement>('[data-b]').forEach((b) => b.classList.toggle('on', b.dataset.b === t)); $('bg-sz').hidden = !t; V.style.touchAction = t ? 'none' : 'auto'; V.style.cursor = t ? 'crosshair' : ''; if (t && $<HTMLInputElement>('bg-cmp').checked) { $<HTMLInputElement>('bg-cmp').checked = false; draw(); } };
+  $('bg-b').querySelectorAll<HTMLElement>('[data-b]').forEach((b) => { b.onclick = () => setTool(tool === b.dataset.b ? '' : b.dataset.b!); });
+  const at = (e: PointerEvent) => { const r = V.getBoundingClientRect(), k = Math.min(r.width / V.width, r.height / V.height); return [(e.clientX - r.left - (r.width - V.width * k) / 2) / k, (e.clientY - r.top - (r.height - V.height * k) / 2) / k]; };
+  const dab = (a: number[], b: number[]) => {
+    const R = (Math.max(cut!.width, cut!.height) * +val('bg-r')) / 200, x0 = Math.max(0, Math.floor(Math.min(a[0], b[0]) - R)), y0 = Math.max(0, Math.floor(Math.min(a[1], b[1]) - R)), w = Math.min(cut!.width, Math.ceil(Math.max(a[0], b[0]) + R)) - x0, h = Math.min(cut!.height, Math.ceil(Math.max(a[1], b[1]) + R)) - y0; if (w < 1 || h < 1) return;
+    const m = canvasOf(w, h), n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / (R / 3)));
+    for (let i = 0; i <= n; i++) { const x = a[0] + ((b[0] - a[0]) * i) / n - x0, y = a[1] + ((b[1] - a[1]) * i) / n - y0, g = m.x.createRadialGradient(x, y, R * 0.6, x, y, R); g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); m.x.fillStyle = g; m.x.fillRect(0, 0, w, h); }
+    const c = cut!.getContext('2d')!; if (tool === 'keep') { m.x.globalCompositeOperation = 'source-in'; m.x.drawImage(src!, -x0, -y0); } else c.globalCompositeOperation = 'destination-out'; c.drawImage(m.c, x0, y0); c.globalCompositeOperation = 'source-over';
+    const v = V.getContext('2d')!; v.save(); v.beginPath(); v.rect(x0, y0, w, h); v.clip(); v.clearRect(x0, y0, w, h); if (color) { v.fillStyle = color; v.fillRect(x0, y0, w, h); } v.drawImage(cut!, 0, 0); v.restore();
+  };
+  const mark = () => { $<HTMLButtonElement>('bg-undo').disabled = !undo.length; };
+  V.onpointerdown = (e) => { if (!tool || !cut || e.button) return; e.preventDefault(); try { V.setPointerCapture(e.pointerId); } catch { /* old browser */ } const o = canvasOf(cut.width, cut.height); o.x.drawImage(cut, 0, 0); undo.push(o.c); if (undo.length > 6) undo.shift(); mark(); last = at(e); dab(last, last); };
+  V.onpointermove = (e) => { if (last) { const p = at(e); dab(last, p); last = p; } }; V.onpointerup = V.onpointercancel = () => { last = null; };
+  $('bg-undo').onclick = () => { const o = undo.pop(); if (o) { cut = o; draw(); } mark(); };
+  $('bg-c').querySelectorAll('button').forEach((b) => { b.onclick = () => pick(b.dataset.c!, b); }); $('bg-own').oninput = () => pick(val('bg-own')); $('bg-cmp').onchange = () => { if ($<HTMLInputElement>('bg-cmp').checked) setTool(''); draw(); };
+  $('bg-go').onclick = async () => { if (!cut) return; const png = !color; await preview([{ blob: await encode(flat(), png ? 'image/png' : 'image/jpeg', 0.94), name: `${name}-bg.${png ? 'png' : 'jpg'}` }]); };
+</script>
+<style is:global>.bgv{background:repeating-conic-gradient(#d9dae3 0 25%,#fff 0 50%) 0 0/22px 22px}.app .bgc button{background:#fff;color:var(--ink);border:1.5px solid var(--line)}.app .bgc button.on{border-color:var(--violet);background:#EEEBFF}.app .bgc input[type=color]{width:56px;padding:4px;height:44px}</style>

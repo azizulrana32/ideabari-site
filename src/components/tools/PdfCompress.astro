@@ -1,0 +1,63 @@
+<div id="pz" class="bn">
+  <label class="fdrop"><input id="pz-file" type="file" accept="application/pdf,.pdf" /><b>একটা PDF বেছে নিন</b><span>অথবা টেনে এনে এখানে ছাড়ুন</span></label>
+  <label for="pz-m">কীভাবে ছোট হবে</label>
+  <select id="pz-m"><option value="keep">লেখা ঠিক রেখে (আগে এটা দেখুন)</option><option value="pic">সবচেয়ে ছোট (পাতা ছবি হবে)</option></select>
+  <label for="pz-kb">সর্বোচ্চ কত KB চান (খালি রাখলেও চলে)</label>
+  <input id="pz-kb" type="number" min="20" inputmode="numeric" placeholder="যেমন 500 বা 2000" />
+  <div class="fbar"><button type="button" id="pz-go">PDF ছোট করুন</button><button type="button" id="pz-stop" class="alt" hidden>থামান</button><button type="button" id="pz-pic" class="alt" hidden>আরও ছোট করুন (পাতা ছবি হবে)</button></div>
+  <p id="pz-note" class="fnote" role="status"></p>
+  <p data-m="none" hidden>আগে একটা PDF বেছে নিন।</p><p data-m="open" hidden>[f], [kb], [n] পাতা। এবার "PDF ছোট করুন" চাপুন।</p><p data-m="lock" hidden>এই PDF-এ পাসওয়ার্ড দেওয়া আছে, তাই ছোট করা গেল না।</p><p data-m="bad" hidden>এই ফাইলটা ঠিক PDF নয় বা নষ্ট।</p>
+  <p data-m="work" hidden>কাজ চলছে: [i] / [n]</p><p data-m="done" hidden>[a] থেকে [b] হয়েছে, মানে [p]% কমেছে।</p><p data-m="over" hidden>চাওয়া সাইজে নামেনি।</p><p data-m="same" hidden>এই PDF আগে থেকেই ছোট, লেখা ঠিক রেখে আর কমানো গেল না।</p><p data-m="big" hidden>পাতাগুলো ছবি করলে ফাইল আরও বড় হয়, তাই আসলটাই রাখুন।</p><p data-m="stopped" hidden>থামানো হয়েছে।</p><p data-m="hint" hidden>পাতাগুলো এখন ছবি, তাই লেখা আর কপি বা সার্চ করা যাবে না।</p><p data-m="tiny" hidden>এত কম KB-তে পাতা পড়া যাবে না। একটু বাড়িয়ে লিখুন।</p>
+</div>
+<script>
+  import { preview } from '../../lib/preview';
+  import { $, val, msg, kb, drop, note, encode, scaled, onWhite, fitBytes } from '../../lib/filetool';
+  import { openPdf, drawPage } from '../../lib/pdfview';
+  let buf: ArrayBuffer | null = null, name = '', pages = 0, stop = false;
+  drop('pz-file', async ([f]) => {
+    buf = null; $('pz-pic').hidden = true; note('pz-note', '...');
+    try { const { PDFDocument } = await import('pdf-lib'), b = await f.arrayBuffer(), d = await PDFDocument.load(b, { updateMetadata: false }); pages = d.getPageCount(); if (!pages) throw new Error('bad'); buf = b; name = f.name.replace(/\.pdf$/i, ''); note('pz-note', msg('open', { f: f.name, kb: kb(b.byteLength), n: pages })); }
+    catch (e) { note('pz-note', msg(/encrypt/i.test(String(e)) ? 'lock' : 'bad'), true); }
+  });
+  const tell = (i: number, n: number) => note('pz-note', msg('work', { i, n }));
+  // Pictures inside the PDF are made smaller, text and lines are not touched
+  async function keep(max: number) {
+    const { PDFDocument, PDFRawStream, PDFName, PDFNumber, PDFArray, decodePDFRawStream } = await import('pdf-lib'), N = PDFName.of; let best: Uint8Array | null = null;
+    const steps = max ? [[2000, 0.75], [1600, 0.65], [1300, 0.55], [1000, 0.45], [800, 0.38]] : [[1600, 0.65]];
+    for (const [side, q] of steps) {
+      const d = await PDFDocument.load(buf!, { updateMetadata: false }), all = d.context.enumerateIndirectObjects().filter(([, o]) => o instanceof PDFRawStream && o.dict.get(N('Subtype')) === N('Image')); let i = 0;
+      for (const [ref, o] of all) {
+        tell(++i, all.length); if (stop) return null; const s = o as InstanceType<typeof PDFRawStream>, g = (k: string) => s.dict.lookup(N(k)); let f = g('Filter'); if (f instanceof PDFArray) f = f.size() === 1 ? f.lookup(0) : undefined;
+        const w = (g('Width') as any)?.asNumber?.() || 0, h = (g('Height') as any)?.asNumber?.() || 0, cs = g('ColorSpace'), bits = (g('BitsPerComponent') as any)?.asNumber?.(); if (w * h < 20000 || g('ImageMask') || g('Decode') || g('Mask') || bits !== 8) continue;
+        const kind = cs instanceof PDFName ? cs.decodeText() : cs instanceof PDFArray && cs.lookup(0) === N('ICCBased') ? { 1: 'DeviceGray', 3: 'DeviceRGB' }[((cs.lookup(1) as any)?.dict?.lookup(N('N')) as any)?.asNumber?.() as 1 | 3] : ''; if (kind !== 'DeviceRGB' && kind !== 'DeviceGray') continue;
+        try {
+          let c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d')!;
+          if (f === N('DCTDecode')) { const b = await createImageBitmap(new Blob([s.contents as BlobPart], { type: 'image/jpeg' }), { imageOrientation: 'none' }); if (b.width !== w || b.height !== h) continue; x.drawImage(b, 0, 0); b.close(); }
+          else if (f === N('FlateDecode') && !g('DecodeParms')) { const r = decodePDFRawStream(s).decode(), n = kind === 'DeviceRGB' ? 3 : 1; if (r.length < w * h * n) continue; const m = x.createImageData(w, h); for (let k = 0, j = 0; k < m.data.length; k += 4, j += n) { m.data[k] = r[j]; m.data[k + 1] = r[n === 3 ? j + 1 : j]; m.data[k + 2] = r[n === 3 ? j + 2 : j]; m.data[k + 3] = 255; } x.putImageData(m, 0, 0); } else continue;
+          const z = Math.min(1, side / Math.max(w, h)); if (z < 1) c = scaled(c, w * z, h * z); const out = new Uint8Array(await (await encode(onWhite(c), 'image/jpeg', q)).arrayBuffer()); if (out.length > s.contents.length * 0.92) continue;
+          const dict = s.dict.clone(d.context); dict.set(N('Filter'), N('DCTDecode')); dict.delete(N('DecodeParms')); dict.set(N('Width'), PDFNumber.of(c.width)); dict.set(N('Height'), PDFNumber.of(c.height)); dict.set(N('ColorSpace'), N('DeviceRGB')); d.context.assign(ref, PDFRawStream.of(dict, out));
+        } catch { /* an unusual picture stays as it is */ }
+      }
+      const r = await d.save(); if (!best || r.length < best.length) best = r; if (!max || best.length <= max) break;
+    }
+    return best;
+  }
+  async function pics(max: number) {
+    const { PDFDocument } = await import('pdf-lib'), v = await openPdf(buf!), d = await PDFDocument.create(), each = max ? (max * 0.97 - 600) / pages - 350 : 0; if (max && each < 4000) return 'tiny' as const;
+    let spare = 0; for (let i = 1; i <= pages; i++) {
+      tell(i, pages); if (stop) return null; const pg = await v.getPage(i), one = pg.getViewport({ scale: 1 }); let c = await drawPage(v, i, 150 / 72), b: Blob | null = null; const lim = each + spare;
+      if (!max) b = await encode(scaled(c, c.width * 0.85, c.height * 0.85), 'image/jpeg', 0.6); else for (let k = 0; k < 7 && !b; k++) { b = await fitBytes(c, 'image/jpeg', lim, 0.3); if (!b) c = scaled(c, c.width * 0.8, c.height * 0.8); } if (!b) return 'tiny' as const; if (max) spare = Math.max(0, lim - b.size);
+      const im = await d.embedJpg(await b.arrayBuffer()); d.addPage([one.width, one.height]).drawImage(im, { x: 0, y: 0, width: one.width, height: one.height });
+    }
+    return d.save();
+  }
+  const go = async (m: string) => {
+    if (!buf) return note('pz-note', msg('none'), true); const max = Math.max(0, +val('pz-kb') || 0) * 1000, b = $<HTMLButtonElement>('pz-go'), old = buf.byteLength; stop = false; b.disabled = true; $('pz-stop').hidden = false; $('pz-pic').hidden = true;
+    try {
+      const r = m === 'pic' ? await pics(max) : await keep(max); if (stop || !r) { note('pz-note', msg('stopped')); return; } if (r === 'tiny') { note('pz-note', msg('tiny'), true); return; }
+      const small = r.length < old * 0.98; if (m !== 'pic') $('pz-pic').hidden = small && (!max || r.length <= max); if (!small) { note('pz-note', msg(m === 'pic' ? 'big' : 'same'), true); return; }
+      const over = max && r.length > max; note('pz-note', msg('done', { a: kb(old), b: kb(r.length), p: Math.round((1 - r.length / old) * 100) }) + (over ? ' ' + msg('over') : ''), !!over); await preview([{ blob: new Blob([r as BlobPart], { type: 'application/pdf' }), name: `${name}-small.pdf` }], m === 'pic' ? msg('hint') : '');
+    } catch { note('pz-note', msg('bad'), true); } finally { b.disabled = false; $('pz-stop').hidden = true; }
+  };
+  $('pz-go').onclick = () => go(val('pz-m')); $('pz-pic').onclick = () => { $<HTMLSelectElement>('pz-m').value = 'pic'; go('pic'); }; $('pz-stop').onclick = () => { stop = true; };
+</script>

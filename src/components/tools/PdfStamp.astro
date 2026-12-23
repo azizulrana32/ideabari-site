@@ -1,0 +1,92 @@
+<div id="ps2" class="bn">
+  <label class="fdrop"><input id="st-file" type="file" accept="application/pdf,.pdf" /><b>একটা PDF বেছে নিন</b><span>অথবা টেনে এনে এখানে ছাড়ুন</span></label>
+  <div id="st-edit" hidden>
+    <div class="ltabs" id="st-tabs"><button type="button" data-t="sig" class="on">সই বা সিল</button><button type="button" data-t="num">পৃষ্ঠা নম্বর</button><button type="button" data-t="wm">জলছাপ</button></div>
+    <div data-p="sig">
+      <p class="tip">নিচের ঘরে আঙুল বা মাউস দিয়ে সই করুন, অথবা কাগজে করা সই বা সিলের ছবি দিন।</p>
+      <canvas id="st-pad" width="900" height="300" class="stpad"></canvas>
+      <div class="fbar"><button type="button" id="st-use">এই সই পাতায় বসান</button><button type="button" id="st-wipe" class="alt">সই মুছুন</button><label class="stcol">কালি <select id="st-ink"><option value="#12246b">নীল</option><option value="#111111">কালো</option></select></label></div>
+      <label class="fdrop" style="padding:16px"><input id="st-img" type="file" accept="image/*" /><b>সই বা সিলের ছবি দিন</b><span>পেছনের সাদা কাগজ বাদ যাবে</span></label>
+      <div id="st-sel" hidden><label for="st-size">মাপ</label><input id="st-size" type="range" min="4" max="90" value="28" /><div class="fbar"><button type="button" id="st-every" class="alt">সব পাতায় বসান</button><button type="button" id="st-del" class="alt">এটা সরান</button></div></div>
+    </div>
+    <div data-p="num" hidden>
+      <label class="fcheck"><input id="st-non" type="checkbox" /> পৃষ্ঠা নম্বর বসান</label>
+      <div class="lgrid solo"><div><label for="st-nf">কেমন হবে</label><select id="st-nf"><option value="[b]">১</option><option value="পৃষ্ঠা [b]">পৃষ্ঠা ১</option><option value="[b] / [B]">১ / ১০</option><option value="[n]">1</option><option value="Page [n]">Page 1</option><option value="[n] / [N]">1 / 10</option></select></div><div><label for="st-np">কোথায়</label><select id="st-np"><option value="bc">নিচে মাঝে</option><option value="br">নিচে ডানে</option><option value="bl">নিচে বাঁয়ে</option><option value="tc">ওপরে মাঝে</option><option value="tr">ওপরে ডানে</option></select></div>
+        <div><label for="st-ns">প্রথম নম্বর</label><input id="st-ns" type="number" value="1" inputmode="numeric" /></div><div><label for="st-nk">শুরুর কত পাতা বাদ</label><input id="st-nk" type="number" value="0" min="0" inputmode="numeric" /></div></div>
+    </div>
+    <div data-p="wm" hidden>
+      <label for="st-wt">জলছাপের লেখা (খালি থাকলে বসবে না)</label><input id="st-wt" maxlength="60" placeholder="যেমন খসড়া বা আপনার নাম" />
+      <div class="lgrid solo"><div><label for="st-wc">রং</label><select id="st-wc"><option value="#555555">ছাই</option><option value="#c62828">লাল</option><option value="#1a4fa3">নীল</option></select></div><div><label for="st-wa">দিক</label><select id="st-wa"><option value="45">কোনাকুনি</option><option value="0">সোজা</option></select></div></div>
+      <label for="st-wo">কতটা গাঢ়</label><input id="st-wo" type="range" min="5" max="60" value="16" />
+    </div>
+    <div class="stnav"><button type="button" id="st-prev" class="alt" aria-label="আগের পাতা">←</button><span id="st-at"></span><button type="button" id="st-next" class="alt" aria-label="পরের পাতা">→</button></div>
+    <div class="stwrap"><div id="st-page" class="stpage"></div></div>
+    <button type="button" id="st-go">প্রিভিউ দেখুন ও নামান</button>
+  </div>
+  <p id="st-note" class="fnote" role="status"></p>
+  <p data-m="lock" hidden>এই PDF-এ পাসওয়ার্ড দেওয়া আছে, তাই কিছু বসানো গেল না।</p><p data-m="bad" hidden>এই ফাইলটা ঠিক PDF নয় বা নষ্ট।</p><p data-m="badimg" hidden>ছবিতে সই পাওয়া গেল না। সাদা কাগজে গাঢ় কালিতে সই করে আবার ছবি তুলুন।</p><p data-m="draw" hidden>আগে ঘরে সই করুন।</p><p data-m="none" hidden>সই, নম্বর বা জলছাপ, অন্তত একটা বসান।</p><p data-m="work" hidden>কাজ চলছে...</p><p data-m="at" hidden>পাতা [i] / [n]</p><p data-m="put" hidden>বসানো হয়েছে। পাতার ওপর টেনে ঠিক জায়গায় নিন।</p><p data-m="every" hidden>সব পাতায় একই জায়গায় বসানো হয়েছে।</p><p data-m="done" hidden>তৈরি: [n] পাতা, [kb]।</p>
+</div>
+<script>
+  import { preview } from '../../lib/preview';
+  import { $, val, msg, kb, drop, note, el, encode, loadImage } from '../../lib/filetool';
+  import { openPdf, drawPage, type Pdf } from '../../lib/pdfview';
+  import { inkOnly, textPic } from '../../lib/ink';
+  // x, y are the middle and w the width, all as a share of the page the way it is shown
+  type Mark = { page: number; x: number; y: number; w: number; pic: HTMLCanvasElement; url: string };
+  let buf: ArrayBuffer | null = null, view: Pdf | null = null, name = '', at = 0, total = 0, marks: Mark[] = [], cur: Mark | null = null, size = { w: 1, h: 1 }, turn = 0;
+  const pad = $<HTMLCanvasElement>('st-pad'), px = pad.getContext('2d')!, bn = (n: number) => String(n).replace(/\d/g, (c) => '০১২৩৪৫৬৭৮৯'[+c]);
+  // --- drawing pad
+  let pen: [number, number] | null = null, drawn = false; const where = (e: PointerEvent): [number, number] => { const r = pad.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * pad.width, ((e.clientY - r.top) / r.height) * pad.height]; };
+  pad.onpointerdown = (e) => { e.preventDefault(); try { pad.setPointerCapture(e.pointerId); } catch { /* pen already lifted */ } pen = where(e); drawn = true; px.fillStyle = val('st-ink'); px.beginPath(); px.arc(pen[0], pen[1], 3.2, 0, 7); px.fill(); };
+  pad.onpointermove = (e) => { if (!pen) return; for (const v of e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e]) { const p = where(v); px.strokeStyle = val('st-ink'); px.lineWidth = 6.4; px.lineCap = px.lineJoin = 'round'; px.beginPath(); px.moveTo(...pen!); px.lineTo(...p); px.stroke(); pen = p; } };
+  pad.onpointerup = pad.onpointercancel = () => { pen = null; };
+  $('st-wipe').onclick = () => { px.clearRect(0, 0, pad.width, pad.height); drawn = false; };
+  // --- page
+  const numText = (i: number) => { const skip = Math.max(0, +val('st-nk') || 0), n = i - skip + (Math.trunc(+val('st-ns')) || 0), all = total - skip + (Math.trunc(+val('st-ns')) || 0) - 1; return i < skip ? '' : val('st-nf').replace('[b]', bn(n)).replace('[B]', bn(all)).replace('[n]', String(n)).replace('[N]', String(all)); };
+  type Put = { pic: HTMLCanvasElement; cx: number; cy: number; w: number; deg: number; op: number };
+  // Page numbers and watermark for page i, in points on a page of W × H
+  const extras = (i: number, W: number, H: number): Put[] => {
+    const o: Put[] = [], t = $<HTMLInputElement>('st-non').checked ? numText(i) : '';
+    if (t) { const pic = textPic(t, 44, '#222', false), h = 11 * 1.6, w = (h * pic.width) / pic.height, p = val('st-np'), m = 28; o.push({ pic, w, deg: 0, op: 1, cx: p[1] === 'c' ? W / 2 : p[1] === 'r' ? W - m - w / 2 : m + w / 2, cy: p[0] === 'b' ? H - m : m }); }
+    const wt = val('st-wt').trim(); if (wt) { const pic = textPic(wt, 200, val('st-wc')), deg = +val('st-wa'), r = pic.height / pic.width, a = (deg * Math.PI) / 180, w = Math.min((W * 0.86) / (Math.cos(a) + r * Math.sin(a)), (H * 0.86) / (Math.sin(a) + r * Math.cos(a)), (H * 0.22) / r); o.push({ pic, w, deg, op: +val('st-wo') / 100, cx: W / 2, cy: H / 2 }); }
+    return o;
+  };
+  const overlay = () => {
+    const P = $('st-page'); P.querySelectorAll('.stm').forEach((e) => e.remove());
+    for (const e of extras(at, size.w, size.h)) { const i = el('img', { src: e.pic.toDataURL(), className: 'stm', alt: '', draggable: false }); i.style.cssText = `left:${(e.cx / size.w) * 100}%;top:${(e.cy / size.h) * 100}%;width:${(e.w / size.w) * 100}%;opacity:${e.op};transform:translate(-50%,-50%) rotate(${-e.deg}deg);pointer-events:none`; P.append(i); }
+    for (const m of marks.filter((q) => q.page === at)) {
+      const i = el('img', { src: m.url, className: 'stm drag' + (m === cur ? ' on' : ''), alt: '', draggable: false }) as HTMLImageElement, set = () => { i.style.left = m.x * 100 + '%'; i.style.top = m.y * 100 + '%'; i.style.width = m.w * 100 + '%'; }; set();
+      i.onpointerdown = (e) => { e.preventDefault(); cur = m; sel(); P.querySelectorAll('.drag').forEach((q) => q.classList.toggle('on', q === i)); try { i.setPointerCapture(e.pointerId); } catch { /* gone */ } const r = P.getBoundingClientRect(), dx = m.x - (e.clientX - r.left) / r.width, dy = m.y - (e.clientY - r.top) / r.height; i.onpointermove = (v) => { m.x = Math.min(1, Math.max(0, (v.clientX - r.left) / r.width + dx)); m.y = Math.min(1, Math.max(0, (v.clientY - r.top) / r.height + dy)); set(); }; i.onpointerup = i.onpointercancel = () => { i.onpointermove = null; }; };
+      P.append(i);
+    }
+  };
+  const sel = () => { $('st-sel').hidden = !cur; if (cur) $<HTMLInputElement>('st-size').value = String(Math.round(cur.w * 100)); };
+  const show = async () => { const me = ++turn, pg = await view!.getPage(at + 1), v = pg.getViewport({ scale: 1 }), c = await drawPage(view!, at + 1, Math.min(3, 1400 / Math.max(v.width, v.height))); if (me !== turn) return; size = { w: v.width, h: v.height }; c.className = 'stcv'; $('st-page').replaceChildren(c); $('st-page').style.maxWidth = v.width > v.height ? '760px' : '560px'; $('st-at').textContent = msg('at', { i: at + 1, n: total }); $<HTMLButtonElement>('st-prev').disabled = !at; $<HTMLButtonElement>('st-next').disabled = at === total - 1; overlay(); };
+  const move = (d: number) => () => { at = Math.min(total - 1, Math.max(0, at + d)); cur = marks.find((m) => m.page === at) || null; sel(); show(); }; $('st-prev').onclick = move(-1); $('st-next').onclick = move(1);
+  drop('st-file', async ([f]) => { note('st-note', msg('work')); try { const b = await f.arrayBuffer(), { PDFDocument } = await import('pdf-lib'); await PDFDocument.load(b, { updateMetadata: false }); view = await openPdf(b); buf = b; name = f.name.replace(/\.pdf$/i, ''); total = view.numPages; at = 0; marks = []; cur = null; sel(); $('st-edit').hidden = false; await show(); note('st-note', ''); } catch (e) { $('st-edit').hidden = true; note('st-note', msg(/encrypt/i.test(String(e)) ? 'lock' : 'bad'), true); } });
+  const put = (pic: HTMLCanvasElement) => { const w = Math.min(0.6, 0.3 * Math.min(1.6, Math.max(0.5, pic.width / pic.height / 2.5))); cur = { page: at, x: 0.7, y: 0.8, w, pic, url: pic.toDataURL() }; marks.push(cur); sel(); overlay(); note('st-note', msg('put')); $('st-page').scrollIntoView({ block: 'center', behavior: 'smooth' }); };
+  $('st-use').onclick = () => { const c = drawn ? inkOnly(pad, false) : null; if (!c) return note('st-note', msg('draw'), true); put(c); };
+  drop('st-img', async ([f]) => { try { const c = inkOnly(await loadImage(f, 1600), true); if (!c) throw new Error('none'); put(c); } catch { note('st-note', msg('badimg'), true); } });
+  $('st-size').oninput = () => { if (cur) { cur.w = +val('st-size') / 100; overlay(); } };
+  $('st-del').onclick = () => { marks = marks.filter((m) => m !== cur); cur = null; sel(); overlay(); };
+  $('st-every').onclick = () => { if (!cur) return; const c = cur; marks = marks.filter((m) => m === c || m.pic !== c.pic); for (let i = 0; i < total; i++) if (i !== c.page) marks.push({ ...c, page: i }); overlay(); note('st-note', msg('every')); };
+  $('st-tabs').querySelectorAll('button').forEach((b) => { b.onclick = () => { $('st-tabs').querySelectorAll('button').forEach((q) => q.classList.toggle('on', q === b)); document.querySelectorAll<HTMLElement>('#ps2 [data-p]').forEach((p) => { p.hidden = p.dataset.p !== b.dataset.t; }); }; });
+  for (const i of ['st-non', 'st-nf', 'st-np', 'st-ns', 'st-nk', 'st-wt', 'st-wc', 'st-wa', 'st-wo']) $(i).addEventListener('input', overlay);
+  $('st-go').onclick = async () => {
+    if (!buf) return; if (!marks.length && !$<HTMLInputElement>('st-non').checked && !val('st-wt').trim()) return note('st-note', msg('none'), true); note('st-note', msg('work'));
+    try {
+      const { PDFDocument, degrees } = await import('pdf-lib'), d = await PDFDocument.load(buf, { updateMetadata: false }), seen = new Map<string, any>(), pics = new WeakMap<HTMLCanvasElement, any>(); let n = 0;
+      const embed = async (c: HTMLCanvasElement, key?: string) => { const got = key ? seen.get(key) : pics.get(c); if (got) return got; const i = await d.embedPng(await (await encode(c, 'image/png')).arrayBuffer()); if (key) seen.set(key, i); else pics.set(c, i); return i; };
+      for (const p of d.getPages()) {
+        const b = p.getCropBox(), R = ((p.getRotation().angle % 360) + 360) % 360, W = R % 180 ? b.height : b.width, H = R % 180 ? b.width : b.height, i = n++;
+        // From the page as people see it (y goes down) to the page as the PDF stores it
+        const to = (x: number, y: number): [number, number] => (R === 90 ? [b.x + y, b.y + x] : R === 180 ? [b.x + W - x, b.y + y] : R === 270 ? [b.x + H - y, b.y + W - x] : [b.x + x, b.y + H - y]);
+        const stamp = async (e: Put, key?: string) => { const h = (e.w * e.pic.height) / e.pic.width, a = (e.deg * Math.PI) / 180, lx = -e.w / 2, ly = -h / 2, [x, y] = to(e.cx + lx * Math.cos(a) - ly * Math.sin(a), e.cy - (lx * Math.sin(a) + ly * Math.cos(a))); p.drawImage(await embed(e.pic, key), { x, y, width: e.w, height: h, rotate: degrees(R + e.deg), opacity: e.op }); };
+        for (const e of extras(i, W, H)) await stamp(e, e.op < 1 ? 'wm' : undefined);
+        for (const m of marks.filter((q) => q.page === i)) await stamp({ pic: m.pic, cx: m.x * W, cy: m.y * H, w: m.w * W, deg: 0, op: 1 });
+      }
+      const r = await d.save(); note('st-note', msg('done', { n, kb: kb(r.length) })); await preview([{ blob: new Blob([r as BlobPart], { type: 'application/pdf' }), name: `${name}-signed.pdf` }]);
+    } catch { note('st-note', msg('bad'), true); }
+  };
+</script>
+<style is:global>.stpad{width:100%;aspect-ratio:3/1;background:#fff;border:1.5px dashed var(--violet);border-radius:12px;touch-action:none;cursor:crosshair}.stcol{display:flex!important;align-items:center;gap:8px;margin:16px 0 0!important}.stcol select{width:auto!important}.stwrap{background:#D9DAE3;border-radius:12px;padding:12px;overflow:hidden}.stpage{position:relative;margin:auto;box-shadow:0 3px 14px rgba(23,21,59,.25);overflow:hidden}.stcv{display:block;width:100%;height:auto}.stm{position:absolute;transform:translate(-50%,-50%);max-width:none;user-select:none}.stm.drag{cursor:move;touch-action:none;outline:1.5px dashed transparent;outline-offset:3px}.stm.drag.on{outline-color:var(--violet)}</style>

@@ -1,0 +1,57 @@
+<div id="vd" class="bn">
+  <label class="fdrop"><input id="vd-file" type="file" accept="video/*,audio/*,.mkv,.mov" /><b>একটা ভিডিও বেছে নিন</b><span>অথবা টেনে এনে এখানে ছাড়ুন। ভিডিও আপলোড হয় না</span></label>
+  <div id="vd-edit" hidden>
+    <video id="vd-v" class="vdv" controls playsinline preload="metadata"></video>
+    <label for="vd-m">কী করতে চান</label>
+    <select id="vd-m"><option value="mp3">ভিডিও থেকে MP3 (শুধু শব্দ)</option><option value="cut">ভিডিও কাটা (একটা অংশ রাখা)</option><option value="small">ভিডিওর সাইজ কমানো</option><option value="gif">ছোট GIF বানানো</option></select>
+    <div class="lgrid"><div><label for="vd-a">শুরু (মিনিট:সেকেন্ড)</label><input id="vd-a" value="0:00" inputmode="text" autocomplete="off" /><button type="button" id="vd-sa" class="alt vds">এখন যেখানে আছে</button></div><div><label for="vd-b">শেষ</label><input id="vd-b" value="" autocomplete="off" /><button type="button" id="vd-sb" class="alt vds">এখন যেখানে আছে</button></div></div>
+    <div data-m2="mp3"><label for="vd-q">শব্দের মান</label><select id="vd-q"><option value="128000">সাধারণ (128 kbps)</option><option value="192000">ভালো (192 kbps)</option><option value="320000">সবচেয়ে ভালো (320 kbps)</option></select></div>
+    <div data-m2="small" hidden><div class="lgrid solo"><div><label for="vd-h">ছবির মাপ</label><select id="vd-h"><option value="720">720p</option><option value="480" selected>480p (WhatsApp-এর জন্য ভালো)</option><option value="360">360p (সবচেয়ে ছোট)</option><option value="0">আগের মতোই</option></select></div><div><label for="vd-mb">সর্বোচ্চ কত MB (খালিও রাখা যায়)</label><input id="vd-mb" type="number" min="1" inputmode="decimal" placeholder="যেমন 16" /></div></div></div>
+    <div data-m2="gif" hidden><p class="tip">GIF সর্বোচ্চ ১৫ সেকেন্ড হবে, শব্দ থাকবে না।</p></div>
+    <div class="fbar"><button type="button" id="vd-go">শুরু করুন</button><button type="button" id="vd-stop" class="alt" hidden>থামান</button></div>
+  </div>
+  <p id="vd-note" class="fnote" role="status"></p><progress id="vd-p" max="1" value="0" hidden></progress>
+  <div id="vd-out" hidden><h3>তৈরি হয়েছে, দেখে নিন</h3><div id="vd-r"></div><button type="button" id="vd-dl">ডাউনলোড করুন</button></div>
+  <p data-m="open" hidden>[f], [t], [kb]</p><p data-m="bad" hidden>এই ফাইলটা খোলা গেল না। MP4, MOV, WebM বা MKV দিন।</p><p data-m="old" hidden>আপনার ব্রাউজার এই কাজটা পারে না। নতুন Chrome বা Edge দিয়ে চেষ্টা করুন।</p><p data-m="noa" hidden>এই ভিডিওতে কোনো শব্দ নেই।</p><p data-m="time" hidden>সময় ঠিক নেই। যেমন 0:05 বা 1:20 লিখুন, আর শেষটা শুরুর পরে হতে হবে।</p><p data-m="work" hidden>কাজ চলছে: [p]%</p><p data-m="done" hidden>[a] থেকে [b]।</p><p data-m="same" hidden>ফাইলটা আগের চেয়ে ছোট হয়নি, আসলটাই ভালো।</p><p data-m="fail" hidden>কাজটা শেষ করা গেল না। ছোট একটা অংশ নিয়ে চেষ্টা করুন।</p><p data-m="stopped" hidden>থামানো হয়েছে।</p><p data-m="tiny" hidden>এত কম MB-তে এই লম্বা ভিডিও দেখা যাবে না। MB বাড়ান বা ছোট অংশ নিন।</p>
+</div>
+<script>
+  import { $, val, msg, kb, note, drop, save, el } from '../../lib/filetool';
+  let file: File | null = null, len = 0, out: { blob: Blob; name: string } | null = null, url = '', back = '', stop: (() => void) | null = null;
+  const V = $<HTMLVideoElement>('vd-v'), bn = (s: string) => s.replace(/[০-৯]/g, (c) => String('০১২৩৪৫৬৭৮৯'.indexOf(c)));
+  const show = (s: number) => { const t = Math.round(s * 10) / 10, m = Math.floor(t / 60), r = +(t - m * 60).toFixed(1); return `${m}:${String(Math.floor(r)).padStart(2, '0')}${r % 1 ? (r % 1).toFixed(1).slice(1) : ''}`; };
+  const read = (s: string) => { const p = bn(s).trim().split(':'); return p.length > 3 || p.some((x, i) => !/^\d+(\.\d+)?$/.test(x) || (i < p.length - 1 && /\./.test(x))) ? NaN : p.reduce((a, x) => a * 60 + +x, 0); };
+  const lib = () => import('mediabunny'), clear = () => { out = null; $('vd-out').hidden = true; if (back) URL.revokeObjectURL(back); back = ''; $('vd-r').replaceChildren(); };
+  const input = async () => { const M = await lib(); return { M, I: new M.Input({ source: new M.BlobSource(file!), formats: M.ALL_FORMATS }) }; };
+  drop('vd-file', async ([f]) => { stop?.(); clear(); file = f; $('vd-edit').hidden = true; note('vd-note', '...'); try { const { I } = await input(); len = await I.computeDuration(); if (!(len > 0)) throw new Error('bad'); I.dispose(); if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(f); V.src = url; $<HTMLInputElement>('vd-a').value = '0:00'; $<HTMLInputElement>('vd-b').value = show(len); $('vd-edit').hidden = false; note('vd-note', msg('open', { f: f.name, t: show(len), kb: kb(f.size) })); } catch { file = null; note('vd-note', msg('bad'), true); } });
+  const mode = () => { document.querySelectorAll<HTMLElement>('#vd [data-m2]').forEach((e) => { e.hidden = e.dataset.m2 !== val('vd-m'); }); }; $('vd-m').onchange = mode;
+  $('vd-sa').onclick = () => { $<HTMLInputElement>('vd-a').value = show(V.currentTime); }; $('vd-sb').onclick = () => { $<HTMLInputElement>('vd-b').value = show(V.currentTime); };
+  const go = async () => {
+    const m = val('vd-m'), a = read(val('vd-a')), z = val('vd-b').trim() ? read(val('vd-b')) : len; let b = Math.min(len, z >= Math.floor(len * 10) / 10 - 0.05 ? len : z); if (!(a >= 0) || !(b > a + 0.05)) throw new Error('time'); if (m === 'gif') b = Math.min(b, a + 15);
+    const { M, I } = await input(), vt = await I.getPrimaryVideoTrack(), at = await I.getPrimaryAudioTrack(), base = file!.name.replace(/\.[^.]+$/, ''), tell = (p: number) => { note('vd-note', msg('work', { p: Math.round(p * 100) })); $<HTMLProgressElement>('vd-p').value = p; }; tell(0);
+    if (m === 'mp3' && !at) throw new Error('noa'); if (m !== 'mp3' && !vt) throw new Error('bad'); if (!('VideoDecoder' in window) && m !== 'cut' && !(m === 'mp3' && 'AudioDecoder' in window)) throw new Error('old');
+    if (m === 'gif') {
+      const { GIFEncoder, quantize, applyPalette } = await import('gifenc'), W0 = await vt!.getDisplayWidth(), H0 = await vt!.getDisplayHeight(), k = Math.min(1, 400 / Math.max(W0, H0)), w = Math.round(W0 * k), h = Math.round(H0 * k), fps = 10, n = Math.max(1, Math.round((b - a) * fps)), g = GIFEncoder(); let dead = false, i = 0; stop = () => { dead = true; };
+      if (!(await vt!.canDecode())) throw new Error('old'); const first = await vt!.getFirstTimestamp(), sink = new M.CanvasSink(vt!, { width: w, height: h, fit: 'fill', poolSize: 2 });
+      for await (const f of sink.canvasesAtTimestamps(Array.from({ length: n }, (_, j) => first + a + j / fps))) { if (dead) throw new Error('stopped'); if (f) { const d = (f.canvas.getContext('2d') as CanvasRenderingContext2D).getImageData(0, 0, w, h).data, p = quantize(d, 256); g.writeFrame(applyPalette(d, p), w, h, { palette: p, delay: 1000 / fps }); } tell(++i / n); if (i % 4 === 0) await new Promise((r) => setTimeout(r)); }
+      g.finish(); I.dispose(); return { blob: new Blob([g.bytes() as BlobPart], { type: 'image/gif' }), name: base + '.gif' };
+    }
+    let opt: Record<string, unknown> = {}; const whole = a < 0.05 && b > len - 0.05;
+    if (m === 'mp3') { if (!(await M.canEncodeAudio('mp3'))) (await import('@mediabunny/mp3-encoder')).registerMp3Encoder(); opt = { video: { discard: true }, audio: { codec: 'mp3', bitrate: +val('vd-q'), numberOfChannels: Math.min(2, await at!.getNumberOfChannels()), forceTranscode: true } }; }
+    if (m === 'small') {
+      const h0 = await vt!.getDisplayHeight(), w0 = await vt!.getDisplayWidth(), short = Math.min(h0, w0), want = +val('vd-h') || short, s = Math.min(1, want / short), W = Math.round((w0 * s) / 2) * 2, H = Math.round((h0 * s) / 2) * 2, sec = b - a, mb = +val('vd-mb'), au = at ? (mb && mb * 8e6 / sec < 500_000 ? 64_000 : 96_000) : 0; let rate = Math.round(W * H * 30 * 0.06); const old = (file!.size * 8) / len; rate = Math.min(rate, Math.max(150_000, (old - au) * 0.75)); if (mb > 0) rate = Math.min(rate, (mb * 1e6 * 8 * 0.92) / sec - au); if (rate < 60_000) throw new Error('tiny');
+      if (!(await M.canEncodeVideo('avc', { width: W, height: H, bitrate: rate }))) throw new Error('old'); opt = { video: { codec: 'avc', width: W, height: H, fit: 'fill', bitrate: Math.round(rate), forceTranscode: true, ...((await vt!.computePacketStats(120)).averagePacketRate > 33 ? { frameRate: 30 } : {}) }, ...(at ? { audio: { bitrate: au, numberOfChannels: Math.min(2, await at.getNumberOfChannels()), forceTranscode: true } } : {}) };
+    }
+    const T = new M.BufferTarget(), O = new M.Output({ format: m === 'mp3' ? new M.Mp3OutputFormat() : new M.Mp4OutputFormat({ fastStart: 'in-memory' }), target: T }), C = await M.Conversion.init({ input: I, output: O, tracks: 'primary', ...(whole ? {} : { trim: { start: a, end: b } }), ...opt } as any);
+    if (!C.isValid || (m !== 'mp3' && !C.utilizedTracks.some((t) => t.isVideoTrack())) || (at && !C.utilizedTracks.some((t) => t.isAudioTrack()))) throw new Error('old');
+    C.onProgress = (p) => tell(p); let dead = false; stop = () => { dead = true; C.cancel(); }; try { await C.execute(); } catch (e) { throw new Error(dead ? 'stopped' : 'fail', { cause: e }); } I.dispose();
+    return { blob: new Blob([T.buffer!], { type: m === 'mp3' ? 'audio/mpeg' : 'video/mp4' }), name: `${base}${m === 'mp3' ? '' : m === 'cut' ? '-cut' : '-small'}.${m === 'mp3' ? 'mp3' : 'mp4'}` };
+  };
+  $('vd-go').onclick = async () => {
+    if (!file) return; clear(); V.pause(); const g = $<HTMLButtonElement>('vd-go'); g.disabled = true; $('vd-stop').hidden = $('vd-p').hidden = false;
+    try { const r = await go(); if (val('vd-m') === 'small' && r.blob.size >= file.size) { note('vd-note', msg('same'), true); return; } out = r; back = URL.createObjectURL(r.blob); const t = r.blob.type; $('vd-r').replaceChildren(t === 'image/gif' ? el('img', { src: back, alt: '', className: 'vdv' }) : el(t[0] === 'a' ? 'audio' : 'video', { src: back, controls: true, className: t[0] === 'a' ? 'vda' : 'vdv', playsInline: true })); $('vd-out').hidden = false; note('vd-note', msg('done', { a: kb(file.size), b: kb(r.blob.size) })); }
+    catch (e) { const k = (e as Error).message; note('vd-note', msg(['time', 'noa', 'old', 'stopped', 'tiny', 'bad'].includes(k) ? k : 'fail'), k !== 'stopped'); if (!['time', 'stopped'].includes(k)) console.warn(e); }
+    finally { g.disabled = false; $('vd-stop').hidden = $('vd-p').hidden = true; stop = null; }
+  };
+  $('vd-stop').onclick = () => stop?.(); $('vd-dl').onclick = () => { if (out) save(out.blob, out.name); };
+</script>
+<style is:global>.vdv{display:block;width:100%;max-height:420px;background:#111;border-radius:12px;margin-top:14px;object-fit:contain}img.vdv{width:auto;max-width:100%;background:none}.vda{width:100%;margin-top:12px}#vd-p{width:100%;height:14px;accent-color:var(--violet)}.app .vds{margin-top:6px;padding:7px 12px;font-size:13px}</style>

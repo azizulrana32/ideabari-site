@@ -1,0 +1,26 @@
+<div id="he">
+  <label class="fdrop"><input id="he-file" type="file" accept=".heic,.heif,image/heic,image/heif" multiple /><b>Choose HEIC photos</b><span>or drop them here. They stay on your device</span></label>
+  <div class="lgrid solo"><div><label for="he-f">Save as</label><select id="he-f"><option value="image/jpeg">JPG</option><option value="image/png">PNG (larger, no quality loss)</option></select></div><div><label for="he-q">JPG quality</label><select id="he-q"><option value="0.92">High</option><option value="0.8">Medium, smaller file</option><option value="0.65">Low, smallest file</option></select></div></div>
+  <button type="button" id="he-go">Convert</button>
+  <p id="he-note" class="fnote" role="status"></p><div class="out" id="he-out"></div><button type="button" id="he-zip" hidden>Download all (ZIP)</button>
+  <p class="tip">HEIC decoding uses <a href="https://github.com/hoppergee/heic-to" rel="noopener" target="_blank">heic-to</a> with libheif, open source under the LGPL.</p>
+  <p data-m="none" hidden>Choose photos first.</p><p data-m="picked" hidden>[n] files chosen. Press Convert.</p><p data-m="load" hidden>Getting the converter ready (about 1 MB, only once)...</p><p data-m="work" hidden>Converting [i] of [n]...</p><p data-m="done" hidden>Done: [n] of [m] photos.</p><p data-m="bad" hidden>This file could not be converted.</p><p data-m="see" hidden>Preview</p>
+</div>
+<script>
+  import { preview } from '../../lib/preview';
+  import { $, val, msg, note, el, kb, save, drop, zip, canvasOf, encode } from '../../lib/filetool';
+  let files: File[] = [], made: { blob: Blob; name: string }[] = [], lib: typeof import('heic-to') | null = null;
+  drop('he-file', (f) => { files = f; made = []; $('he-out').replaceChildren(); $('he-zip').hidden = true; note('he-note', msg('picked', { n: f.length })); });
+  // Safari can open HEIC by itself; other browsers get the decoder, and only when it is needed
+  const open = async (f: File) => { try { return await createImageBitmap(f); } catch { if (!lib) { note('he-note', msg('load')); lib = await import('heic-to'); } return lib.heicTo({ blob: f, type: 'bitmap' }); } };
+  $('he-go').onclick = async () => {
+    if (!files.length) return note('he-note', msg('none'), true); const b = $<HTMLButtonElement>('he-go'), type = val('he-f'); b.disabled = true; made = []; $('he-out').replaceChildren(); $('he-zip').hidden = true;
+    for (const [i, f] of files.entries()) {
+      note('he-note', msg('work', { i: i + 1, n: files.length })); const row = el('div', { className: 'item glass' }); $('he-out').append(row);
+      try { const m = await open(f), s = Math.min(1, Math.sqrt(16_000_000 / (m.width * m.height))), { c, x } = canvasOf(m.width * s, m.height * s, type === 'image/jpeg' ? '#fff' : ''); x.drawImage(m, 0, 0, c.width, c.height); m.close(); const out = { blob: await encode(c, type, +val('he-q')), name: f.name.replace(/\.[^.]+$/, '') + (type === 'image/png' ? '.png' : '.jpg') }; made.push(out); row.append(el('span', { className: 'fname' }, out.name, el('small', { textContent: `${c.width} × ${c.height}, ${kb(f.size)} → ${kb(out.blob.size)}` })), el('button', { type: 'button', textContent: msg('see'), onclick: () => preview([out]) })); }
+      catch { row.append(el('span', { className: 'fname' }, f.name, el('small', { textContent: msg('bad') }))); }
+    }
+    note('he-note', msg('done', { n: made.length, m: files.length }), !made.length); $('he-zip').hidden = made.length < 2; b.disabled = false;
+  };
+  $('he-zip').onclick = async () => save(await zip(made), 'photos.zip');
+</script>

@@ -1,0 +1,39 @@
+<div id="oc" class="bn">
+  <label class="fdrop"><input id="oc-file" type="file" accept="image/*,application/pdf,.pdf" multiple /><b>ছবি বা PDF বেছে নিন</b><span>টেনে এনে ছাড়ুন, বা স্ক্রিনশট কপি করে Ctrl+V চাপুন</span></label>
+  <label for="oc-l">ছবিতে কোন ভাষা আছে</label>
+  <select id="oc-l"><option value="ben+eng">বাংলা আর ইংরেজি</option><option value="ben">শুধু বাংলা</option><option value="eng">শুধু ইংরেজি</option></select>
+  <div class="fbar"><button type="button" id="oc-go">লেখা বের করুন</button><button type="button" id="oc-stop" class="alt" hidden>থামান</button></div>
+  <div id="oc-pics" class="ocpics"></div>
+  <p id="oc-note" class="fnote" role="status"></p>
+  <div id="oc-res" hidden><label for="oc-t">পাওয়া লেখা (এখানেই ঠিক করে নিতে পারেন)</label><textarea id="oc-t" rows="14" spellcheck="false" data-no-t></textarea><div class="fbar"><button type="button" id="oc-copy">কপি করুন</button><button type="button" id="oc-dl" class="alt">ফাইল নামান (.txt)</button><button type="button" id="oc-join" class="alt">ভাঙা লাইন জোড়া দিন</button></div></div>
+  <p data-m="none" hidden>আগে ছবি বা PDF বেছে নিন।</p><p data-m="picked" hidden>[n]টা ফাইল বাছা হয়েছে। এবার "লেখা বের করুন" চাপুন।</p><p data-m="load" hidden>পড়ার জিনিসপত্র নামছে: [p]%। শুধু প্রথমবার সময় লাগে।</p><p data-m="work" hidden>পড়া হচ্ছে [i] / [n]: [p]%</p><p data-m="done" hidden>শেষ। কতটা ঠিক পড়া গেছে তার আন্দাজ: [p]%। তবু একবার মিলিয়ে নিন।</p><p data-m="low" hidden>ছবিটা ঝাপসা বা লেখা ছোট, তাই অনেক ভুল থাকতে পারে (আন্দাজ [p]%)। কাছ থেকে সোজা করে, আলোতে আবার ছবি তুলুন।</p><p data-m="empty" hidden>কোনো লেখা পাওয়া গেল না।</p><p data-m="bad" hidden>খোলা গেল না: [f]</p><p data-m="fail" hidden>পড়ার জিনিসপত্র নামানো গেল না। ইন্টারনেট দেখে আবার চেষ্টা করুন।</p><p data-m="copied" hidden>কপি হয়েছে।</p><p data-m="stopped" hidden>থামানো হয়েছে।</p><p data-m="many" hidden>একবারে ৩০ পাতা পর্যন্ত পড়া যায়, বাকিগুলো বাদ গেছে।</p>
+</div>
+<script>
+  import { $, val, msg, note, el, drop, save, loadImage, scaled, onWhite } from '../../lib/filetool';
+  import { openPdf, drawPage } from '../../lib/pdfview';
+  import type { Worker } from 'tesseract.js';
+  type Page = { name: string; get: () => Promise<HTMLCanvasElement> }; const MAX = 30;
+  let files: File[] = [], w: Worker | null = null, lang = '', stop = false, say: (s: string, p: number) => void = () => {};
+  const pick = (f: File[]) => { files = f; note('oc-note', msg('picked', { n: f.length })); $('oc-pics').replaceChildren(...f.filter((x) => x.type.startsWith('image/')).slice(0, 8).map((x) => el('img', { src: URL.createObjectURL(x), alt: '' }))); };
+  drop('oc-file', pick); addEventListener('paste', (e) => { const f = [...(e.clipboardData?.files || [])].filter((x) => x.type.startsWith('image/')); if (f.length) { e.preventDefault(); pick(f); } });
+  const ready = async (l: string) => { if (w && lang === l) return; await w?.terminate(); w = null; const { createWorker } = await import('tesseract.js'); w = await createWorker(l.split('+'), 1, { workerPath: '/ocr/worker.min.js', corePath: '/ocr', langPath: '/ocr', workerBlobURL: false, logger: (m: { status: string; progress: number }) => say(m.status, m.progress) }); lang = l; };
+  // Letters should be about 30 pixels high: small screenshots are enlarged, very big photos reduced
+  const fit = (c: HTMLCanvasElement) => { const k = Math.max(c.width, c.height) < 1600 ? Math.min(3, 1800 / Math.max(c.width, c.height)) : 1; return onWhite(k > 1 ? scaled(c, c.width * k, c.height * k) : c); };
+  $('oc-go').onclick = async () => {
+    if (!files.length) return note('oc-note', msg('none'), true); const b = $<HTMLButtonElement>('oc-go'), bad: string[] = [], pages: Page[] = []; b.disabled = true; stop = false; $('oc-stop').hidden = false; $('oc-res').hidden = true; note('oc-note', msg('load', { p: 0 }));
+    try {
+      say = (s, p) => { if (/load|init/.test(s)) note('oc-note', msg('load', { p: Math.round(p * 100) })); };
+      try { await ready(val('oc-l')); } catch { w = null; note('oc-note', msg('fail'), true); return; }
+      for (const f of files) try { if (/pdf$/i.test(f.type) || /\.pdf$/i.test(f.name)) { const d = await openPdf(await f.arrayBuffer()); for (let i = 1; i <= d.numPages; i++) pages.push({ name: f.name, get: () => drawPage(d, i, 220 / 72) }); } else pages.push({ name: f.name, get: async () => fit(await loadImage(f, 3600)) }); } catch { bad.push(f.name); }
+      const many = pages.length > MAX; pages.length = Math.min(MAX, pages.length); const out: string[] = []; let sum = 0, n = 0;
+      for (const [i, p] of pages.entries()) { if (stop) break; const tell = (q: number) => note('oc-note', msg('work', { i: i + 1, n: pages.length, p: Math.round(q * 100) })); tell(0); say = (s, q) => { if (/recogn/.test(s)) tell(q); }; try { const r = await w!.recognize(await p.get(), { rotateAuto: true }); const t = r.data.text.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim(); if (t) { out.push(t); sum += r.data.confidence; n++; } } catch { if (stop) break; bad.push(p.name); } }
+      const T = $<HTMLTextAreaElement>('oc-t'); T.value = out.join('\n\n'); $('oc-res').hidden = !out.length; const c = n ? Math.round(sum / n) : 0;
+      note('oc-note', [stop ? msg('stopped') : !n ? (bad.length ? '' : msg('empty')) : msg(c < 65 ? 'low' : 'done', { p: c }), many ? msg('many') : '', bad.length ? msg('bad', { f: [...new Set(bad)].join(', ') }) : ''].filter(Boolean).join(' '), !n || c < 65 || !!bad.length);
+    } finally { b.disabled = false; $('oc-stop').hidden = true; }
+  };
+  $('oc-stop').onclick = async () => { stop = true; const o = w; w = null; lang = ''; note('oc-note', msg('stopped')); $<HTMLButtonElement>('oc-go').disabled = false; $('oc-stop').hidden = true; await o?.terminate(); };
+  $('oc-copy').onclick = async () => { await navigator.clipboard.writeText(val('oc-t')); note('oc-note', msg('copied')); };
+  $('oc-dl').onclick = () => save(new Blob(['\ufeff' + val('oc-t').replace(/\n/g, '\r\n')], { type: 'text/plain;charset=utf-8' }), 'lekha.txt');
+  $('oc-join').onclick = () => { $<HTMLTextAreaElement>('oc-t').value = val('oc-t').split(/\n\s*\n/).map((p) => p.split('\n').reduce((a, l) => (a && !/[।?!:.]$/.test(a.trim()) ? `${a.replace(/([A-Za-z])-$/, '$1')}${/[A-Za-z]-$/.test(a) ? '' : ' '}${l.trim()}` : a ? `${a}\n${l.trim()}` : l.trim()), '')).join('\n\n'); };
+</script>
+<style is:global>.ocpics{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.ocpics img{height:90px;max-width:160px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}</style>

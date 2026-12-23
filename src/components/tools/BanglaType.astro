@@ -1,0 +1,48 @@
+<div id="bt" class="bn">
+  <div class="fbar" style="justify-content:space-between"><div class="fbar" style="margin:0"><button type="button" id="bt-bn" aria-pressed="true">বাংলা</button><button type="button" id="bt-en" class="alt" aria-pressed="false">English</button></div><label class="fcheck" style="margin:0"><input id="bt-dig" type="checkbox" checked /> 123 লিখলে ১২৩ হবে</label></div>
+  <label for="bt-t">ইংরেজি অক্ষরে লিখুন, স্পেস দিলেই বাংলা হবে</label>
+  <textarea id="bt-t" rows="9" placeholder="ami bhalo achi" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-gramm="false"></textarea>
+  <div id="bt-s" class="btsug" data-no-t aria-live="polite"></div>
+  <p class="tip">লেখার সময় নিচে কয়েকটা বানান আসবে। প্রথমটা নিজে থেকেই বসে, অন্যটা চাইলে সেটায় চাপুন।</p>
+  <div class="fbar"><button type="button" id="bt-copy">কপি করুন</button><button type="button" id="bt-all" class="alt">সব ইংরেজি অক্ষর বাংলা করুন</button><button type="button" id="bt-dl" class="alt">ফাইল নামান (.txt)</button><button type="button" id="bt-clr" class="alt">মুছে ফেলুন</button></div>
+  <p id="bt-note" class="fnote" role="status"></p>
+  <details class="lhelp"><summary>কোন অক্ষর কীভাবে লিখবেন</summary><div class="ftable btkeys" data-no-t>
+    {[['ক খ গ ঘ ঙ', 'k kh g gh Ng'], ['চ ছ জ ঝ ঞ', 'c ch j jh NG'], ['ট ঠ ড ঢ ণ', 'T Th D Dh N'], ['ত থ দ ধ ন', 't th d dh n'], ['প ফ ব ভ ম', 'p f/ph b v/bh m'], ['য র ল শ ষ স হ', 'z r l sh Sh s h'], ['ড় ঢ় য় ৎ ং ঃ ঁ', 'R Rh y t`` ng : ^'], ['আ ই ঈ উ ঊ', 'a i I u U'], ['ঋ এ ঐ ও ঔ', 'rri e OI O OU'], ['ক্ষ জ্ঞ ঞ্চ ষ্ট', 'kkh gg nc ShT'], ['র্ক (রেফ)', 'rrk'], ['ক্র ক্য ক্ব', 'kr ky kw'], ['আলাদা রাখতে', 'k`k'], ['। (দাঁড়ি)', '.']].map(([b, r]) => <div><span>{b}</span><span>{r}</span></div>)}
+  </div></details>
+  <p data-m="copied" hidden>কপি হয়েছে।</p><p data-m="empty" hidden>আগে কিছু লিখুন।</p><p data-m="cleared" hidden>মুছে ফেলা হয়েছে।</p><p data-m="undo" hidden>ফিরিয়ে আনুন</p>
+</div>
+<script>
+  import { $, val, msg, note, el, save } from '../../lib/filetool';
+  import { guess, digits, makeDict, type Dict } from '../../lib/phonetic';
+  let dict: Dict | null = null, on = true, last: { at: number; len: number; list: string[] } | null = null; const T = $<HTMLTextAreaElement>('bt-t'), KEY = 'ib-type', WORD = /[A-Za-z`^]+(?::[A-Za-z]+)*(?:,,[A-Za-z]+)*$/;
+  import('../../lib/bnwords.txt?raw').then((m) => { dict = makeDict(m.default); show(); });
+  const keep = () => { try { sessionStorage.setItem(KEY, T.value); } catch { /* private window */ } };
+  const swap = (at: number, len: number, w: string) => { const p = T.selectionStart, end = at + len; T.setRangeText(w, at, end); const n = p >= end ? p + w.length - len : at + w.length; T.setSelectionRange(n, n); };
+  const chips = (list: string[], pick: (w: string) => void) => $('bt-s').replaceChildren(...list.map((w, i) => el('button', { type: 'button', textContent: w, className: i ? '' : 'on', onpointerdown: (e: Event) => e.preventDefault(), onclick: () => { pick(w); keep(); T.focus(); } })));
+  const show = () => {
+    if (!on) return $('bt-s').replaceChildren(); const p = T.selectionStart, m = T.value.slice(0, p).match(WORD);
+    if (m) { last = null; const at = p - m[0].length; return chips(guess(m[0], dict), (w) => { swap(at, m[0].length, w + ' '); show(); }); }
+    if (last) { const l = last; return chips(l.list, (w) => { swap(l.at, l.len, w); last = { at: l.at, len: w.length, list: [w, ...l.list.filter((x) => x !== w)] }; show(); }); }
+    $('bt-s').replaceChildren();
+  };
+  T.addEventListener('input', (e) => {
+    const ev = e as InputEvent, p = T.selectionStart, one = ev.data?.length === 1 ? ev.data : ev.inputType === 'insertLineBreak' ? '\n' : ev.data && /[\s.,!?;)"'।]$/.test(ev.data) ? ev.data.at(-1)! : '';
+    if (on && one && !/[A-Za-z`^:]/.test(one)) {
+      const before = T.value.slice(0, p - 1), m = before.match(WORD);
+      if (one === ',' && /[A-Za-z]$/.test(before)) { /* ",," inside a word is the hasanta key: wait for the next letter */ const c = before; if (/,$/.test(c)) return show(); }
+      if (m && !/`$/.test(m[0] === '`' ? '`' : '')) { const list = guess(m[0], dict), at = before.length - m[0].length; swap(at, m[0].length, list[0]); last = { at, len: list[0].length, list }; } else if (one !== ' ' && one !== '\n') last = null;
+      const q = T.selectionStart, prev = T.value[q - 2] || '';
+      if (one === '.' && /[\u0980-\u09ff]/.test(prev) && !/[০-৯]/.test(prev)) swap(q - 1, 1, '।'); else if (/\d/.test(one) && $<HTMLInputElement>('bt-dig').checked) swap(q - 1, 1, digits(one));
+    } else if (!one) last = null;
+    keep(); show();
+  });
+  T.addEventListener('click', show); T.addEventListener('keyup', (e) => { if (/^(Arrow|Home|End)/.test(e.key)) { last = null; show(); } });
+  const mode = (b: boolean) => { on = b; $('bt-bn').classList.toggle('alt', !b); $('bt-en').classList.toggle('alt', b); $('bt-bn').setAttribute('aria-pressed', String(b)); $('bt-en').setAttribute('aria-pressed', String(!b)); show(); T.focus(); };
+  $('bt-bn').onclick = () => mode(true); $('bt-en').onclick = () => mode(false);
+  $('bt-all').onclick = () => { if (!T.value.trim()) return note('bt-note', msg('empty'), true); let t = T.value.replace(/[A-Za-z`^]+(?::[A-Za-z]+)*/g, (w) => guess(w, dict)[0]).replace(/([\u0980-\u09e5])\.(?=\s|$)/g, '$1।'); if ($<HTMLInputElement>('bt-dig').checked) t = digits(t); T.value = t; last = null; keep(); show(); };
+  $('bt-copy').onclick = async () => { if (!T.value) return note('bt-note', msg('empty'), true); await navigator.clipboard.writeText(T.value); note('bt-note', msg('copied')); };
+  $('bt-dl').onclick = () => { if (!T.value) return note('bt-note', msg('empty'), true); save(new Blob(['\ufeff' + T.value.replace(/\n/g, '\r\n')], { type: 'text/plain;charset=utf-8' }), 'bangla.txt'); };
+  $('bt-clr').onclick = () => { const old = T.value; if (!old) return; T.value = ''; last = null; keep(); show(); note('bt-note', msg('cleared') + ' '); $('bt-note').append(el('button', { type: 'button', textContent: msg('undo'), className: 'alt', style: 'margin:0 0 0 8px;padding:5px 12px', onclick: () => { T.value = old; keep(); note('bt-note', ''); } })); };
+  try { T.value = sessionStorage.getItem(KEY) || ''; } catch { /* private window */ }
+</script>
+<style is:global>#bt-t{font-size:20px;line-height:1.7}.btsug{display:flex;flex-wrap:wrap;gap:8px;min-height:46px;margin-top:10px}.app .btsug button{margin:0;padding:8px 14px;font-size:18px;background:#fff;color:var(--ink);border:1.5px solid var(--line)}.app .btsug button.on{border-color:var(--violet);background:#EEEBFF}.btkeys span{font-size:17px}.btkeys div{justify-content:space-between}</style>
