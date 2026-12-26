@@ -4,6 +4,7 @@ description: "হোয়াটসঅ্যাপ চালাতে লাগ�
 date: 2026-12-25
 tag: Tech
 image: /uploads/whatsapp-2027-kon-phone-e-cholbe-na.jpg
+youtube: "2T2QFaP3lus"
 featured: false
 popular: true
 ---
