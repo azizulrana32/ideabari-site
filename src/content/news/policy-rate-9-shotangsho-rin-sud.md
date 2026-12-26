@@ -4,6 +4,7 @@ description: "বাংলাদেশ ব্যাংক নীতি সুদ
 date: 2026-12-24
 tag: Economy
 image: /uploads/policy-rate-9-shotangsho-rin-sud.jpg
+youtube: "ZLbA0sAbl2U"
 featured: false
 popular: true
 ---
